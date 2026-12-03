@@ -14,6 +14,12 @@ The project owner approved these approaches in the Phase 0 review prompt recorde
 
 The owner accepted the initial proposal and documentation framework. The detailed coverage recommendations, Phase 1 scope and Phase 1 acceptance criteria are presented for review. Phase 1 development requires explicit approval.
 
+### Phase 1 foundation record
+
+The owner approved Phase 1 and specified its implementation and acceptance in P1-FOUNDATION-001. This increment delivers the private API and storage foundation. The earlier proposed identity, audit, public edge and legacy simulator remain planned architecture work. The owner reaffirmed that the complete prototype must demonstrate all three major workflows.
+
+The implementation uses one versioned SQL schema per SQLite file and explicit initialization through a CLI. A startup migration was considered. An explicit command lets operators distinguish an uninitialized database from a healthy service and keeps health checks read-only. Fixture inserts use stable keys and preserve changes to existing rows. SQLite PKs, FKs, checks and partial unique indexes cover row-level integrity and active assignment uniqueness. Cross-row overlap and rest checks require later domain services. Booking, ticketing and inventory tables remain outside both SkyConnect schemas.
+
 ## 1. Proposed application architecture
 
 Use a modular FastAPI backend with server-owned operational rules. Simulate the three deployment environments on loopback using distinct HTTP processes. The private backend owns the databases and event bus. A public FastAPI edge serves the passenger pages and proxies only allowlisted passenger routes to the private backend. Crew and gate agents use thin, server-rendered web screens via the private entry point. The operations thick client is a small Python desktop app with local filtering, a timestamped SQLite snapshot, and an offline draft queue. Every draft requires server validation before it can change operational data.

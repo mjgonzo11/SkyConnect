@@ -1,6 +1,12 @@
 # Requirements traceability
 
-Reconciled 2026-12-03. All implementation and application verification remain **not started**. Coverage labels are plans for the Miami prototype. The owner approved the architecture approaches and constraints listed in the decision log. The detailed feature allocation below is an AI recommendation for review.
+Reconciled 2026-12-03. Phase 1 implements the data and health foundation only. None of the three workflows is implemented or verified end to end. Coverage labels describe the earlier AI proposal. The owner requires demonstrations of all three workflows. Simulations and proposed diagram-branch deferrals remain visible and require review before a scope reduction.
+
+| Core requirement | Phase 1 implementation | Phase 1 verification boundary |
+| --- | --- | --- |
+| SC-126913 | Flight instances, statuses, times, version and Miami fixture flights | Status constraint, repeatable seed and rollback. Flight updates, feeds and alerts are pending. |
+| SC-145542 | Crew members, qualifications, availability, duty blocks, flight slots and assignments | Active-slot uniqueness and seeded relationships. Scheduling and rest evaluation are pending. |
+| SC-145753 | Airport, gate and flight-to-gate data | Gate reference, uniqueness and active assignment constraints. Gate views and legacy seats/connections are pending. |
 
 ## Assignment 2 requirements
 

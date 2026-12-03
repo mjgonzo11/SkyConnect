@@ -175,3 +175,144 @@ Updated AI_DEVELOPMENT_LOG.md with this prompt, ARCHITECTURE_DECISIONS.md with t
 ### Issues, corrective prompts and outcome
 
 Assignment 2 supplies three definitions and additional workflow details. Three decision-log-only IDs remain undefined in both sources. The approved asynchronous model changes the confirmation order depicted in Assignment 2. The proposed gate pilot leaves seating-chart changes to a future legacy API workflow. See TESTING_LOG.md for review evidence. This review prompt is the corrective follow-up to the original proposal. No additional owner prompt was received during the review. Application development remains at the Phase 1 approval checkpoint.
+
+## Phase 1 — owner approval and Git prerequisite, 2026-12-03
+
+### Original prompt
+
+> Phase 0 is approved. The proposed Phase 1 scope and acceptance criteria are approved, subject to the following version control requirements.
+>
+> **Git and GitHub Requirements**
+>
+> - Rename the current master branch to main.
+> - Configure a repository-specific Git author identity using my name and GitHub email. Ask me for any missing information.
+> - Preserve the initial Phase 0 commit and its original author information.
+> - Prepare the repository for publication to a private GitHub repository.
+> - Ask for approval before publishing the repository or configuring a remote destination.
+> - Create an appropriate .gitignore file to exclude virtual environments, caches, credentials, environment files, generated databases, and unnecessary temporary files.
+> - Preserve database schemas and sample data generation scripts so the application can be reproduced.
+> - Ensure no sensitive information or credentials are committed.
+>
+> **Ongoing Version Control**
+>
+> At the completion of each development phase:
+>
+> 1. Execute the required tests.
+> 2. Update all applicable project documentation.
+> 3. Review modified files and Git status.
+> 4. Create a descriptive Git commit.
+> 5. Record the commit hash in the AI development log and project progress documentation.
+> 6. Report the commit message, commit hash, branch, and working tree status.
+> 7. Push the commit to GitHub once a remote repository has been configured and publication approved.
+>
+> Use descriptive commit messages that identify the development phase and implementation objective.
+>
+> Do not rewrite existing Git history or force push without approval.
+>
+> Continue following all AI-assisted development documentation requirements established during Phase 0.
+>
+> Proceed with the approved Phase 1 implementation once the Git author identity has been configured. Stop after Phase 1 and wait for approval before proceeding to Phase 2.
+
+### Objective, changes and status
+
+Prepare version control for the approved Phase 1 foundation covering the architecture and security layers for SC-126913, SC-145542 and SC-145753. Renamed the branch to main. Added .gitignore, updated AGENTS.md with ongoing version-control instructions, and updated the development and progress logs. The existing Phase 0 commit is f18c222844918e3427a1edf034af142221998d85. The exact owner identity was requested and is required to start the application work. No remote is configured. See TESTING_LOG.md for preparation checks.
+
+## P1-FOUNDATION-001 — Project Foundation and Database
+
+### Original prompt
+
+> right now github is giving me problems, lets continue and get back to this.
+>
+> # Phase 1: Project Foundation and Database
+>
+> Phase 0 is approved. Proceed with Phase 1 implementation.
+>
+> Before implementation, explain why the three original Assignment 2 requirements are classified as having partial coverage. Identify the specific functionality proposed for exclusion, simulation, or deferral.
+>
+> The objective is to demonstrate all three major functional workflows within the limitations of a working prototype. Do not silently reduce the approved project scope.
+>
+> ## Implementation Objectives
+>
+> Develop the initial application foundation according to the approved architecture proposal and requirements traceability matrix.
+>
+> Implement the following:
+>
+> 1. Organized and modular project directory structure.
+> 2. FastAPI backend with a working health-check endpoint.
+> 3. Centralized application configuration.
+> 4. Relational SQLite OLTP database for SkyConnect operational data.
+> 5. Separate SQLite Offline Data Store for historical analytics.
+> 6. Database schema consistent with the approved architecture and data ownership decisions.
+> 7. Primary keys, foreign keys, relational constraints, and transaction support.
+> 8. Realistic but fictional sample data representing operations at the Miami hub.
+> 9. Database initialization and sample data generation scripts.
+> 10. Automated tests using Pytest.
+> 11. Dependency management and local application startup instructions.
+>
+> ## Architecture Constraints
+>
+> - Preserve the approved Client Server, Event Driven, API-Based Integration, and Hybrid Cloud architecture decisions.
+> - Keep application components modular to support later development phases.
+> - Maintain separation between SkyConnect operational data and legacy-owned booking, ticketing, and inventory records.
+> - Do not directly access legacy databases from SkyConnect.
+> - Do not introduce cloud-provider-specific services.
+> - Do not use real passenger or employee information.
+> - Do not implement complete user interfaces, business workflows, or event distribution during this phase.
+>
+> ## Acceptance Criteria
+>
+> Phase 1 will be considered complete when:
+>
+> - The application starts successfully.
+> - The health-check endpoint responds successfully.
+> - Both databases initialize correctly.
+> - Sample data can be generated without creating duplicate records.
+> - Database relationships and constraints are verified.
+> - Transaction rollback is tested.
+> - Automated tests are executed and actual results are recorded.
+> - Local startup instructions are documented and verified.
+> - All five project documentation files are reviewed and updated as applicable.
+>
+> ## AI-Assisted Development Documentation
+>
+> Follow all permanent instructions established in AGENTS.md.
+>
+> Record this prompt in full with a unique prompt ID.
+>
+> Document implementation decisions, generated code, modified files, actual test results, errors, corrective prompts, assumptions, and limitations.
+>
+> Distinguish AI-generated recommendations from student-approved decisions.
+>
+> Do not fabricate test results or classify unimplemented functional requirements as complete.
+>
+> If significant architectural changes are necessary, stop and request approval before proceeding.
+>
+> ## Completion Report
+>
+> At the end of Phase 1, provide:
+>
+> 1. Implementation summary.
+> 2. Project directory structure.
+> 3. Database schema and relationships.
+> 4. Files created or modified.
+> 5. Tests executed and actual results.
+> 6. Issues encountered and corrective actions.
+> 7. Updated requirements coverage.
+> 8. Documentation updates.
+> 9. Remaining limitations.
+> 10. Local application startup instructions.
+> 11. Proposed Phase 2 scope and acceptance criteria.
+>
+> Create a local Git commit after successful verification.
+>
+> Stop after completing Phase 1 and wait for approval before proceeding to Phase 2.
+
+### Scope, implementation and files
+
+The owner approved this narrower Phase 1 foundation and directed work to proceed while GitHub identity setup is postponed. The earlier session, legacy HTTP boundary and multi-process acceptance checks remain follow-on architecture work. The three major workflow demos remain in scope for later implementation. The earlier proposal's simulated or deferred diagram branches are traceability gaps for review, and this prompt does not approve dropping them.
+
+Created pyproject.toml, README.md, skyconnect/config.py, skyconnect/private_api/main.py, the skyconnect/data package with SQL, CLI and fictional seed, and tests/test_foundation.py. Updated the five records, AGENTS.md and .gitignore. Implementation choices include versioned separate SQLite schemas, foreign keys per connection, WAL, explicit write transactions, fixed fixture IDs, and readiness checks that open existing stores read-only.
+
+### Issues, corrective action and outcome
+
+The bundled Python lacked FastAPI. Default sandbox dependency installation failed to resolve PyPI. The approved retry installed the editable package and dependencies. The sandbox prevented loopback requests. Local execution verified the live server and exposed a Starlette TestClient deprecation when warnings were treated as errors. The health test now uses HTTPX ASGITransport. The retest passed all 10 cases and both loopback HTTP health checks returned 200. P1-FOUNDATION-001 supersedes the earlier identity prerequisite for this phase. It is the recorded corrective follow-up. No additional corrective owner prompt was received. The implementation is verified against the current Phase 1 checklist.
