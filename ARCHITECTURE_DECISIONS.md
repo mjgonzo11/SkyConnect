@@ -1,0 +1,161 @@
+# SkyConnect architecture proposal and decision log
+
+Status as of 2026-12-03 — initial proposal and documentation framework accepted by the project owner. The approval record below lists the explicitly approved approaches. Endpoint details, implementation choices, and phase acceptance criteria remain recommendations. Assignment 2 supplies requirement wording and workflow diagrams. Assignment 3 §§3–9 supplies the architecture baseline.
+
+## Owner approval record
+
+The project owner approved these approaches in the Phase 0 review prompt recorded in [the development log](AI_DEVELOPMENT_LOG.md).
+
+- AD-01 — thin and thick clients. Validate and commit transactions synchronously, then distribute events asynchronously.
+- AD-02 — simulate hybrid cloud locally. Keep the pilot free of cloud-provider-specific services.
+- AD-03 — use relational OLTP for SkyConnect operational data and a separate Offline Data Store for historical analytics.
+- AD-04 — integrate through APIs with separately simulated airline systems. Booking, ticketing and inventory remain owned by those systems.
+- Crew scheduling — demonstrate fictional rest and qualification rules only.
+
+The owner accepted the initial proposal and documentation framework. The detailed coverage recommendations, Phase 1 scope and Phase 1 acceptance criteria are presented for review. Phase 1 development requires explicit approval.
+
+## 1. Proposed application architecture
+
+Use a modular FastAPI backend with server-owned operational rules. Simulate the three deployment environments on loopback using distinct HTTP processes. The private backend owns the databases and event bus. A public FastAPI edge serves the passenger pages and proxies only allowlisted passenger routes to the private backend. Crew and gate agents use thin, server-rendered web screens via the private entry point. The operations thick client is a small Python desktop app with local filtering, a timestamped SQLite snapshot, and an offline draft queue. Every draft requires server validation before it can change operational data.
+
+Serve operational reads from the OLTP database. A change commits the domain update, audit row, and event outbox entry together. A separate worker dispatches committed events to registered consumers. For browser updates, use server-sent events (SSE) as invalidation signals and refetch authorized data on connect, reconnect, and change. Keep the passenger feed restricted to published flight fields. The desktop client can refresh by polling.
+
+The simulated on-premises FastAPI service owns fixture APIs for reservations, seats, connections, ticketing, aircraft messaging, and maintenance. The private backend's integration gateway calls it over authenticated HTTP. A separate notification sink and a scoped API client demonstrate outbound and inbound external integration. External applications and the public edge have no database access.
+
+## 2. Recommended repository structure
+
+```text
+/
+  AI_DEVELOPMENT_LOG.md
+  ARCHITECTURE_DECISIONS.md
+  TESTING_LOG.md
+  REQUIREMENTS_TRACEABILITY.md
+  PROJECT_PROGRESS.md
+  README.md                      # Setup, demo and recovery instructions
+  pyproject.toml
+  skyconnect/
+    private_api/                 # FastAPI routes and authorization
+    operations/                  # Flights, crew and gate domain services
+    integrations/                # Gateway and typed HTTP adapters
+    events/                      # Outbox, dispatcher and consumers
+    data/                        # SQLite repositories and migrations
+    reporting/                   # Nightly export and reports
+  clients/
+    public_web/                  # Passenger edge and HTML/CSS/JS
+    staff_web/                   # Private thin client assets
+    operations_desktop/          # Python desktop UI and local cache
+  simulators/                    # On-premises APIs and external sink
+  tests/{unit,integration,contract,acceptance}/
+  fixtures/                      # Fictional Miami demo inputs
+  var/                           # Ignored runtime databases and logs
+```
+
+Only the five root project logs exist in this proposal phase.
+
+## 3. Proposed database schema
+
+| Store and table | Key fields and constraints |
+| --- | --- |
+| OLTP `users`, `roles`, `user_roles`, `sessions` | User ID, unique login, password hash, active flag, role membership, hashed session token, expiry and revocation. Service principals use scoped credentials. |
+| OLTP `airports`, `gates`, `flights` | IATA code, gate code unique per airport, immutable flight-instance ID, flight number, origin/destination, scheduled and estimated times, status, published reason, version. Index hub/date and flight number. |
+| OLTP `gate_assignments` | Flight and gate FKs, occupancy interval, active flag, version. At most one active assignment per flight. Validate overlapping active intervals for each gate in the write transaction. |
+| OLTP `crew_members`, `crew_qualifications`, `crew_availability`, `crew_duty_blocks` | Crew/user link, role and qualification codes, availability windows and duty history. Use entered duty blocks and active assignments to evaluate rest. |
+| OLTP `crew_slots`, `crew_assignments`, `scheduling_runs`, `crew_alerts` | Flight role slots, crew FK, duty interval, active assignment, rule-set version, decision and reason. Unique active assignment per slot. Validate qualifications, overlap, availability and rest inside the transaction. |
+| OLTP `integration_receipts`, `notification_deliveries` | Unique source/message key and request hash for inbound deduplication. Unique event/recipient/channel delivery key, attempt count, status and next retry. Use opaque fixture recipient references. |
+| OLTP `audit_log`, `outbox_events`, `event_deliveries` | Audit ID, actor, action, result, target, UTC time, reason, sanitized before/after values and correlation ID. Outbox has unique event ID and aggregate version reference. Per-consumer delivery key is unique on event ID and consumer name. Track attempts, lease expiry, errors and terminal state. |
+| OLTP `reconciliation_requests` | Unique client draft ID, submitting user, target, base version, intended change, review status, reviewer and reason. |
+| Offline Data Store `historical_events`, `daily_metrics`, `export_runs` | Deduplicated operational facts by event ID, aggregate metrics by hub/date/metric and export run watermark/status. Separate SQLite file with read-only reporting connections. |
+| Desktop cache `snapshots`, `drafts` | Minimal operations fields, last sync, source version, owning user and draft ID. Show snapshot age. Expire access locally and clear cached access on sign-out. Drafts require reauthentication and authorized review on upload. |
+
+Use SQLite foreign keys, short write transactions, WAL, UTC timestamps and explicit Miami-local date conversion using an IANA timezone. Serialize check-and-write operations to prevent concurrent gate or crew overlaps and use expected versions to reject stale writes. Export sanitized facts nightly from a consistent OLTP snapshot using a committed sequence watermark. Commit facts, aggregates and watermark together in the historical database so reruns are safe.
+
+## 4. Application components
+
+| Component | Responsibility |
+| --- | --- |
+| Passenger, crew and gate thin clients | Render server-provided views. Passengers see published times and gates. Crew see their own schedules. Gate agents see assigned-flight details, available seats, connections and permitted reservation fields. |
+| Operations desktop | Filter the flight board locally, show a last-known snapshot during outages, and capture draft changes for reconciliation. |
+| Gateway and identity | Validate authentication, role, airport and record scope on every request. Use expiring sessions, password hashing, CSRF protection for browser writes, and scoped service credentials. |
+| Flight operations | Validate flight identity, status transitions and update source. Keep the last confirmed flight state when an update fails. |
+| Crew scheduling | Automatically fill eligible slots using deterministic selection, or flag gaps for dispatch. Provide current schedule and availability views to authorized roles. Re-evaluate affected assignments on disruptions. Authorized manual substitutions use the same constraints and record reasons. |
+| Gate management | Serve gate flights and assign gates through authorized workflows. Compose legacy seat, connection and reservation views with source timestamps. Mark failed lookups unavailable and preserve independently available flight details. |
+| Integration gateway | Own HTTP contracts, credentials, timeouts, service scopes and idempotency. Legacy APIs remain authoritative for reservations and inventory. |
+| Event bus and notifications | Deliver asynchronously, isolate consumer failures, and simulate passenger notifications. Monitor delivery attempts and escalate terminal failures to operations. |
+| Reporting, monitoring and audit | Export history, expose report freshness, and show readiness, integration failures, event backlog and oldest pending event. Store correlated, sanitized audit records with no ordinary update/delete API. |
+
+## 5. Proposed API endpoints
+
+Paths below use the `/api/v1` prefix. Mutations carry expected versions where applicable and return 409 on conflict. Requests retried by service clients carry idempotency keys. Protected reads require authorization at both route and record level.
+
+| Method and path | Caller and purpose |
+| --- | --- |
+| `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Session lifecycle for signed-in users. |
+| `GET /public/flights`, `GET /public/flights/{id}`, `GET /public/flight-stream` | Passenger-safe search, flight details and SSE. |
+| `GET /ops/flights`, `GET /ops/flight-stream`, `PATCH /ops/flights/{id}/status` | Authorized staff reads and operations-controller updates. |
+| `POST /ops/flights/{id}/crew-runs`, `GET /ops/crew-runs/{id}`, `PUT /ops/crew-slots/{id}/assignment` | Authorized dispatch/operations run, result and manual assignment. |
+| `GET /crew/me/schedule`, `GET /ops/crew/availability` | Crew member's own schedule and dispatch/operations-scoped availability. |
+| `GET /gate/flights/{id}/brief`, `GET /gate/flights/{id}/reservations` | Scoped gate agent views of flight, seats, connections and permitted reservation detail. |
+| `PUT /ops/flights/{id}/gate` | Authorized operations gate assignment. |
+| `POST /integrations/flight-updates`, `GET /integrations/flights/{id}` | Scoped operational inbound update and external read contract. |
+| `POST /ops/reconciliations`, `GET /ops/reconciliations`, `POST /ops/reconciliations/{id}/review` | Upload a draft and approve or reject after reviewing conflicts. Approval reuses normal domain commands and validation. |
+| `GET /ops/reports/daily`, `GET /ops/audit`, `GET /ops/monitoring` | Role-scoped historical reporting, audit and service health detail. |
+| `GET /health/live`, `GET /health/ready` | Minimal process and critical dependency signals. |
+
+The mock on-premises contract includes read endpoints for flight inventory, reservations, connections, ticketing, messages and maintenance. The external notification sink accepts idempotent delivery requests. Rebooking writes are an expansion candidate subject to scope approval.
+
+## 6. Proposed event catalog
+
+| Type | Producer | Consumers |
+| --- | --- | --- |
+| `flight.status_changed` | Flight operations after staff or integration update | Passenger and staff feeds, crew scheduler, gate coordination, notification consumer |
+| `gate.assignment_changed` | Gate management | Passenger and staff feeds, notification consumer |
+| `crew.availability_changed` | Crew scheduling service after authorized update | Scheduler, operations feed |
+| `crew.assignment_changed` | Scheduler or authorized manual assignment workflow | Crew and operations views |
+| `crew.scheduling_alert_raised` | Scheduler after committing an uncovered slot or conflict finding | Operations and dispatch |
+| `notification.delivery_failed` | Notifications after terminal delivery failure | Operations monitoring |
+
+The historical export reads committed event records in batches. Each event includes event ID, event type, schema version, producer, aggregate ID and version, occurrence and creation timestamps, correlation ID, and minimal JSON payload. Delivery is at least once with bounded retries, per-consumer duplicate detection, visible terminal failures, and replay using the original event ID. Order state projections by aggregate version so stale events cannot overwrite newer state. Use the event ID-derived key at the mock notification sink so a crash after sending can be retried safely.
+
+## 7. Proposed development phases
+
+Each phase starts with an AI prompt and requirement IDs. Record the proposed approach, files changed, tests and actual results, issues, follow-up prompts and outcomes, then update traceability and progress. Present significant changes for approval before implementation.
+
+| Phase | Deliverable | Evidence required |
+| --- | --- | --- |
+| 0 | Architecture review and initial logs | Source cross-check and documentation verification |
+| 1 | Private API, local environment boundaries, schema, fictional seed, sessions, roles and audit | Migration, authentication, permission and audit tests |
+| 2 | Flight status, public client, outbox/event bus, notifications | Status-to-browser flow, rollback, reconnect, duplicate delivery and restart tests |
+| 3 | Crew scheduling, crew views and manual assignments | Availability, qualification, rest and overlap rules, unfilled slots and concurrent-write tests |
+| 4 | Gate agent workflow and legacy/external API contracts | Role and record scope, seat and connection reads, gate changes, adapter timeouts and degraded views |
+| 5 | Thick client, historical reporting, monitoring and recovery | Offline/reconnect demo, replay, repeatable export, backup/restore and stale draft tests |
+| 6 | Integrated Miami weather-disruption demo and course handoff | End-to-end acceptance, traceability review and repeatable setup instructions |
+
+## 8. Testing strategy
+
+- Use Pytest unit tests for flight transitions, crew eligibility and gate conflicts. Cover boundary times, Miami daylight-saving transitions and deterministic scheduling.
+- Use temporary on-disk SQLite integration fixtures with multiple connections for lock and transaction tests. Verify atomic rollback, competing writes, foreign keys and a restart with pending deliveries.
+- Test FastAPI and adapter contracts with invalid payloads, expired sessions, wrong roles, cross-record access, version conflicts, duplicate integration messages and HTTP dependency failures. Verify that public responses and logs omit private fields.
+- Run an end-to-end demo with seeded fictional flights. Delay a flight, observe published flight state, alert dispatch if crew coverage fails, change the gate and view seat/connection data. Disconnect services, observe freshness and degraded modes, and review conflicting desktop drafts after reconnect.
+- Proposed classroom target under local demo load is committed flight changes visible in a connected browser within two seconds. Assignment 2 provides no numeric target. Measure commit-to-visible latency and record actual timing, environment and test outcomes if the proposed target is approved.
+
+## 9. Assumptions, limitations and approval points
+
+- **Source coverage.** Assignment 2 defines exactly three requirements. Assignment 3 §9 summarizes 17 IDs, including those three, and §8 lists three additional IDs without definitions in either supplied assignment. Assignment 2 diagrams include confirmation, issue reporting, and gate-agent fulfillment workflows discussed in traceability. Their proposed deferral yields partial coverage of the core workflows.
+- **Flight integration and confirmation.** Assignment 2 §1.2.1 depicts an external freshness check during the passenger read. The proposal uses ingest-time synchronization, a last-confirmed OLTP view and an explicit freshness warning when the feed is unavailable. Section 1.2.2 places alert confirmation before the update confirmation. Under the approved asynchronous design, the update confirms when the transaction commits and alert delivery is tracked separately.
+- **Legacy inventory ownership.** Assignment 2 §3.2.2 depicts a seating-chart update after upgrade acceptance. The pilot proposal defers this write. If later approved, send it through the legacy inventory API and preserve legacy ownership.
+- **Deployment fidelity.** Assignment 3 specifies PaaS, private network access, autoscaling, load balancing and geographically redundant infrastructure. The local model exercises logical boundaries, API authorization and basic recovery. Proposed demo transport is loopback HTTP with fictional data. Production TLS, encryption at rest, real network isolation and geographical failover require separate deployment work. Section 4 also mentions sensitive crew data in both private cloud and on-premises discussions. The proposal places SkyConnect scheduling data in private OLTP and leaves legacy-owned data in legacy APIs.
+- **Event wording.** Section 3.2.2 mentions synchronous delivery in its risk discussion while describing asynchronous event distribution. Use synchronous validation and commit with asynchronous fan-out, consistent with §§5–7. An SSE notification means refetch the authoritative view.
+- **Offline behavior.** The Offline Data Store is for nightly analytics. Desktop snapshots support restricted outage access and have their own storage. Reviewed drafts and a local backup/restore drill approximate the recovery workflow. Seat inventory is trusted only when confirmed by the legacy service.
+- **Crew rules and demo data.** Use fictional minimum-rest and qualification rules, seeded availability and deterministic assignments for one Miami hub. The demo cannot establish regulatory compliance, production safety, fleet-wide optimization or scalability.
+- **Course provenance.** The cover identifies CSC431 and the PDF contains a historical AI-use declaration for Assignment 3. The workspace name references ECE 612 and the current user prompt requires AI-assisted prototype work. Confirm the intended course label before preparing submission materials. Keep the declaration attached to its original assignment.
+
+## Decision record
+
+| Assignment decision | Prototype decision | Alternative considered, rationale and limitation | Requirement IDs |
+| --- | --- | --- | --- |
+| AD-01 Software architecture | Modular FastAPI, thin web clients, Python operations desktop and durable event bus | A synchronous-only server would simplify delivery and miss independent event processing. A separate broker would add local deployment overhead. A SQLite outbox gives restart recovery at pilot scale with one worker. | SC-126913, SC-145542, SC-145753 |
+| AD-02 Cloud architecture | Separate local public edge, private API/worker and on-premises simulator | A single process would conceal HTTP deployment boundaries. Real PaaS would exceed the local simulation scope. Loopback processes make boundaries testable with limited infrastructure fidelity. | SC-133255, SC-161289, SC-145112 |
+| AD-03 Database architecture | Separate operational and historical SQLite files with nightly export | One database would couple reports with daily writes. SQLite supports relational constraints and straightforward fixtures with limited concurrent write throughput. | SC-126881, SC-145542, SC-145221, SC-145932 |
+| AD-04 Integration | Explicit private gateway and authenticated HTTP adapters | Direct database access would couple SkyConnect to legacy storage. Mock APIs preserve ownership with limited fidelity to undocumented airline contracts. | SC-161845, SC-161289, SC-145753 |
+| AD-05 Recovery | Backup/restore drill, cache and reviewed drafts | Automatic replay of offline changes could overwrite newer decisions. Reviewing versioned drafts preserves accountability and adds an operations step. | SC-145454, SC-145112, SC-145547, SC-145476 |
+| AD-06 Security | Authentication, server-side RBAC and resource scope, restricted audit, sanitized monitoring | Password-only access would omit authorization boundaries. Local hashed credentials and fictional records keep the demo self-contained. Transport and at-rest encryption are deployment gaps for explicit approval. | SC-133937, SC-133114, SC-133254, SC-133555 |

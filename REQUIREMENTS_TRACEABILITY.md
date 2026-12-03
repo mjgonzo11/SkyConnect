@@ -1,0 +1,42 @@
+# Requirements traceability
+
+Reconciled 2026-12-03. All implementation and application verification remain **not started**. Coverage labels are plans for the Miami prototype. The owner approved the architecture approaches and constraints listed in the decision log. The detailed feature allocation below is an AI recommendation for review.
+
+## Assignment 2 requirements
+
+The titled sections and normative requirement sentences below use the original wording. The workflow column records details from the use-case and sequence diagrams. Assignment 2 does not specify numeric latency, a crew-rule formula or a formal acceptance-test checklist. Proposed tests derive from the documented flows.
+
+| ID and original title | Original requirement description | Planned coverage | Diagram details and verification |
+| --- | --- | --- | --- |
+| SC-126913 · Real-Time Flight Status Update | The system shall provide real-time flight status updates. | **Partial**, P2/P4. Implement flight views, authorized updates, stale-state warnings, and asynchronous alerts. Simulate the external flight feed and passenger delivery. Source refresh on each passenger read is outside the proposal. | §§1.1–1.2.3. Check passenger, crew and operations views, inbound updates, delays/cancellations, gate information, last-saved fallback when the feed is unavailable, update confirmation and failed-alert retry. Confirm the command after commit and show delivery state separately under the approved asynchronous design. |
+| SC-145542 · Manage Crew Scheduling | The system shall automate crew scheduling and provide current schedule and crew availability. | **Partial**, P3. Implement automated assignment, current schedule and availability views, shortage flags and authorized reassignments. Simulate rest and qualifications. Interactive crew confirmation, dispatch confirmation as a distinct workflow, and crew-filed scheduling issues are proposed for deferral. | §§2.1–2.2.3. Check current schedule and availability, scheduler selection and shortage, conflict detection before assignment, simulated rest alert and authorized resolution. Track the documented confirmation and crew-filed issue flows as gaps. |
+| SC-145753 · Gate Agent Management System | The system shall allow Gate agent visibility to operations. | **Partial**, P4. Implement operational visibility, gates, seat availability and connections through the simulated legacy API. Defer seat-upgrade writes and upgrade-pool, voucher and disruption-offer workflows. | §§3.1–3.2.3. Check flight/gate information, available seats, connecting flights including delay, role scoping and unavailable upstream data. The seating-chart update in §3.2.2 would require a legacy inventory API write if later approved. |
+
+## Assignment 3 crosswalk
+
+The three shared IDs above map to AD-01/03 for flight and crew and AD-01/04 for gate management per Assignment 3 §9. Assignment 3 summarizes gate management primarily as visibility. Assignment 2's diagrams include additional fulfillment actions, recorded above. The remaining IDs come from Assignment 3 §9 or §8. They are supplemental references, with no definition inferred for decision-log-only IDs.
+
+| ID | Assignment 3 source summary | Proposed coverage and phase | Planned verification |
+| --- | --- | --- | --- |
+| SC-126913 | Real-time flight status update | Partial, P2/P4 | See Assignment 2 row |
+| SC-145542 | Automated crew scheduling | Partial, P3 | See Assignment 2 row |
+| SC-145753 | Gate agent access to operations | Partial, P4 | See Assignment 2 row |
+| SC-126881 | Passenger rebooking | Deferred. Reservation API owns writes | Competing requests for one seat, timeout and idempotent retry if approved |
+| SC-145221 | Crew-rest violation alerts | Fully planned for P3 against simulated rules | Alert on a simulated rest violation before assignment |
+| SC-161256 | FAA crew-rest compliance | Simulated in P3 with fictional rules. Regulatory implementation and verification deferred | Test simulated rest thresholds and record limitations |
+| SC-126688 | Passenger delay notifications | Simulated in P2 using a mock notification sink | Affected fixture recipients receive one delivery despite retries |
+| SC-126371 | Passenger gate assignment visibility | Fully planned for P4 | Gate change appears after the committed event |
+| SC-161845 | Integration with legacy systems | Simulated in P1/P4 using HTTP APIs | Exercise reservation, seat, ticketing, aircraft messaging and maintenance contracts |
+| SC-145454 | Offline and limited network operations | Fully planned for the documented limited P5 workflow | Disconnect, show stale data, reconnect and review a draft |
+| SC-145112 | System failover procedures | Simulated in P5 with local recovery. Infrastructure failover deferred | Restore a backup and validate state, including pending deliveries |
+| SC-133255 | Geographically redundant infrastructure | Deferred, AD-02 | Recover using separate-site infrastructure when available |
+| SC-145547 | Manual override capability | Fully planned for P3–P5 authorized prototype edits and audit | Validate role, reason, versions and before/after audit trail |
+| SC-133937 | Passenger data privacy | Partial in P1–P4 through data minimization and scope. Privacy preferences deferred | Deny cross-record access and verify public fields. Verify preferences if approved |
+| SC-133114 | Payment data security | Deferred, AD-04/06. Fictional demo excludes payment data | Verify exclusion locally. Test protected payment interface if implemented |
+| SC-145932 | Operational analytics dashboards | Partial in P5. Nightly historical export and manager report for available pilot events. Rebooking and baggage metrics deferred | Verify history, freshness, aggregations and safe rerun |
+| SC-161289 | Future system expansion | Partial in P1/P4 through airport-aware structures and replaceable adapters. Scale validation deferred | Validate airport scope and contract substitution |
+| SC-145476 | Referenced by AD-05 | Deferred pending definition. Neither supplied assignment defines it | Await authoritative definition |
+| SC-133254 | Referenced by AD-06 | Deferred pending definition. Neither supplied assignment defines it | Await authoritative definition |
+| SC-133555 | Referenced by AD-06 | Deferred pending definition. Neither supplied assignment defines it | Await authoritative definition |
+
+Additional explicit prototype requirements from the current prompt include thin and thick clients, simulated hybrid cloud, event bus, monitoring, authentication, RBAC, audit, OLTP and historical storage. See AD-01 through AD-06 and phases 1–5 for the coverage proposal. No unofficial SC IDs have been assigned to these requirements.
