@@ -8,6 +8,8 @@ Reconciled 2026-12-03. Phase 1 implements the data and health foundation only. N
 | SC-145542 | Crew members, qualifications, availability, duty blocks, flight slots and assignments | Active-slot uniqueness and seeded relationships. Scheduling and rest evaluation are pending. |
 | SC-145753 | Airport, gate and flight-to-gate data | Gate reference, uniqueness and active assignment constraints. Gate views and legacy seats/connections are pending. |
 
+Independent student verification on 2026-12-03 confirmed the seeded operational relationships, successful integrity checks, no foreign-key violations, and a passing 10-test foundation suite. The health responses establish service availability. Flight updates and alerts, crew scheduling automation, and gate-agent workflows still await implementation and end-to-end verification. See [testing evidence](TESTING_LOG.md).
+
 ## Assignment 2 requirements
 
 The titled sections and normative requirement sentences below use the original wording. The workflow column records details from the use-case and sequence diagrams. Assignment 2 does not specify numeric latency, a crew-rule formula or a formal acceptance-test checklist. Proposed tests derive from the documented flows.

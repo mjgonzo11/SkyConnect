@@ -5,7 +5,7 @@ Phase 0 and Phase 1 are approved. Assignment 2 and 3 traceability is reconciled.
 | Phase | State | Deliverable |
 | --- | --- | --- |
 | 0 | Architecture accepted, documentation verified | Assignment review, architecture, five project logs and repository instructions |
-| 1 | Implemented and verified | FastAPI health, configuration, two SQLite stores, Miami fixtures and test suite. Implementation commit `6176f3f230fc49dd42f6411126d1c3242714e258` |
+| 1 | Implemented and independently verified by the student on 2026-12-03 | FastAPI health, configuration, two SQLite stores, Miami fixtures and test suite. Implementation commit `6176f3f230fc49dd42f6411126d1c3242714e258` |
 | 2 | Planned | Flight status, event bus, passenger thin client and simulated notifications |
 | 3 | Planned | Automated crew scheduling and authorized manual assignments |
 | 4 | Planned | Gate agent functions and legacy/external API integration |
@@ -19,6 +19,19 @@ Phase 0 and Phase 1 are approved. Assignment 2 and 3 traceability is reconciled.
 - Confirm the course label before submission and document the gaps between simulated and production protection, availability and crew rules.
 
 See [architecture decisions](ARCHITECTURE_DECISIONS.md) and [traceability](REQUIREMENTS_TRACEABILITY.md) for details. Ten automated tests passed and both HTTP health endpoints were verified.
+
+The independent student verification confirmed both Swagger health responses, 10 passing tests in 0.93 s, and repeatable read-only inspections showing 26 operational rows and zero historical rows. The historical store remains empty pending export. See the [student verification results](TESTING_LOG.md). Phase 2 remains at the approval checkpoint.
+
+## Student observations for future phases
+
+| Planned phase | Observation |
+| --- | --- |
+| 2 | Validate UTC timestamps consistently at operational write boundaries. Persist operational events and distribute them asynchronously. Add audit tracking for authorized flight changes. |
+| 3 | Detect crew scheduling conflicts, validate prototype rest rules and audit manual crew overrides. |
+| 4 | Prevent overlapping gate assignments, audit authorized manual gate changes and integrate with legacy-owned booking, ticketing and inventory through APIs. |
+| 5 | Export operational history and review audit handling for manual reconciliation. |
+
+These are follow-up observations from the student review. Permanent PowerShell Git PATH configuration remains unverified.
 
 ## Earlier Phase 1 proposal
 

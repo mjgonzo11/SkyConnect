@@ -36,3 +36,31 @@ Future phases should record commands or procedures, expected and actual results,
 | Live startup and health | Run Uvicorn with the README module, host and port. GET both health routes over loopback. | Uvicorn responded with HTTP 200 and `{"status":"ok"}` for liveness, and HTTP 200 and `{"status":"ready"}` for readiness. Default sandbox loopback requests failed with socket permissions. Approved local execution succeeded. |
 
 The initial strict Pytest collection failed on Starlette's deprecation warning for its TestClient using HTTPX. Switched to direct HTTPX ASGITransport and reran with warnings treated as errors.
+
+## Phase 1 — independent student verification, 2026-12-03
+
+Source is the project owner's report in P1-STUDENT-VERIFY-001. The student performed these checks with ChatGPT guidance, after the AI-assisted implementation verification above. Environment was Windows, Python 3.12.16, Pytest 9.2.0 and Git 2.56.1.windows.1. The student reported a clean working tree on `main` before verification.
+
+| Check | Procedure | Expected | Student-reported result |
+| --- | --- | --- | --- |
+| Repository | Inspect directory structure, tracked files, documentation and Git history | Phase 0 and Phase 1 documentation and implementation history present | Observed `f18c222`, `6176f3f` and `0d59d48`. |
+| Schema | Review `operational.sql`, `historical.sql` and `database.py` with guidance | Separate relational schemas and documented SQLite safeguards | Confirmed keys, checks, uniqueness, indexes, transactions, schema versioning, read-only connections and WAL. Observed 10 operational tables and 3 historical tables. |
+| Database | Inspect both files twice through read-only connections and check integrity and foreign keys | Identical counts, healthy databases, and an empty historical store before export | Both inspections returned identical counts. Both integrity checks succeeded and neither returned foreign-key violations. The repeatable seed test also passed. |
+| API | Launch FastAPI locally and execute both health endpoints in Swagger | HTTP 200 and expected JSON for each | `GET /api/v1/health/live` returned 200 and `{"status":"ok"}`. `GET /api/v1/health/ready` returned 200 and `{"status":"ready"}`. The student reported capturing screenshots of the docs and successful responses. No screenshot files were supplied for this entry. |
+| Automated tests | Run `.\.venv\Scripts\python.exe -m pytest -v` | All 10 foundation tests pass | 10 collected, 10 passed, 0 failed, 100% success in 0.93 s. Covered health, database separation, repeatable seeding, foreign keys, uniqueness, flight status validation, rollback, config overrides and historical constraints. |
+
+| Operational table | Rows | Historical table | Rows |
+| --- | ---: | --- | ---: |
+| airports | 3 | daily_metrics | 0 |
+| crew_assignments | 1 | export_runs | 0 |
+| crew_availability | 3 | historical_events | 0 |
+| crew_duty_blocks | 1 | | |
+| crew_members | 3 | | |
+| crew_qualifications | 3 | | |
+| crew_slots | 6 | | |
+| flights | 2 | | |
+| gate_assignments | 2 | | |
+| gates | 2 | | |
+| **Total** | **26** | **Total** | **0** |
+
+The student located Git and temporarily updated the PowerShell PATH when Git was initially unavailable. The student navigated to the repository after PowerShell opened elsewhere and corrected the second terminal's working directory to access the virtual environment. These corrections required no application source changes. Permanent Git PATH configuration remains unverified.
