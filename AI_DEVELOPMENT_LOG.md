@@ -477,3 +477,176 @@ Implementation commit on main: `6176f3f230fc49dd42f6411126d1c3242714e258` — Ph
 Record the owner's independent verification of the Phase 1 foundation separately from the earlier AI-assisted implementation and checks. Updated this log, TESTING_LOG.md, PROJECT_PROGRESS.md and REQUIREMENTS_TRACEABILITY.md. The architecture decision record required no change because the student observations concern planned work under the existing decisions.
 
 The owner reported 10 passing tests in 0.93 seconds, two successful Swagger health requests, and matching read-only database inspections with successful integrity checks and no foreign-key violations. TESTING_LOG.md preserves the supplied results and the temporary PATH and directory corrections. The screenshots were reported by the owner. No application tests were rerun for this documentation update. No corrective follow-up prompt was received. Application source remains unchanged and Phase 2 awaits approval.
+
+## P2-CLIENT-SERVER-001 — Client-server architecture and user interfaces
+
+### Original prompt and approval
+
+> # Phase 2: Client-Server Architecture and User Interfaces
+>
+> Phase 1 is approved, subject to review of the completed implementation and test results. Proceed with Phase 2 using the existing application foundation.
+>
+> ## Implementation Objectives
+>
+> Develop the initial user interfaces and client-server communication according to the approved SkyConnect architecture.
+>
+> Implement the following:
+>
+> 1. Passenger web application.
+> 2. Crew web application.
+> 3. Gate agent web application.
+> 4. Operations desktop application.
+> 5. Centralized API entry point.
+> 6. Basic authentication and role-based access controls.
+> 7. HTTP communication between clients and backend services.
+> 8. JSON request and response handling.
+> 9. Error handling for unavailable services and unsuccessful requests.
+> 10. Consistent navigation and visual design across the user interfaces.
+>
+> ## Thin Client Requirements
+>
+> The passenger, crew, and gate agent applications should operate through a web browser.
+>
+> Business logic and database transactions should remain on the server. The thin clients should retrieve and display information through API requests.
+>
+> ## Thick Client Requirements
+>
+> The operations application should be implemented as a desktop application using Python and Tkinter, unless an alternative is justified and approved.
+>
+> The desktop application should demonstrate local processing capabilities, including filtering, sorting, and basic summarization of retrieved flight information.
+>
+> The thick client must communicate with the backend through APIs rather than directly accessing the database.
+>
+> ## User Interface Design
+>
+> Use a professional, simple airline operations design.
+>
+> Use a consistent color palette consisting primarily of white, navy blue, and light gray.
+>
+> Include the SkyConnect name and identify Miami as the initial operational hub.
+>
+> Prioritize usability and functionality over unnecessary visual complexity.
+>
+> Use fictional data from the existing Phase 1 databases. Clearly identify placeholder functionality.
+>
+> ## Architecture Constraints
+>
+> - Preserve all approved architectural decisions.
+> - Maintain separation between client applications, backend services, and databases.
+> - Enforce role permissions on the server, not only through the user interface.
+> - Do not implement complete flight operations, crew scheduling, or gate management workflows yet.
+> - Do not introduce unnecessary frameworks or cloud-provider-specific services.
+> - Do not modify existing database structures without documenting and justifying the changes.
+> - Preserve all previously verified functionality.
+>
+> ## Acceptance Criteria
+>
+> Phase 2 will be considered complete when:
+>
+> - All three thin client applications can be accessed through a web browser.
+> - The operations desktop application launches successfully.
+> - All four clients communicate with the backend through APIs.
+> - The clients display information retrieved from the existing database.
+> - The thick client demonstrates local processing.
+> - Authentication and basic role permissions are verified.
+> - Unauthorized requests are rejected by the backend.
+> - Clients handle unavailable backend services appropriately.
+> - Phase 1 regression tests continue to pass.
+> - New automated tests are executed and documented.
+> - Manual user interface verification is performed where the environment supports it.
+>
+> ## AI-Assisted Development Documentation
+>
+> Follow all permanent instructions in AGENTS.md.
+>
+> Record this prompt in full and assign it a unique prompt ID.
+>
+> Document all implementation decisions, generated code, modified files, tests, errors, corrective prompts, and limitations.
+>
+> Update all five project documentation files as applicable.
+>
+> Do not classify functional requirements as fully implemented based solely on the existence of user interfaces.
+>
+> Distinguish automated testing from manual verification and student evaluation.
+>
+> ## Version Control
+>
+> Review Git status before implementation.
+>
+> After successful implementation and verification, update the documentation and create a descriptive local Git commit on main.
+>
+> Do not publish the repository unless previously authorized.
+>
+> ## Completion Report
+>
+> Provide the following:
+>
+> 1. Implementation summary.
+> 2. Updated project structure.
+> 3. User interfaces developed.
+> 4. Client-server communication details.
+> 5. API endpoints implemented.
+> 6. Thin and thick client architectural differences.
+> 7. Automated and manual test results.
+> 8. Issues encountered and corrective actions.
+> 9. Updated requirements traceability.
+> 10. Documentation updates.
+> 11. Git commit information.
+> 12. Instructions for launching and testing all four clients.
+> 13. Remaining limitations.
+> 14. Proposed Phase 3 scope and acceptance criteria.
+>
+> Stop after completing Phase 2 and wait for approval before proceeding to Phase 3.
+>
+> # Phase 2 Approval
+>
+> Phase 1 is formally approved following successful independent student verification, documented under P1-STUDENT-VERIFY-001.
+>
+> The proposed Phase 2 scope and acceptance criteria are approved.
+>
+> Proceed with the previously established Phase 2 implementation plan for Client-Server Architecture and User Interfaces.
+>
+> ## Additional Requirements
+>
+> - Preserve all Phase 1 functionality and previously approved architectural decisions.
+> - Verify the repository-specific Git author identity before creating additional commits.
+> - Preserve the existing Git history.
+> - Maintain the distinction between thin web clients and the operations thick desktop client.
+> - Implement server-side authentication and basic role-based access controls.
+> - Ensure all clients communicate with the backend through APIs rather than directly accessing the databases.
+> - Clearly identify placeholder functionality that will be implemented in later phases.
+> - Use a consistent, professional, and simple airline operations interface.
+> - Continue using fictional Miami hub data.
+> - Run all existing regression tests in addition to new Phase 2 tests.
+>
+> ## Documentation
+>
+> Continue following AGENTS.md and all established AI-assisted development documentation requirements.
+>
+> Record this approval prompt in full.
+>
+> Keep AI-assisted implementation and testing separate from independent student verification.
+>
+> At the completion of Phase 2, provide detailed PowerShell commands and instructions that will allow the student to independently launch, inspect, and test all four client applications.
+>
+> Provide fictional demonstration login credentials for each user role.
+>
+> Do not mark student verification as complete until the student has actually performed the verification activities.
+>
+> Create a local Git commit after implementation and AI-assisted testing.
+>
+> Stop after Phase 2 and wait for independent student verification and approval before proceeding to Phase 3.
+
+### Objective and implementation
+
+The owner approved the Phase 1 work after independent verification and authorized Phase 2 client-server implementation. All three functional IDs receive read-only interface coverage. The shared private FastAPI API serves role-checked projections from the existing operational database. The passenger edge forwards one allowlisted JSON route. Crew and gate browser screens use the shared web assets. The Tkinter operations client uses HTTP, with in-memory sorting, filtering and counts. Local generated accounts and expiring server sessions demonstrate authentication without changing Phase 1 database schemas.
+
+Added skyconnect/web, skyconnect/desktop, skyconnect/data/views.py, skyconnect/private_api/auth.py, demo_accounts.py and views.py, and tests/test_clients.py. Updated private_api/main.py, config.py, pyproject.toml, README.md, and the five phase records. See TESTING_LOG.md for AI-assisted testing and the separate pending student verification.
+
+### Follow-up and author identity
+
+The student confirmed the existing GitHub destination and authorized setting the repository-local author name and GitHub email. The repository-local identity was configured and verified before committing. The supplied GitHub email is retained in Git configuration and commit metadata rather than copied into the project log. Existing commits and their authors were preserved.
+
+### Verification, issues and outcome
+
+The strict automated suite passed 22 tests in 6.20 seconds, including 10 Phase 1 tests. Live Chromium verified each browser and the passenger outage message. AI visual review covered screenshots of the three browser workspaces. The live Tk window signed in over HTTP, showed two flights, demonstrated local sorting, filtering and summary, and labeled retained data when the backend stopped. The 8000 listener was already occupied, so the live verification ran on 8010/8011. The Codex-bundled Python required a local copy of its Tcl/Tk scripts and explicit library environment variables. The README documents the workaround. Phase 2 student verification remains pending. Phase 3 remains a proposal awaiting approval.

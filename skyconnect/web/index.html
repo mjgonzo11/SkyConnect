@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} | SkyConnect</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/workspace.js" defer></script>
+</head>
+<body data-role="{{role}}">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="mark" aria-hidden="true">✈</span> SkyConnect</div>
+      <nav aria-label="Workspaces">{{navigation}}</nav>
+    </div>
+  </header>
+  <main>
+    <section class="heading" aria-labelledby="workspace-title">
+      <p class="location">Miami International · MIA</p>
+      <h1 id="workspace-title">{{title}}</h1>
+      <p>{{description}}</p>
+    </section>
+    <section class="panel login" id="login-panel" hidden aria-labelledby="sign-in-title">
+      <h2 id="sign-in-title">Staff sign-in</h2>
+      <form id="login">
+        <label>Username <input name="username" required autocomplete="username" maxlength="64"></label>
+        <label>Password <input name="password" type="password" required autocomplete="current-password" maxlength="128"></label>
+        <button type="submit">Sign in</button>
+      </form>
+    </section>
+    <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+    <section class="panel" id="board" aria-labelledby="board-title" hidden>
+      <div class="panel-header">
+        <div>
+          <h2 id="board-title"></h2>
+          <p id="board-detail"></p>
+        </div>
+        <div class="actions">
+          <button id="refresh" type="button">Refresh</button>
+          <button id="logout" class="secondary" type="button" hidden>Sign out</button>
+        </div>
+      </div>
+      <div class="table-scroll"><table id="data"></table></div>
+    </section>
+    <p class="footnote" id="scope">Fictional Miami hub data for classroom use.</p>
+  </main>
+</body>
+</html>

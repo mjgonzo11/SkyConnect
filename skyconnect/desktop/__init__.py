@@ -1,0 +1,1 @@
+"""Operations desktop client."""

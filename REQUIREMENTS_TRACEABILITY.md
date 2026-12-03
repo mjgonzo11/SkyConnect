@@ -10,6 +10,14 @@ Reconciled 2026-12-03. Phase 1 implements the data and health foundation only. N
 
 Independent student verification on 2026-12-03 confirmed the seeded operational relationships, successful integrity checks, no foreign-key violations, and a passing 10-test foundation suite. The health responses establish service availability. Flight updates and alerts, crew scheduling automation, and gate-agent workflows still await implementation and end-to-end verification. See [testing evidence](TESTING_LOG.md).
 
+| ID | Phase 2 partial implementation | Deferred work |
+| --- | --- | --- |
+| SC-126913 | Passenger and operations retrieve stored Miami flight status and published gate fields. | Flight status commands, source synchronization, live refresh, alerts and delivery handling. |
+| SC-145542 | Crew retrieve their own seeded assignments. The API verifies the crew role and uses the authenticated identity to scope rows. | Current availability workflow, automated assignment, rest evaluation, review and scheduling issues. |
+| SC-145753 | Gate agents retrieve stored Miami flight and gate details through the private API with role checks. | Legacy seat and connection data, gate operations and fulfillment workflows. |
+
+Phase 2 student verification is pending. Public gate display reads the existing assignment data and does not verify propagation of a gate change (SC-126371). The loopback passenger edge is an API boundary, while legacy airline APIs (SC-161845) and historical export (SC-145932) remain future work.
+
 ## Assignment 2 requirements
 
 The titled sections and normative requirement sentences below use the original wording. The workflow column records details from the use-case and sequence diagrams. Assignment 2 does not specify numeric latency, a crew-rule formula or a formal acceptance-test checklist. Proposed tests derive from the documented flows.

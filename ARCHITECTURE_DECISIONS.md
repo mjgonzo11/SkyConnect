@@ -20,6 +20,14 @@ The owner approved Phase 1 and specified its implementation and acceptance in P1
 
 The implementation uses one versioned SQL schema per SQLite file and explicit initialization through a CLI. A startup migration was considered. An explicit command lets operators distinguish an uninitialized database from a healthy service and keeps health checks read-only. Fixture inserts use stable keys and preserve changes to existing rows. SQLite PKs, FKs, checks and partial unique indexes cover row-level integrity and active assignment uniqueness. Cross-row overlap and rest checks require later domain services. Booking, ticketing and inventory tables remain outside both SkyConnect schemas.
 
+### Phase 2 client-server record
+
+The owner approved this increment in P2-CLIENT-SERVER-001. The public passenger edge and private application run as separate loopback processes. The public edge forwards only the passenger flight API. Staff pages and the Tkinter operations client use the private API directly. The server applies role permissions and scopes the crew schedule to the signed-in crew member. The gate workspace covers Miami flights at this stage. Only the private backend reads SQLite, and this increment uses the existing Phase 1 schemas.
+
+The implementation uses shared HTML/CSS/JavaScript and a Python/Tkinter desktop as approved. A web-only operations client would omit the explicitly requested desktop. The desktop keeps a session-local copy for search, sort and counts, and labels the displayed data as last retrieved when refresh fails. Durable offline storage and reconciliation stay in a later phase.
+
+Demo account setup uses generated passwords with salted scrypt hashes in an ignored local config file. One private server process maintains expiring server-side sessions using HttpOnly, SameSite cookies. A persisted identity and session schema would add schema work to a read-only demonstration. This local design loses sessions at restart and relies on loopback HTTP. TLS, production identity, persistent sessions, detailed gate-assignment scopes, and audit trails remain future work. This decision avoids changes to Phase 1 SQLite schemas and keeps demo passwords out of version control.
+
 ## 1. Proposed application architecture
 
 Use a modular FastAPI backend with server-owned operational rules. Simulate the three deployment environments on loopback using distinct HTTP processes. The private backend owns the databases and event bus. A public FastAPI edge serves the passenger pages and proxies only allowlisted passenger routes to the private backend. Crew and gate agents use thin, server-rendered web screens via the private entry point. The operations thick client is a small Python desktop app with local filtering, a timestamped SQLite snapshot, and an offline draft queue. Every draft requires server validation before it can change operational data.

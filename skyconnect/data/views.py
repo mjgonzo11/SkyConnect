@@ -1,0 +1,36 @@
+"""Read-only projections for the Miami client workspaces."""
+
+from pathlib import Path
+
+from skyconnect.data.database import connect
+
+
+def miami_flights(path: Path) -> list[dict]:
+    with connect(path, read_only=True) as connection:
+        rows = connection.execute(
+            """SELECT f.flight_number, f.origin_code, f.destination_code,
+                      f.scheduled_departure_utc, f.estimated_departure_utc,
+                      f.status, g.code AS gate
+               FROM flights f
+               LEFT JOIN gate_assignments a ON a.flight_id = f.id AND a.active = 1
+               LEFT JOIN gates g ON g.id = a.gate_id AND g.airport_code = 'MIA'
+               WHERE f.origin_code = 'MIA' OR f.destination_code = 'MIA'
+               ORDER BY f.scheduled_departure_utc, f.id"""
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def crew_schedule(path: Path, crew_id: str | None) -> list[dict]:
+    with connect(path, read_only=True) as connection:
+        rows = connection.execute(
+            """SELECT f.flight_number, f.origin_code, f.destination_code,
+                      a.starts_at_utc, a.ends_at_utc, s.crew_role, f.status
+               FROM crew_assignments a
+               JOIN crew_slots s ON s.id = a.slot_id
+               JOIN flights f ON f.id = s.flight_id
+               WHERE a.crew_id = ? AND a.active = 1
+                 AND (f.origin_code = 'MIA' OR f.destination_code = 'MIA')
+               ORDER BY a.starts_at_utc, a.id""",
+            (crew_id,),
+        ).fetchall()
+    return [dict(row) for row in rows]

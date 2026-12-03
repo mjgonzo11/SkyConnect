@@ -64,3 +64,18 @@ Source is the project owner's report in P1-STUDENT-VERIFY-001. The student perfo
 | **Total** | **26** | **Total** | **0** |
 
 The student located Git and temporarily updated the PowerShell PATH when Git was initially unavailable. The student navigated to the repository after PowerShell opened elsewhere and corrected the second terminal's working directory to access the virtual environment. These corrections required no application source changes. Permanent Git PATH configuration remains unverified.
+
+## Phase 2 — AI-assisted implementation checks
+
+| Check | Procedure | Actual result |
+| --- | --- | --- |
+| Regression and new tests | Run `.\.venv\Scripts\python.exe -m pytest -q -W error`. | **22 passed in 6.20 s**, including all 10 Phase 1 regressions and 12 new cases. Checked role separation, wrong credentials, logout, expired sessions, crew identity scoping, public projections, outage handling, desktop processing and hashed credentials. |
+| Browser automation | Run separate live private and edge Uvicorn processes on 8010 and 8011. Drive Chromium through all three web pages, sign into crew and gate, assert fixture rows and sign out. Stop the private server and open the passenger page. | Passenger displayed SC245 and gate D24. Crew displayed its SC245 assignment. Gate displayed D24. Both staff sign-outs returned to sign-in. Passenger displayed the service-unavailable message and the edge returned HTTP 503. |
+| Actual Tk window and HTTP | Open an operations Tk window, invoke sign-in against the live private API and inspect the table. Click sort, edit the filter, inspect summary, stop the backend and refresh. | Retrieved two flights. Sort reversed the listing and ATL filtering produced one row with a matching summary. After backend shutdown, refresh showed an outage message and kept the filtered row under a last-retrieved warning. |
+| AI visual review | Inspect captured Chromium screenshots at the desktop viewport after each page loads. | Reviewed passenger, crew and gate views for readable flight data, nav selection, Miami identification and placeholder wording. |
+
+Port 8000 was occupied during the first live check. Verified on 8010/8011 and documented those ports. Tkinter imported successfully but initially could not load Tcl's init script from the packaged WindowsApps runtime. Copying the matching Tcl/Tk scripts to the ignored local data directory and setting `TCL_LIBRARY` and `TK_LIBRARY` allowed the Tk window to launch. The README includes the workaround. No database structures changed.
+
+## Phase 2 — independent student verification
+
+Pending. Follow the [student verification instructions](README.md). The results above come from AI-assisted execution and visual review.
