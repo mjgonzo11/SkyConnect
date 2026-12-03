@@ -6,7 +6,7 @@ Phase 0 and Phase 1 are approved. Assignment 2 and 3 traceability is reconciled.
 | --- | --- | --- |
 | 0 | Architecture accepted, documentation verified | Assignment review, architecture, five project logs and repository instructions |
 | 1 | Implemented and independently verified by the student on 2026-12-03 | FastAPI health, configuration, two SQLite stores, Miami fixtures and test suite. Implementation commit `6176f3f230fc49dd42f6411126d1c3242714e258` |
-| 2 | Implemented, independent student verification pending | Passenger, crew, gate web clients, Tkinter operations board, basic authentication, role permissions and an HTTP API boundary |
+| 2 | Implemented, independent student verification pending | Passenger, crew and gate web clients, Tkinter operations board, basic authentication, role permissions and an HTTP API boundary. Implementation commit `872b6b4fb8678a543587f47455b256d03fe122fe` |
 | 3 | Proposed, awaiting approval | Flight status commands, durable events, simulated feed and notification handling |
 | Later | Planned | Automated crew scheduling, gate/legacy workflows, historical reporting, offline recovery, monitoring and the Miami disruption demo |
 

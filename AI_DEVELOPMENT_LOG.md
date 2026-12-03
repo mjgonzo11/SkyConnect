@@ -650,3 +650,7 @@ The student confirmed the existing GitHub destination and authorized setting the
 ### Verification, issues and outcome
 
 The strict automated suite passed 22 tests in 6.20 seconds, including 10 Phase 1 tests. Live Chromium verified each browser and the passenger outage message. AI visual review covered screenshots of the three browser workspaces. The live Tk window signed in over HTTP, showed two flights, demonstrated local sorting, filtering and summary, and labeled retained data when the backend stopped. The 8000 listener was already occupied, so the live verification ran on 8010/8011. The Codex-bundled Python required a local copy of its Tcl/Tk scripts and explicit library environment variables. The README documents the workaround. Phase 2 student verification remains pending. Phase 3 remains a proposal awaiting approval.
+
+### Version control outcome
+
+Implementation commit on main: `872b6b4fb8678a543587f47455b256d03fe122fe` — Phase 2: Add authenticated Miami client-server workspaces. The staged whitespace check passed. The targeted scan found no demo passwords, private-key markers, GitHub token patterns or AWS key patterns in the index. Phase 2 commits remain local.
