@@ -5,7 +5,7 @@ Phase 0 and Phase 1 are approved. Assignment 2 and 3 traceability is reconciled.
 | Phase | State | Deliverable |
 | --- | --- | --- |
 | 0 | Architecture accepted, documentation verified | Assignment review, architecture, five project logs and repository instructions |
-| 1 | Implemented and verified | FastAPI health, configuration, two SQLite stores, Miami fixtures and test suite |
+| 1 | Implemented and verified | FastAPI health, configuration, two SQLite stores, Miami fixtures and test suite. Implementation commit `6176f3f230fc49dd42f6411126d1c3242714e258` |
 | 2 | Planned | Flight status, event bus, passenger thin client and simulated notifications |
 | 3 | Planned | Automated crew scheduling and authorized manual assignments |
 | 4 | Planned | Gate agent functions and legacy/external API integration |
