@@ -1,0 +1,190 @@
+"""Operations crew scheduling workspace using the existing background HTTP runner."""
+
+import tkinter as tk
+from tkinter import simpledialog, ttk
+from uuid import uuid4
+
+
+class CrewWindow:
+    def __init__(self, owner):
+        self.owner = owner
+        self.window = tk.Toplevel(owner.root)
+        self.window.title("SkyConnect | Miami Crew Scheduling")
+        self.window.geometry("1050x670")
+        self.window.minsize(850, 580)
+        self.window.transient(owner.root)
+        self.window.grab_set()
+        self.board = None
+        self.retry = None
+        self.feedback = tk.StringVar(self.window, "Select a Miami flight.")
+        self.staffing = tk.StringVar(self.window)
+        self.flights = {f"{row['flight_number']} · {row['status']}": row["id"] for row in owner.flights}
+        wrapper = ttk.Frame(self.window, padding=16)
+        wrapper.pack(fill="both", expand=True)
+        tk.Label(wrapper, text="SkyConnect  |  Miami crew scheduling", bg="#102944", fg="white",
+                 anchor="w", padx=12, pady=8).pack(fill="x")
+        controls = ttk.Frame(wrapper)
+        controls.pack(fill="x", pady=8)
+        self.flight = ttk.Combobox(controls, values=tuple(self.flights), state="readonly", width=25)
+        self.flight.pack(side="left")
+        self.flight.bind("<<ComboboxSelected>>", lambda _event: self.refresh())
+        ttk.Button(controls, text="Refresh", command=self.refresh).pack(side="left", padx=6)
+        ttk.Button(controls, text="Auto schedule", command=self.auto).pack(side="left")
+        ttk.Label(wrapper, textvariable=self.staffing).pack(anchor="w")
+        ttk.Label(wrapper, textvariable=self.feedback, wraplength=820).pack(anchor="w", pady=(0, 6))
+        self.slots = self.table(wrapper, ("Slot", "Qualification", "Confirmed crew", "Warnings"), 4)
+        self.slots.bind("<<TreeviewSelect>>", lambda _event: self.show_candidates())
+        tabs = ttk.Notebook(wrapper)
+        tabs.pack(fill="both", expand=True, pady=(8, 0))
+        candidates = ttk.Frame(tabs, padding=6)
+        issues = ttk.Frame(tabs, padding=6)
+        tabs.add(candidates, text="Eligibility and availability")
+        tabs.add(issues, text="Scheduling issues")
+        ttk.Button(candidates, text="Assign selected candidate", command=self.assign).pack(anchor="w")
+        self.candidates = self.table(candidates, ("Candidate", "Eligibility", "Prior duty hours"), 5)
+        self.candidates.bind("<<TreeviewSelect>>", lambda _event: self.show_candidate_detail())
+        self.detail = tk.StringVar(self.window)
+        ttk.Label(candidates, textvariable=self.detail, wraplength=800, justify="left").pack(anchor="w")
+        issue_controls = ttk.Frame(issues)
+        issue_controls.pack(fill="x")
+        for state in ("acknowledged", "resolved"):
+            ttk.Button(issue_controls, text="Acknowledge" if state == "acknowledged" else "Resolve",
+                       command=lambda target=state: self.review(target)).pack(side="left", padx=(0, 6))
+        self.issues = self.table(issues, ("State", "Slot", "Issue", "Review note"), 6)
+        self.issues.column("Issue", width=570)
+        self.issues.column("Slot", width=170)
+        self.issues.column("State", width=120)
+        if self.flights:
+            self.flight.current(0)
+            self.refresh()
+
+    @staticmethod
+    def table(parent, columns, height):
+        frame = ttk.Frame(parent)
+        frame.pack(fill="both", expand=True)
+        table = ttk.Treeview(frame, columns=columns, show="headings", height=height, selectmode="browse")
+        vertical = ttk.Scrollbar(frame, orient="vertical", command=table.yview)
+        horizontal = ttk.Scrollbar(frame, orient="horizontal", command=table.xview)
+        table.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
+        vertical.pack(side="right", fill="y")
+        horizontal.pack(side="bottom", fill="x")
+        table.pack(fill="both", expand=True)
+        for column in columns:
+            table.heading(column, text=column)
+            table.column(column, width=185)
+        return table
+
+    def run(self, path, body=None, message="Crew board refreshed."):
+        if self.owner.pending:
+            self.feedback.set("A request is already in progress.")
+            return
+        self.flight.configure(state="disabled")
+        self.feedback.set("Waiting for server confirmation…" if body else "Retrieving crew board…")
+        url = f"/api/v1/ops/flights/{self.flights[self.flight.get()]}/crew{path}"
+
+        def succeeded(payload):
+            if not self.window.winfo_exists():
+                return
+            self.flight.configure(state="readonly")
+            if body and payload["duplicate"]:
+                self.run("", message="Request already recorded. Latest crew board retrieved.")
+                return
+            self.render(payload["board"] if body else payload)
+            self.feedback.set(message)
+
+        def failed(error):
+            if self.window.winfo_exists():
+                if error.status in (401, 403):
+                    self.window.destroy()
+                    return
+                self.flight.configure(state="readonly")
+                self.feedback.set(f"{error} Showing last retrieved staffing if available.")
+
+        self.owner.submit(lambda: self.owner.api.request(
+            url, method="POST" if body else "GET", payload=body,
+        ), succeeded, failed)
+
+    def refresh(self):
+        if self.flight.get() not in self.flights or self.owner.pending:
+            return
+        if self.board and self.board["flight_id"] != self.flights[self.flight.get()]:
+            self.board = None
+            self.staffing.set("")
+            for table in (self.slots, self.candidates, self.issues):
+                table.delete(*table.get_children())
+            self.detail.set("")
+        self.run("")
+
+    def render(self, board):
+        self.board = board
+        self.staffing.set(f"{board['flight_number']} · {board['staffing']} · {board['filled']}/{len(board['slots'])} slots"
+                          + ("" if board["eligible"] else " · Flight is closed to scheduling"))
+        self.slots.delete(*self.slots.get_children())
+        self.issues.delete(*self.issues.get_children())
+        for slot in board["slots"]:
+            label = f"{slot['crew_role'].replace('_', ' ')} {slot['slot_number']}"
+            self.slots.insert("", "end", iid=slot["id"], values=(
+                label, slot["qualification_code"], slot["display_name"] or "Unfilled", " ".join(slot["warnings"]),
+            ))
+        for issue in board["issues"]:
+            self.issues.insert("", "end", iid=issue["id"], values=(
+                issue["state"], issue["slot_id"], issue["detail"], issue["review_note"] or "",
+            ))
+        self.show_candidates()
+
+    def selected_slot(self):
+        selected = self.slots.selection()
+        if selected and self.board:
+            return next((slot for slot in self.board["slots"] if slot["id"] == selected[0]), None)
+        return None
+
+    def show_candidates(self):
+        self.candidates.delete(*self.candidates.get_children())
+        self.detail.set("Select a slot, then a candidate for reasons and availability.")
+        slot = self.selected_slot()
+        if slot:
+            for candidate in slot["candidates"]:
+                self.candidates.insert("", "end", iid=candidate["id"], values=(
+                    candidate["display_name"], "Eligible" if candidate["eligible"] else "Rejected",
+                    f"{candidate['workload_seconds'] / 3600:.2f}",
+                ))
+
+    def show_candidate_detail(self):
+        slot, selected = self.selected_slot(), self.candidates.selection()
+        if slot and selected:
+            candidate = next(item for item in slot["candidates"] if item["id"] == selected[0])
+            windows = "; ".join(f"{row['starts_at_utc']} to {row['ends_at_utc']}" for row in candidate["availability"])
+            reasons = " ".join(candidate["reasons"]) or "Eligible under the prototype policies."
+            self.detail.set(f"{candidate['id']} · {reasons}\nAvailability (UTC): {windows or 'none recorded'}")
+
+    def mutate(self, path, fields, message):
+        if not self.board or self.owner.pending:
+            self.feedback.set("Retrieve a crew board first and wait for outstanding requests.")
+            return
+        key = (self.board["flight_id"], self.board["revision"], path, fields)
+        if self.retry is None or self.retry[0] != key:
+            self.retry = (key, str(uuid4()))
+        self.run(path, {"request_id": self.retry[1], "expected_revision": self.board["revision"], **fields}, message)
+
+    def auto(self):
+        self.mutate("/schedule", {}, "Scheduling run confirmed. Review staffing and unresolved issues.")
+
+    def assign(self):
+        slot, candidate = self.selected_slot(), self.candidates.selection()
+        if not slot or not candidate:
+            self.feedback.set("Select a slot and a candidate.")
+            return
+        reason = simpledialog.askstring("Confirm assignment", "Reason for assignment or reassignment:", parent=self.window)
+        if reason and reason.strip():
+            self.mutate("/assignments", {"slot_id": slot["id"], "crew_id": candidate[0],
+                                         "reason": reason.strip()}, "Assignment confirmed.")
+
+    def review(self, state):
+        selected = self.issues.selection()
+        if not selected:
+            self.feedback.set("Select a scheduling issue.")
+            return
+        reason = simpledialog.askstring("Review issue", "Review note:", parent=self.window)
+        if reason and reason.strip():
+            self.mutate("/issues/review", {"issue_id": selected[0], "state": state, "reason": reason.strip()},
+                        f"Issue {state}.")

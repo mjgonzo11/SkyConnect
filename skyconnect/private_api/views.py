@@ -5,12 +5,15 @@ import sqlite3
 from fastapi import APIRouter, HTTPException, Request, Response
 
 from skyconnect.config import Settings
+from skyconnect.data.crew_scheduling import CrewScheduling
+from skyconnect.data.database import connect
 from skyconnect.data.views import crew_schedule, miami_flights
 from skyconnect.private_api.auth import Sessions
 
 
 def views_router(settings: Settings, sessions: Sessions) -> APIRouter:
     router = APIRouter(prefix="/api/v1", tags=["Miami workspaces"])
+    scheduling = CrewScheduling(settings)
 
     def flight_board(response: Response, *, operations: bool = False) -> dict:
         response.headers["Cache-Control"] = "no-store"
@@ -28,8 +31,11 @@ def views_router(settings: Settings, sessions: Sessions) -> APIRouter:
         identity = sessions.require(request, "crew")
         response.headers["Cache-Control"] = "no-store"
         try:
-            return {"hub": "MIA", "assignments": crew_schedule(settings.operational_db, identity.crew_id)}
-        except sqlite3.Error:
+            with connect(settings.operational_db, read_only=True) as db:
+                db.execute("BEGIN")
+                return {"hub": "MIA", "assignments": crew_schedule(db, identity.crew_id),
+                        **scheduling.crew_view(db, identity.crew_id)}
+        except (sqlite3.Error, ValueError):
             raise HTTPException(503, "Crew schedule is temporarily unavailable") from None
 
     @router.get("/gate/flights")

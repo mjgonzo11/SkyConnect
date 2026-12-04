@@ -41,6 +41,17 @@
         </div>
       </div>
       <div class="table-scroll"><table id="data"></table></div>
+      <section class="crew-details" id="crew-details" aria-labelledby="crew-details-title" hidden>
+        <h2 id="crew-details-title">Availability and scheduling issues</h2>
+        <ul id="crew-availability"></ul>
+        <ul id="crew-issues"></ul>
+        <form id="crew-report">
+          <label>Assigned flight <select name="slot" required></select></label>
+          <label>Scheduling concern <input name="reason" maxlength="300" required></label>
+          <button type="submit">Report scheduling concern</button>
+        </form>
+        <p id="crew-feedback" role="status"></p>
+      </section>
     </section>
     <p class="footnote" id="scope">Fictional Miami hub data for classroom use.</p>
   </main>

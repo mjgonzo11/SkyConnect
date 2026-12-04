@@ -1,0 +1,307 @@
+import asyncio
+from datetime import UTC, datetime, timedelta
+from importlib.resources import files
+from uuid import uuid4
+
+import httpx
+import pytest
+
+from skyconnect.config import Settings
+from skyconnect.data.crew_demo import seed_crew_demo
+from skyconnect.data.crew_rules import merged, overlaps, policy_problems, workload
+from skyconnect.data.database import connect, initialize
+from skyconnect.data.flight_status import update_flight
+from skyconnect.data.seed import seed
+from skyconnect.private_api.auth import create_demo_credentials
+from skyconnect.private_api.main import create_app
+from skyconnect.web.public_edge import create_edge
+
+CREW = "/api/v1/crew/me/schedule"
+SC245 = "/api/v1/ops/flights/demo-245/crew"
+SC371 = "/api/v1/ops/flights/demo-371/crew"
+REPORT = "/api/v1/crew/me/flights/demo-245/issues"
+
+
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+
+@pytest.fixture
+def setup(tmp_path):
+    settings = Settings(tmp_path)
+    initialize(settings)
+    seed(settings)
+    seed_crew_demo(settings)
+    return settings, create_demo_credentials(settings.credentials_file)
+
+
+def client(settings, app_factory=create_app):
+    return httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app_factory(settings)), base_url="http://127.0.0.1",
+    )
+
+
+async def login(http, passwords, username="ops.demo"):
+    response = await http.post("/api/v1/auth/login", json={"username": username, "password": passwords[username]})
+    assert response.status_code == 200
+
+
+def command(revision=1, **fields):
+    return {"request_id": str(uuid4()), "expected_revision": revision, **fields}
+
+
+def rows(slot):
+    return {person["id"]: person for person in slot["candidates"]}
+
+
+def counts(settings):
+    with connect(settings.operational_db, read_only=True) as db:
+        return tuple(db.execute(f"SELECT count(*) FROM {table}").fetchone()[0] for table in (
+            "crew_assignments", "crew_scheduling_audit", "crew_outbox_events", "crew_scheduling_issues",
+        ))
+
+
+@pytest.mark.anyio
+async def test_auto_fills_slots_deterministically_and_explains_shortage(setup):
+    settings, passwords = setup
+    async with client(settings) as http:
+        await login(http, passwords)
+        before = (await http.get(SC371)).json()
+        officer = rows(before["slots"][1])
+        assert "qualification" in officer["demo-c21"]["codes"]
+        assert "availability" in officer["demo-c22"]["codes"]
+        assert "excessive_duty" in officer["demo-c23"]["codes"]
+        captains = rows(before["slots"][0])
+        assert "overlap" in captains["demo-c01"]["codes"]
+        assert captains["demo-c11"]["eligible"] and captains["demo-c12"]["eligible"]
+        payload = command()
+        result = await http.post(SC371 + "/schedule", json=payload)
+        assert result.status_code == 200
+        board = result.json()["board"]
+        assert board["staffing"] == "partially staffed"
+        assert [slot["crew_id"] for slot in board["slots"]] == ["demo-c11", "demo-c02", "demo-c03", None]
+        assert board["issues"][0]["kind"] == "no_eligible_crew"
+        assert "qualification" in board["issues"][0]["detail"]
+        assert counts(settings) == (4, 4, 4, 1)
+        replay = await http.post(SC371 + "/schedule", json=payload)
+        assert replay.json()["duplicate"] is True
+        assert (await http.post(SC371 + "/schedule", json={**payload, "expected_revision": 2})).status_code == 409
+        assert (await http.post(SC371 + "/schedule", json=command())).status_code == 409
+        repeat = await http.post(SC371 + "/schedule", json=command(2))
+        assert repeat.json()["board"]["revision"] == 2
+        assert counts(settings) == (4, 4, 4, 1)
+
+
+@pytest.mark.anyio
+async def test_workload_prioritization_and_multiple_slots_prevent_overlap(setup):
+    settings, passwords = setup
+    with connect(settings.operational_db) as db:
+        db.execute("""INSERT INTO crew_duty_blocks VALUES
+                      ('prior', 'demo-c11', '2026-12-08T08:00:00Z', '2026-12-08T10:00:00Z')""")
+        db.execute("""
+            INSERT INTO crew_slots (id, flight_id, crew_role, slot_number)
+            VALUES ('extra-captain', 'demo-371', 'captain', 2)
+        """)
+    async with client(settings) as http:
+        await login(http, passwords)
+        result = await http.post(SC371 + "/schedule", json=command())
+        assert result.status_code == 200
+        assert [slot["crew_id"] for slot in result.json()["board"]["slots"][:2]] == ["demo-c12", "demo-c11"]
+        assert "overlap" in next(
+            row["codes"] for row in result.json()["rejections"]["extra-captain"] if row["id"] == "demo-c12"
+        )
+
+
+@pytest.mark.anyio
+async def test_rest_warning_persists_without_removing_confirmed_assignment(setup):
+    settings, passwords = setup
+    async with client(settings) as http:
+        await login(http, passwords, "crew.demo")
+        own = (await http.get(CREW)).json()
+        assert len(own["availability"]) == len(own["warnings"]) == 1
+        assert "Rest between" in own["warnings"][0]["detail"]
+        await login(http, passwords)
+        result = await http.post(SC245 + "/schedule", json=command())
+        board = result.json()["board"]
+        assert board["staffing"] == "fully staffed"
+        assert board["slots"][0]["crew_id"] == "demo-c01"
+        assert board["issues"][0]["kind"] == "insufficient_rest"
+    with connect(settings.operational_db, read_only=True) as db:
+        assert db.execute("SELECT count(*) FROM crew_outbox_events WHERE event_type='crew.rest_violation_detected'").fetchone()[0] == 1
+
+
+@pytest.mark.anyio
+async def test_manual_reassignment_rejects_bad_candidate_then_confirms_and_survives_restart(setup):
+    settings, passwords = setup
+    async with client(settings) as http:
+        await login(http, passwords)
+        bad = command(slot_id="demo-245-captain", crew_id="demo-c21", reason="Test wrong role")
+        result = await http.post(SC245 + "/assignments", json=bad)
+        assert result.status_code == 409
+        assert (await http.post(SC245 + "/assignments", json=bad)).json()["duplicate"] is True
+        assert (await http.get(SC245)).json()["slots"][0]["crew_id"] == "demo-c01"
+        assert counts(settings) == (1, 0, 0, 0)
+        good = command(slot_id="demo-245-captain", crew_id="demo-c12", reason="Fictional roster adjustment")
+        result = await http.post(SC245 + "/assignments", json=good)
+        assert result.status_code == 200
+        assert result.json()["board"]["slots"][0]["crew_id"] == "demo-c12"
+        rest = command(2, slot_id="demo-245-captain", crew_id="demo-c01", reason="Try original captain")
+        refused = await http.post(SC245 + "/assignments", json=rest)
+        assert refused.status_code == 409 and "Rest between" in refused.json()["detail"]
+    async with client(settings) as restarted:
+        await login(restarted, passwords)
+        assert (await restarted.post(SC245 + "/assignments", json=good)).json()["duplicate"] is True
+        await login(restarted, passwords, "crew.demo")
+        assert (await restarted.get(CREW)).json()["assignments"] == []
+    with connect(settings.operational_db, read_only=True) as db:
+        row = db.execute("SELECT before_json, after_json FROM crew_scheduling_audit").fetchone()
+        assert "demo-c01" in row["before_json"] and "demo-c12" in row["after_json"]
+        assert db.execute("SELECT status FROM crew_outbox_events").fetchone()[0] == "pending"
+        assert db.execute("SELECT count(*) FROM crew_assignments WHERE active=1").fetchone()[0] == 1
+
+
+@pytest.mark.anyio
+async def test_crew_concern_identity_lifecycle_and_replay(setup):
+    settings, passwords = setup
+    async with client(settings) as http:
+        await login(http, passwords, "crew.demo")
+        payload = {"request_id": str(uuid4()), "slot_id": "demo-245-captain", "reason": "Conflicting report time"}
+        forbidden = await http.post(REPORT, json={**payload, "slot_id": "demo-245-first_officer"})
+        assert forbidden.status_code == 404
+        assert (await http.post(REPORT, json={**payload, "crew_id": "demo-c11"})).status_code == 422
+        assert (await http.post(REPORT, json=payload)).status_code == 200
+        assert (await http.post(REPORT, json=payload)).json()["duplicate"] is True
+        issue = (await http.get(CREW)).json()["issues"][0]
+        await login(http, passwords)
+        for revision, state in ((2, "acknowledged"), (3, "resolved")):
+            result = await http.post(SC245 + "/issues/review", json=command(
+                revision, issue_id=issue["id"], state=state, reason="Reviewed with fictional crew",
+            ))
+            assert result.status_code == 200 and result.json()["board"]["issues"][0]["state"] == state
+        assert (await http.post(SC245 + "/issues/review", json=command(
+            4, issue_id=issue["id"], state="acknowledged", reason="Invalid reversal",
+        ))).status_code == 409
+        await login(http, passwords, "crew.demo")
+        assert (await http.get(CREW)).json()["issues"][0]["state"] == "resolved"
+    assert counts(settings) == (1, 3, 3, 1)
+
+
+@pytest.mark.anyio
+async def test_concurrent_commands_cannot_reuse_slot_or_overlap_across_flights(setup):
+    settings, passwords = setup
+    async with client(settings) as http:
+        await login(http, passwords)
+        payloads = [
+            command(slot_id=slot_id, crew_id="demo-c11", reason="Concurrency fixture")
+            for slot_id in ("demo-245-captain", "demo-245-captain", "demo-371-captain")
+        ]
+        responses = await asyncio.gather(*(
+            http.post(path + "/assignments", json=payload)
+            for path, payload in zip((SC245, SC245, SC371), payloads)
+        ))
+        assert sorted(response.status_code for response in responses) == [200, 409, 409]
+    with connect(settings.operational_db, read_only=True) as db:
+        assert db.execute("SELECT count(*) FROM crew_assignments WHERE crew_id='demo-c11' AND active=1").fetchone()[0] == 1
+    assert counts(settings)[1:3] == (1, 1)
+
+
+@pytest.mark.anyio
+async def test_atomic_rollback_and_repeatable_retry(setup):
+    settings, passwords = setup
+    with connect(settings.operational_db) as db:
+        db.execute("""CREATE TRIGGER fail_middle BEFORE INSERT ON crew_outbox_events
+                      WHEN (SELECT count(*) FROM crew_outbox_events) = 1
+                      BEGIN SELECT RAISE(ABORT, 'fixture failure'); END""")
+    async with client(settings) as http:
+        await login(http, passwords)
+        payload = command()
+        assert (await http.post(SC371 + "/schedule", json=payload)).status_code == 503
+        assert (await http.get(SC371)).json()["revision"] == 1
+        assert counts(settings) == (1, 0, 0, 0)
+        with connect(settings.operational_db) as db:
+            db.execute("DROP TRIGGER fail_middle")
+        assert (await http.post(SC371 + "/schedule", json=payload)).status_code == 200
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("status", ["cancelled", "departed", "arrived"])
+async def test_flight_status_change_invalidates_board_and_blocks_scheduling(setup, status):
+    settings, passwords = setup
+    with connect(settings.operational_db) as db:
+        db.execute("UPDATE flights SET status=?, version=version+1 WHERE id='demo-245'", (status,))
+    async with client(settings) as http:
+        await login(http, passwords)
+        assert (await http.get(SC245)).json()["revision"] == 2
+        assert "stale" in (await http.post(SC245 + "/schedule", json=command())).json()["detail"]
+        assert (await http.post(SC245 + "/schedule", json=command(2))).status_code == 409
+    assert counts(settings) == (1, 0, 0, 0)
+
+
+@pytest.mark.anyio
+async def test_role_denial_public_isolation_and_inactive_candidate(setup):
+    settings, passwords = setup
+    with connect(settings.operational_db) as db:
+        db.execute("UPDATE crew_members SET active=0 WHERE id='demo-c11'")
+    async with client(settings) as http:
+        assert (await http.get(SC371)).status_code == 401
+        for name in ("crew.demo", "gate.demo"):
+            await login(http, passwords, name)
+            assert (await http.post(SC371 + "/schedule", json=command())).status_code == 403
+        for path in ("/api/v1/public/flights", "/api/v1/gate/flights"):
+            result = await http.get(path)
+            assert result.status_code == 200
+            assert not {"availability", "qualifications", "crew_id", "slots"} & result.json()["flights"][0].keys()
+        await login(http, passwords)
+        board = (await http.get(SC371)).json()
+        assert rows(board["slots"][0])["demo-c11"]["codes"] == ["inactive"]
+    async with client(settings, create_edge) as edge:
+        assert (await edge.post(SC371 + "/schedule", json=command())).status_code == 404
+
+
+def test_interval_boundaries_and_unique_workload():
+    def time(hour):
+        return datetime(2026, 12, 10, hour, tzinfo=UTC)
+    proposal = (time(10), time(12))
+    adjacent = (time(0), time(10))
+    rest, duty = timedelta(hours=10), timedelta(hours=12)
+    assert not overlaps(adjacent, proposal)
+    assert policy_problems(proposal, [adjacent], rest, duty) == []
+    assert policy_problems((time(10), time(13)), [adjacent], rest, duty) == ["excessive_duty"]
+    assert policy_problems(proposal, [(time(22), time(23))], rest, duty) == []
+    assert policy_problems(proposal, [(time(21), time(22))], rest, duty) == ["insufficient_rest"]
+    assert merged([adjacent, (time(5), time(7))]) == [adjacent]
+    assert workload([adjacent, (time(5), time(7))], time(10)) == 10 * 3600
+
+
+def test_v2_migration_preserves_flight_events_and_historical_store(tmp_path):
+    settings = Settings(tmp_path)
+    sql = files("skyconnect.data").joinpath("sql")
+    for path, schemas in (
+        (settings.operational_db, ("operational.sql", "operational_v2.sql")),
+        (settings.historical_db, ("historical.sql",)),
+    ):
+        with connect(path) as db:
+            for schema in schemas:
+                db.executescript(sql.joinpath(schema).read_text())
+            db.execute(f"PRAGMA user_version={len(schemas)}")
+    seed(settings)
+    update_flight(settings.operational_db, "demo-245", {
+        "request_id": str(uuid4()), "expected_version": 1, "status": "delayed",
+        "estimated_departure_utc": "2026-12-10T15:30:00Z", "reason": "Fixture",
+    }, "operations", "ops.demo")
+    with connect(settings.historical_db) as db:
+        db.execute("INSERT INTO daily_metrics VALUES ('MIA', '2026-12-10', 'delays', 1)")
+    initialize(settings)
+    initialize(settings)
+    seed_crew_demo(settings)
+    seed_crew_demo(settings)
+    with connect(settings.operational_db, read_only=True) as db:
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert tuple(db.execute("SELECT status, version, scheduling_revision FROM flights WHERE id='demo-245'").fetchone()) == ("delayed", 2, 1)
+        assert db.execute("SELECT count(*) FROM flight_status_audit").fetchone()[0] == 1
+        assert db.execute("SELECT status FROM outbox_events").fetchone()[0] == "pending"
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+    with connect(settings.historical_db, read_only=True) as db:
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert db.execute("SELECT metric_value FROM daily_metrics").fetchone()[0] == 1

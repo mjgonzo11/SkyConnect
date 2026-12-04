@@ -224,7 +224,7 @@ def test_upgrade_v1_preserves_existing_data(tmp_path):
     initialize(settings)
     assert state(settings) == (("delayed", 4, None, None), [], [])
     with connect(settings.operational_db) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 3
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
         assert db.execute("SELECT count(*) FROM crew_assignments").fetchone()[0] == 1
         assert db.execute("SELECT count(*) FROM gate_assignments").fetchone()[0] == 2

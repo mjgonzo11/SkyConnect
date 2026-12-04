@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from skyconnect.config import Settings
 from skyconnect.data.database import HISTORICAL_SCHEMA_VERSION, OPERATIONAL_SCHEMA_VERSION, connect
 from skyconnect.private_api.auth import Sessions, auth_router
+from skyconnect.private_api.crew_scheduling import crew_router
 from skyconnect.private_api.flight_status import flight_status_router
 from skyconnect.private_api.views import views_router
 from skyconnect.web.screens import install_screens
@@ -21,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router(sessions))
     app.include_router(views_router(config, sessions))
     app.include_router(flight_status_router(config, sessions))
+    app.include_router(crew_router(config, sessions))
     install_screens(app, ("crew", "gate"), config.refresh_seconds)
 
     @app.exception_handler(RequestValidationError)

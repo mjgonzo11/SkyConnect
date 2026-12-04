@@ -179,3 +179,94 @@ with connect(Settings.from_environment().operational_db, read_only=True) as db:
 - Prototype transitions are scheduled → delayed, cancelled or departed; delayed → scheduled, cancelled or departed; and departed → arrived. Arrived and cancelled are terminal. An existing delay may receive a revised estimate. Delay estimates must be later than scheduled departure. All other states clear the estimate, and every update requires a reason. These are fictional prototype rules.
 - A receipt is scoped to the source, authenticated actor and UUID. Exact replay returns the original receipt even after later writes. A changed payload under the same UUID is rejected. The expected version prevents either source from overwriting changes it did not observe. Feed observations must also be later than the latest accepted observation for the flight and no later than the server clock. Manual writes use the server clock as their observation time.
 - All workspaces use HTTP polling, with a default of 5 seconds. Set `SKYCONNECT_REFRESH_SECONDS` to a value between 1 and 300 for all client-hosting processes. A change appears on the next successful poll, subject to request latency and browser timer throttling. Manual refresh remains available. Pending outbox events are prepared for Phase 6 delivery and retries. Phase 3 sends no alerts.
+
+## Independently verify Phase 4 crew scheduling
+
+Use a fresh ignored study directory for each run. In **each PowerShell terminal**, from the repository root, set:
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\mjgon\OneDrive\Documents\ChatGPT\Final project ECE 612'
+$env:SKYCONNECT_DATA_DIR = Join-Path (Get-Location) 'var\phase4-study-01'
+$env:SKYCONNECT_PRIVATE_PORT = '8010'
+$env:SKYCONNECT_REFRESH_SECONDS = '5'
+$env:SKYCONNECT_MINIMUM_REST_HOURS = '10'
+$env:SKYCONNECT_MAXIMUM_DUTY_HOURS = '12'
+```
+
+Run once in the setup terminal. Save the fictional passwords printed by account setup. The optional fixture command creates new fictional records without overwriting existing rows. For an existing Phase 3 database, select its data directory and run only `python -m skyconnect.data` with the server stopped to upgrade operational v2 to v3. Historical stays v1.
+
+```powershell
+.\.venv\Scripts\python.exe -m skyconnect.data.crew_demo
+.\.venv\Scripts\python.exe -m skyconnect.private_api.demo_accounts
+```
+
+Launch each server in its own terminal. Use a third terminal for the browsers and desktop. Apply the common settings above before each block. If Tk fails to load `init.tcl`, use the Tcl/Tk workaround in the Phase 2 instructions.
+
+```powershell
+# Private API terminal
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.private_api.main:app --host 127.0.0.1 --port 8010
+
+# Passenger edge terminal
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.web.public_edge:app --host 127.0.0.1 --port 8011
+
+# Client terminal
+Start-Process 'http://127.0.0.1:8010/crew'
+Start-Process 'http://127.0.0.1:8011/'
+.\.venv\Scripts\python.exe -m skyconnect.desktop
+```
+
+### Repeatable staffing and issue scenario
+
+1. Sign into Crew as `crew.demo`. SC245 belongs to Demo Captain Rowan, with availability shown and a rest warning. The fictional prior duty ends at 08:00 UTC and the current assignment starts at 13:30 UTC, a 5.5-hour gap. Report a concern against SC245, for example `Conflicting report time`.
+2. Sign into the desktop as `ops.demo` and open **Crew scheduling**. Choose SC245. In **Scheduling issues**, select the crew concern and click **Resolve**, entering a reason. The Crew page shows its resolved state after polling. **Acknowledge** is also available for open issues.
+3. Click **Auto schedule** on SC245. It fills the first officer and cabin slots and keeps Rowan's captain assignment. Expect **fully staffed, 3/3**, with a separate rest warning and an open rest issue. Staffing counts confirmed slots. Policy warnings remain visible even when every slot is filled.
+4. Select SC371 and click **Auto schedule**. In this sequence, expect **partially staffed, 1/4**. Demo Captain Cedar (`demo-c11`) is selected before equally ranked Vale. SC245 already uses the base first officer and cabin crew, creating overlap. View SC371's first officer candidates for Ash's missing qualification, Birch's insufficient availability and Oak's excessive continuous duty. The special cabin slot needs `DEMO-SPECIAL` and has no eligible candidate. Expect three shortage issues. A rerun with no changes keeps those unresolved issues without duplication.
+5. Return to SC245, select the captain slot, choose Demo Captain Vale (`demo-c12`), and click **Assign selected candidate**. Enter a reason. The server confirms the replacement, preserving Rowan's old assignment as inactive. The Crew page shows no current assignments for Rowan on its next poll. Reported issues remain available to their original owner for follow-up.
+6. Stop the private API while leaving the edge running. A refresh shows an outage notice and retained data. Scheduling writes require a server response. Restart the private API against the same study directory, sign in again, and inspect both crew boards and the issue history. Persisted assignment, audit and outbox state remains available.
+
+### Authorization, persistence and tests
+
+From a separate terminal with the same settings, verify anonymous and Crew access boundaries. The two protected Operations calls below should return 401 and 403 respectively. The public edge must return 404 for the staffing route.
+
+```powershell
+$phaseBoard = 'http://127.0.0.1:8010/api/v1/ops/flights/demo-245/crew'
+try { Invoke-RestMethod $phaseBoard } catch { [int]$_.Exception.Response.StatusCode }
+$phasePassword = Read-Host 'Crew demo password'
+$phaseLogin = @{ username = 'crew.demo'; password = $phasePassword } | ConvertTo-Json
+Invoke-RestMethod 'http://127.0.0.1:8010/api/v1/auth/login' -Method Post -ContentType 'application/json' -Body $phaseLogin -SessionVariable phaseCrew
+Remove-Variable phasePassword, phaseLogin
+try { Invoke-RestMethod $phaseBoard -WebSession $phaseCrew } catch { [int]$_.Exception.Response.StatusCode }
+try { Invoke-RestMethod 'http://127.0.0.1:8011/api/v1/ops/flights/demo-245/crew' } catch { [int]$_.Exception.Response.StatusCode }
+```
+
+Inspect durable state read-only before and after restart. In the exact fixture sequence above, expect SC245 captain Vale with Rowan inactive, SC371 captain Cedar, a resolved crew concern, one rest issue, three shortages and corresponding pending crew events.
+
+```powershell
+@'
+from skyconnect.config import Settings
+from skyconnect.data.database import connect
+
+settings = Settings.from_environment()
+for store in (settings.operational_db, settings.historical_db):
+    with connect(store, read_only=True) as db:
+        print(store.name, db.execute("PRAGMA user_version").fetchone()[0])
+        print(tuple(db.execute("PRAGMA integrity_check").fetchone()))
+        print("foreign key violations", db.execute("PRAGMA foreign_key_check").fetchall())
+with connect(settings.operational_db, read_only=True) as db:
+    for sql in (
+        "SELECT slot_id, crew_id, active FROM crew_assignments ORDER BY slot_id, active",
+        "SELECT flight_id, kind, state FROM crew_scheduling_issues ORDER BY opened_at_utc",
+        "SELECT flight_id, action FROM crew_scheduling_audit ORDER BY id",
+        "SELECT flight_id, event_type, status FROM crew_outbox_events ORDER BY id",
+    ):
+        print([tuple(row) for row in db.execute(sql)])
+'@ | .\.venv\Scripts\python.exe -
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+### Private scheduling API
+
+- `GET /api/v1/ops/flights/{flight_id}/crew` returns staffing, slots, eligibility, availability and issues for Operations. `POST` to the same prefix plus `/schedule`, `/assignments`, or `/issues/review` starts a run, assigns or replaces crew, or reviews an issue. Mutations accept a request UUID and expected scheduling revision. Assignment adds slot ID, crew ID and reason. Issue review adds issue ID, target state and reason.
+- `GET /api/v1/crew/me/schedule` includes self-scoped availability, warnings and issues. `POST /api/v1/crew/me/flights/{flight_id}/issues` accepts a request UUID, slot ID and reason. It derives crew identity from the server session.
+- Automatic scheduling can confirm a partial result. A no-change repeat can return the same staffing state without adding issues. Manual rejection returns 409 with a replayable receipt and no assignment changes. Exact request retries are safe. A changed payload under the same request ID, a stale revision or a closed flight returns 409. The backend rejects missing role authorization and the public edge forwards no scheduling paths.
+- Half-open UTC intervals make exact adjacency continuous duty. Any positive gap needs at least the configured rest. The preceding seven days of merged duty and assignment intervals determine workload. Candidate selection is greedy by workload and stable crew ID. The eligible flight statuses are scheduled and delayed. Defaults are 10 hours minimum rest and 12 hours maximum continuous duty, solely for the fictional prototype.

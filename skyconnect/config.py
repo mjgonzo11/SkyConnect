@@ -10,6 +10,8 @@ class Settings:
     data_dir: Path
     private_port: int = 8000
     refresh_seconds: int = 5
+    minimum_rest_hours: int = 10
+    maximum_duty_hours: int = 12
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -17,6 +19,8 @@ class Settings:
             Path(os.environ.get("SKYCONNECT_DATA_DIR", "var")).resolve(),
             int(os.environ.get("SKYCONNECT_PRIVATE_PORT", "8000")),
             max(1, min(300, int(os.environ.get("SKYCONNECT_REFRESH_SECONDS", "5")))),
+            max(1, int(os.environ.get("SKYCONNECT_MINIMUM_REST_HOURS", "10"))),
+            max(1, int(os.environ.get("SKYCONNECT_MAXIMUM_DUTY_HOURS", "12"))),
         )
 
     @property

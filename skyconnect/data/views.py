@@ -21,10 +21,9 @@ def miami_flights(path: Path, *, operations: bool = False) -> list[dict]:
     return [dict(row) for row in rows]
 
 
-def crew_schedule(path: Path, crew_id: str | None) -> list[dict]:
-    with connect(path, read_only=True) as connection:
-        rows = connection.execute(
-            """SELECT f.flight_number, f.origin_code, f.destination_code,
+def crew_schedule(connection, crew_id: str | None) -> list[dict]:
+    rows = connection.execute(
+            """SELECT f.id AS flight_id, s.id AS slot_id, f.flight_number, f.origin_code, f.destination_code,
                       a.starts_at_utc, a.ends_at_utc, s.crew_role, f.status,
                       f.estimated_departure_utc, f.confirmed_at_utc
                FROM crew_assignments a
@@ -34,5 +33,5 @@ def crew_schedule(path: Path, crew_id: str | None) -> list[dict]:
                  AND (f.origin_code = 'MIA' OR f.destination_code = 'MIA')
                ORDER BY a.starts_at_utc, a.id""",
             (crew_id,),
-        ).fetchall()
+    ).fetchall()
     return [dict(row) for row in rows]

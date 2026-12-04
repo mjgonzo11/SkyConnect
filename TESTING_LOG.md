@@ -142,3 +142,14 @@ The student supplied source using PowerShell `Get-Content`. Reviewed `skyconnect
 - A Python transaction example was pasted directly into PowerShell and returned a command-not-found error. This was a command-context issue and required no source change.
 - Source review raised a possible stale display after a web logout request fails. The student did not reproduce it. Track it for Phase 8 security review.
 - Restart and outage handling verified local durability and temporary retention. Persistent offline operation, offline edits, disaster recovery, automatic failover and production availability remain outside the verified scope.
+
+## Phase 4 — AI-assisted verification, 2026-12-04
+
+| Check | Procedure | Actual outcome |
+| --- | --- | --- |
+| Baseline regressions | Run `.\.venv\Scripts\python.exe -m pytest -q -W error` against isolated databases before adding Phase 4 cases. | 39 passed in 18.75 s. The prior migration assertion now expects the current operational schema version. |
+| Full strict suite | Run the same command with `tests/test_crew_scheduling.py` included. | 52 passed in 42.61 s initially. Final retest after the desktop changes passed **52 in 40.73 s**, with 39 regressions and 13 new cases. |
+| Rules and transaction evidence | Exercise multiple slots, workload and order, exact rest/duty boundaries, qualifications, availability, active membership, overlap and blocked flight states. Submit duplicates, conflicts, stale revisions and concurrent commands. Force an outbox exception after one intermediate write. | Tests preserved confirmed assignments on rejection, chose deterministic eligible staff, prevented duplicate or overlapping concurrent writes, and rolled back an entire auto run when the outbox insert failed. The v2 migration preserved the Phase 3 update and pending event. Replay and state survived a recreated backend. |
+| Live Tkinter and Chromium | Start a private Uvicorn service on loopback with disposable seeded data and one-second polling. Sign in on both clients. Submit a crew concern in Chromium, review it and run scheduling and reassignment through the Tk controls. Stop the API and refresh. | Crew showed the rest warning and later the resolved concern and updated assignment view. Tk showed full SC245 and partial SC371, confirmed reassignment, and retained staffing with an outage warning. Browser retained last-retrieved data with a warning. SQLite contained pending crew events. Reviewed the Crew screenshot. Tk verification used a live window with widget-driven interaction and a supplied fictional review note. |
+
+No application test failures were observed. The existing bundled Tcl/Tk path workaround was used. The final desktop retest covered the updated issue review column and controls. Independent student verification is pending. [Phase 4 verification walkthrough](README.md)

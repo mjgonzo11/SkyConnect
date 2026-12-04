@@ -47,7 +47,8 @@ def seed(settings: Settings) -> None:
             ("demo-c03", "Demo Cabin Crew Aspen", "MIA", "cabin_crew"),
         ]
         connection.executemany(
-            "INSERT INTO crew_members VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING", crew
+            """INSERT INTO crew_members (id, display_name, home_airport_code, crew_role)
+            VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING""", crew
         )
         connection.executemany(
             """INSERT INTO crew_qualifications VALUES (?, ?)
@@ -60,7 +61,8 @@ def seed(settings: Settings) -> None:
             [(item[0], "2026-12-10T12:00:00Z", "2026-12-10T21:00:00Z") for item in crew],
         )
         connection.executemany(
-            "INSERT INTO crew_slots VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING",
+            """INSERT INTO crew_slots (id, flight_id, crew_role, slot_number)
+            VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING""",
             [(f"{flight}-{item[3]}", flight, item[3], 1)
              for flight in ("demo-245", "demo-371") for item in crew],
         )

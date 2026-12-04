@@ -1,6 +1,6 @@
 # Project progress
 
-Phases 0–2 are complete. The student completed Phase 2 independent verification on 2026-12-03 under P2-STUDENT-VERIFY-001. Phase 3 was authorized in P3-FLIGHT-STATUS-001 and independently verified within the prototype scope under P3-STUDENT-VERIFY-001. Phase 4 approval is pending.
+Phases 0–3 are complete. Phase 3 was independently verified within the prototype scope under P3-STUDENT-VERIFY-001. The owner authorized Phase 4 in P4-IMPLEMENT-001. Independent Phase 4 verification and Phase 5 approval are pending.
 
 | Phase | State | Deliverable |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ Phases 0–2 are complete. The student completed Phase 2 independent verificatio
 | 1 | Implemented and independently verified by the student on 2026-12-03 | FastAPI health, configuration, two SQLite stores, Miami fixtures and test suite. Implementation commit `6176f3f230fc49dd42f6411126d1c3242714e258` |
 | 2 | Implemented and independently evaluated | Passenger, crew and gate web clients, Tkinter operations board, basic authentication, role permissions and an HTTP API boundary. Implementation commit `872b6b4fb8678a543587f47455b256d03fe122fe` |
 | 3 | Implemented and independently verified within prototype scope | Flight status commands, simulated feed, polling, atomic audit and pending outbox. Implementation commit `905efb96e80d993e00ae341d1e38c60cd29d9c9d` |
+| 4 | Implemented, independent student verification pending | Deterministic scheduling, manual reassignment, concern reporting and review, fictional rest warnings and pending crew events |
 | Later | Planned | Automated crew scheduling, gate/legacy workflows, historical reporting, offline recovery, monitoring and the Miami disruption demo |
 
 ## Open items

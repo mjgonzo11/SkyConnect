@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 from skyconnect.config import Settings
 from skyconnect.desktop.api import ApiError, OperationsApi
+from skyconnect.desktop.crew import CrewWindow
 from skyconnect.desktop.model import summary, visible_flights
 
 NAVY = "#102944"
@@ -68,7 +69,7 @@ class OperationsWindow:
         self.create_board(wrapper)
         self.message_label = ttk.Label(wrapper, textvariable=self.message, wraplength=670)
         self.message_label.pack(anchor="w", pady=8)
-        ttk.Label(wrapper, text="Gate changes, crew scheduling and offline drafts are planned.").pack(anchor="w")
+        ttk.Label(wrapper, text="Gate changes and offline drafts are planned.").pack(anchor="w")
         root.after(self.refresh_ms, self.poll)
 
     def create_login(self, wrapper: ttk.Frame) -> None:
@@ -100,6 +101,8 @@ class OperationsWindow:
         self.refresh_button.pack(side="left")
         self.edit_button = ttk.Button(controls, text="Update selected flight", command=self.edit)
         self.edit_button.pack(side="left", padx=6)
+        self.crew_button = ttk.Button(controls, text="Crew scheduling", command=lambda: CrewWindow(self))
+        self.crew_button.pack(side="left", padx=6)
         self.logout_button = ttk.Button(controls, text="Sign out", command=self.logout)
         self.logout_button.pack(side="right")
         ttk.Label(self.board, textvariable=self.totals).pack(anchor="w", pady=(0, 8))
@@ -121,7 +124,7 @@ class OperationsWindow:
         if self.pending:
             return
         self.pending = True
-        for button in (self.sign_in, self.refresh_button, self.logout_button, self.edit_button):
+        for button in (self.sign_in, self.refresh_button, self.logout_button, self.edit_button, self.crew_button):
             button.state(["disabled"])
         self.message.set("Contacting SkyConnect…")
         future = self.executor.submit(operation)
@@ -132,7 +135,7 @@ class OperationsWindow:
             self.root.after(40, self.finish, future, on_success, on_error)
             return
         self.pending = False
-        for button in (self.sign_in, self.refresh_button, self.logout_button, self.edit_button):
+        for button in (self.sign_in, self.refresh_button, self.logout_button, self.edit_button, self.crew_button):
             button.state(["!disabled"])
         try:
             result = future.result()

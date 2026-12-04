@@ -14,6 +14,12 @@ const refreshMs = Number(document.body.dataset.refreshSeconds) * 1000;
 let loading = false;
 let staffActive = false;
 let lastRetrieved = null;
+let crewAssignments = new Map();
+let reportRequest = null;
+let reporting = false;
+const crewDetails = document.querySelector("#crew-details");
+const crewReport = document.querySelector("#crew-report");
+const crewFeedback = document.querySelector("#crew-feedback");
 const routes = {
   passenger: "/api/v1/public/flights",
   crew: "/api/v1/crew/me/schedule",
@@ -33,7 +39,7 @@ document.querySelector("#board-title").textContent = isCrew ? "Assigned flights"
 document.querySelector("#board-detail").textContent = "Times shown in Miami local time.";
 const placeholders = {
   passenger: "Flight information refreshes automatically. Passenger alerts are planned.",
-  crew: "Automated scheduling and rest alerts are planned. This view shows existing assignments.",
+  crew: "Rest warnings reflect fictional prototype policies.",
   gate: "Seat availability, connections and gate changes are planned. This view shows existing assignments.",
 };
 document.querySelector("#scope").append(" ", placeholders[role]);
@@ -107,6 +113,7 @@ async function load({ quietSignIn = false } = {}) {
   try {
     const payload = await request(routes[role]);
     render(isCrew ? payload.assignments : payload.flights);
+    if (isCrew) renderCrew(payload);
     lastRetrieved = new Date();
     staffActive = isStaff;
     document.querySelector("#board-detail").textContent =
@@ -121,12 +128,14 @@ async function load({ quietSignIn = false } = {}) {
       staffActive = false;
       lastRetrieved = null;
       data.replaceChildren();
+      crewDetails.hidden = true;
       board.hidden = true;
       loginPanel.hidden = false;
       logout.hidden = error.status === 401;
       if (!(quietSignIn && error.status === 401)) showNotice(error.message, true);
     } else {
       loginPanel.hidden = true;
+      if (isCrew) crewReport.querySelector("button").disabled = true;
       showNotice(lastRetrieved ? `${error.message} Showing last retrieved information.` : error.message, true);
     }
   } finally {
@@ -162,6 +171,10 @@ logout.addEventListener("click", async () => {
     staffActive = false;
     lastRetrieved = null;
     data.replaceChildren();
+    crewDetails.hidden = true;
+    crewReport.reset();
+    crewFeedback.textContent = "";
+    reportRequest = null;
     board.hidden = true;
     loginPanel.hidden = false;
     showNotice("Signed out.");
@@ -174,3 +187,55 @@ load({ quietSignIn: true });
 setInterval(() => {
   if (!isStaff || staffActive) load();
 }, refreshMs);
+
+function renderCrew(payload) {
+  crewDetails.hidden = false;
+  crewAssignments = new Map(payload.assignments.map((row) => [row.slot_id, row]));
+  const select = crewReport.elements.slot;
+  const previous = select.value;
+  select.replaceChildren(...payload.assignments.map((row) => new Option(row.flight_number, row.slot_id)));
+  if (crewAssignments.has(previous)) select.value = previous;
+  crewReport.querySelector("button").disabled = reporting || !crewAssignments.size;
+  function items(target, texts, empty) {
+    document.querySelector(target).replaceChildren(...(texts.length ? texts : [empty]).map((value) => {
+      const item = document.createElement("li");
+      item.textContent = value;
+      return item;
+    }));
+  }
+  items("#crew-availability", payload.availability.map((window) =>
+    `Available ${formatTime(window.starts_at_utc)} to ${formatTime(window.ends_at_utc)}`), "No availability recorded.");
+  const warnings = payload.warnings.map((warning) => {
+    const row = crewAssignments.get(warning.slot_id);
+    return `${row?.flight_number || warning.slot_id}: ${warning.detail}`;
+  });
+  const issues = payload.issues.map((issue) =>
+    `${text(issue.state)} · ${issue.detail}${issue.review_note ? ` (${issue.review_note})` : ""}`);
+  items("#crew-issues", [...warnings, ...issues], "No scheduling issues or rest warnings.");
+}
+
+crewReport.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const row = crewAssignments.get(crewReport.elements.slot.value);
+  const reason = crewReport.elements.reason.value.trim();
+  if (!row || !reason || reporting) return;
+  const key = JSON.stringify([row.flight_id, row.slot_id, reason]);
+  if (reportRequest?.key !== key) reportRequest = {key, id: crypto.randomUUID()};
+  reporting = true;
+  crewReport.querySelector("button").disabled = true;
+  try {
+    const result = await request(`/api/v1/crew/me/flights/${encodeURIComponent(row.flight_id)}/issues`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({request_id: reportRequest.id, slot_id: row.slot_id, reason}),
+    });
+    crewFeedback.textContent = result.message;
+    crewReport.elements.reason.value = "";
+    reportRequest = null;
+  } catch (error) {
+    crewFeedback.textContent = `${error.message} The concern was not confirmed.`;
+  } finally {
+    reporting = false;
+    await load();
+  }
+});

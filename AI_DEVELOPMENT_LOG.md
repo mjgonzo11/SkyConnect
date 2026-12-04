@@ -1422,3 +1422,530 @@ The full strict suite passed 39 tests in 22.01 seconds. The live run verified th
 Recorded the student's independent Phase 3 verification for SC-126913 separately from AI implementation evidence. Updated AI_DEVELOPMENT_LOG.md, ARCHITECTURE_DECISIONS.md, TESTING_LOG.md, REQUIREMENTS_TRACEABILITY.md and PROJECT_PROGRESS.md. Recorded migration preservation, 39 student-run tests in 21.21 seconds, the manual and simulator updates, direct database inspection, Passenger polling, four-client outage evidence and student-reported restart recovery. The Phase 3 implementation commit's verified diff contains 25 files, 1,122 insertions and 61 deletions. The original prompt's stated count is preserved above.
 
 The student supplied screenshots and scoped source excerpts for ChatGPT-assisted review. The testing log records the two command and terminal issues and the deferred UI and logout findings. No additional corrective prompt was received. No application files changed and no application tests were rerun during this documentation task. SC-126913 retains partial coverage. Phase 4 remains pending approval.
+
+## P4-IMPLEMENT-001 — Automated Crew Scheduling, 2026-12-04
+
+### Original prompt
+
+> # P4-IMPLEMENT-001 — Automated Crew Scheduling
+>
+> Implement Phase 4 of the SkyConnect Smart Flight Operations Management System.
+>
+> The student has approved the Phase 4 implementation direction. Submission of this prompt authorizes implementation, testing, documentation and local Git commits within the defined scope.
+>
+> Follow AGENTS.md and all existing project development conventions.
+>
+> Record this original prompt verbatim in AI_DEVELOPMENT_LOG.md before implementation.
+>
+> ## 1. Current project baseline
+>
+> Phases 0 through 3 are complete and independently verified.
+>
+> Latest approved commit:
+>
+> edfdb35f1fe282cabba9c33c25a0872d6ab8377d
+>
+> The local main branch and origin/main are synchronized.
+>
+> Current verified baseline:
+>
+> - 39 passing automated tests.
+> - Four functional client workspaces.
+> - Operational SQLite schema version 2.
+> - Historical SQLite schema version 1.
+> - Transactional flight status management.
+> - Role-based authentication.
+> - Configurable client polling.
+> - Temporary retention of previously retrieved information during connectivity failures.
+> - Durable flight status audit records and pending outbox events.
+>
+> Inspect the current repository, existing schemas, requirements traceability, architectural decisions and implementation before making changes.
+>
+> Preserve all existing functionality.
+>
+> ## 2. Requirement alignment
+>
+> Primary requirement:
+>
+> SC-145542 — Automated Crew Scheduling.
+>
+> Original requirement:
+>
+> The system shall automate crew scheduling and provide current schedule and crew availability.
+>
+> Assignment 2 identifies three high-priority use cases:
+>
+> - 2.2.1 Automate Crew Scheduling.
+> - 2.2.2 Flag Scheduling Issue.
+> - 2.2.3 Crew Rest Violation Alert.
+>
+> Implement meaningful prototype functionality for all three use cases.
+>
+> Review the existing requirements traceability document before implementation. Do not invent new stakeholder requirement identifiers.
+>
+> Full asynchronous notification delivery remains deferred to Phase 6.
+>
+> ## 3. Architectural constraints
+>
+> Preserve the existing hybrid software architecture:
+>
+> - Client-server architecture.
+> - Event-driven architecture.
+> - API-based integration.
+>
+> Preserve the conceptual hybrid cloud architecture and Miami pilot scope.
+>
+> Passenger, Crew and Gate Agent remain thin web clients.
+>
+> Operations remains a thick desktop client with local presentation, filtering, sorting and summarization.
+>
+> All authoritative scheduling decisions, eligibility validation and database writes must occur in the private backend.
+>
+> Clients must not directly access the operational database.
+>
+> Do not introduce commercial cloud-specific services, external paid APIs, machine learning models or unnecessary infrastructure.
+>
+> Use the existing Python, FastAPI, SQLite, JavaScript and Tkinter technology stack.
+>
+> ## 4. Existing database foundation
+>
+> Inspect and reuse the existing tables:
+>
+> - crew_members
+> - crew_qualifications
+> - crew_availability
+> - crew_duty_blocks
+> - crew_slots
+> - crew_assignments
+>
+> Determine which existing columns and constraints already support Phase 4.
+>
+> Avoid duplicating existing entities.
+>
+> Introduce a versioned operational database migration where necessary.
+>
+> Preserve existing records, flight status updates, audit records and pending outbox events.
+>
+> The historical database must remain unchanged.
+>
+> Ensure database initialization and migration remain transactional and repeatable.
+>
+> Do not reset or overwrite the student's existing operational databases.
+>
+> ## 5. Scheduling engine
+>
+> Implement a separate backend scheduling service using a deterministic, rule-based algorithm.
+>
+> The service must evaluate candidate eligibility against:
+>
+> 1. Required crew role and qualifications.
+> 2. Active crew membership, where supported by the existing data model.
+> 3. Availability covering the entire proposed duty interval.
+> 4. Existing assignments.
+> 5. Existing duty blocks.
+> 6. Overlapping duty intervals.
+> 7. Minimum rest requirements.
+> 8. Maximum continuous duty duration.
+> 9. Flight eligibility and current flight status.
+> 10. Existing confirmed assignments for the requested slot.
+>
+> Use UTC for authoritative timestamp comparisons.
+>
+> Clearly define interval boundaries, adjacent duty periods, rest calculations and the treatment of existing assignments and duty blocks.
+>
+> Avoid double-counting the same duty period when calculating workload or rest.
+>
+> Do not automatically schedule cancelled, departed or arrived flights.
+>
+> Do not silently remove existing confirmed assignments.
+>
+> Where no eligible candidate exists, return a meaningful explanation rather than creating an invalid assignment.
+>
+> ## 6. Fictional prototype scheduling policies
+>
+> Use the following configurable demonstration policies:
+>
+> - Minimum rest between separate duty periods: 10 hours.
+> - Maximum continuous duty period: 12 hours.
+>
+> These are fictional prototype policies and must not be described as actual aviation regulatory requirements.
+>
+> Define and document the scheduling window and the precise interpretation of continuous duty.
+>
+> Prioritize eligible candidates with the lowest assigned workload within the documented scheduling window.
+>
+> Use a stable crew identifier as a deterministic tie-breaker.
+>
+> For multiple available slots, account for assignments selected earlier in the same scheduling operation when evaluating subsequent candidates.
+>
+> Document the slot processing order.
+>
+> Do not claim that the algorithm provides globally optimal airline scheduling.
+>
+> If the existing data model cannot safely support these policies, explain the limitation and make the smallest justified architectural change.
+>
+> ## 7. Automated scheduling workflow
+>
+> Provide an Operations workflow that allows the user to:
+>
+> - Select an eligible Miami flight.
+> - View its required crew slots.
+> - View existing confirmed assignments.
+> - Identify unfilled slots.
+> - Request automated scheduling.
+> - Review confirmed assignments and unresolved slots.
+> - Understand why candidates were rejected.
+>
+> The backend must select and validate eligible candidates.
+>
+> Use a documented transactional policy for scheduling multiple slots. Partial fulfillment may be supported when some slots have no eligible candidates, but all writes belonging to one committed scheduling operation must remain transactionally consistent.
+>
+> Clearly distinguish fully staffed, partially staffed and unstaffed flights.
+>
+> Never present an incomplete crew assignment as a fully staffed flight.
+>
+> ## 8. Manual assignment and reassignment
+>
+> Allow authorized Operations users to manually assign or replace a crew member for an eligible flight slot.
+>
+> Apply the same backend eligibility checks used by automated scheduling.
+>
+> Require a reason for manual reassignment.
+>
+> Do not allow manual operations to bypass qualification, availability, overlap, rest or duty constraints.
+>
+> A failed reassignment must preserve the original confirmed assignment.
+>
+> Record the previous and new assignment states.
+>
+> Ensure reassignment does not accidentally create multiple active assignments for the same slot.
+>
+> ## 9. Scheduling issue workflow
+>
+> Implement the ability to identify, persist and review scheduling issues.
+>
+> Support issues such as:
+>
+> - No eligible crew member.
+> - Missing qualifications.
+> - Availability conflict.
+> - Overlapping assignment.
+> - Insufficient rest.
+> - Excessive duty duration.
+> - Crew-reported scheduling concern.
+>
+> Allow authenticated crew members to flag a concern associated with their own schedule.
+>
+> Crew members must not be able to report issues on behalf of another crew identity.
+>
+> Allow Operations to review and resolve or acknowledge scheduling issues.
+>
+> Define a simple issue lifecycle and document its permitted transitions.
+>
+> Prevent repeated scheduling attempts from generating unnecessary duplicate unresolved issues.
+>
+> Preserve an appropriate record of issue resolution.
+>
+> Distinguish candidate rejection explanations from actual unresolved scheduling issues. Do not create a permanent issue for every rejected candidate when another eligible candidate successfully fills the slot.
+>
+> ## 10. Crew rest violation workflow
+>
+> Detect rest-related violations during automated and manual scheduling.
+>
+> Return clear explanations when an assignment is rejected because of insufficient rest.
+>
+> Where an existing schedule violates the configured fictional policies, provide a visible warning to the appropriate authorized users without silently modifying the schedule.
+>
+> Provide immediate warnings through API responses and the relevant workspaces.
+>
+> Persist appropriate scheduling issues and event records.
+>
+> Do not implement email, SMS, push notifications or a full asynchronous notification dispatcher in this phase.
+>
+> Document that asynchronous alert delivery remains Phase 6 work.
+>
+> ## 11. API design and security
+>
+> Introduce clearly structured private API endpoints consistent with the existing /api/v1 conventions.
+>
+> Support the necessary operations for:
+>
+> - Viewing flight crew requirements and staffing.
+> - Viewing crew availability and eligibility.
+> - Automated scheduling.
+> - Manual assignment and reassignment.
+> - Viewing scheduling issues.
+> - Crew issue reporting.
+> - Operations issue resolution.
+>
+> Use the existing authentication and authorization architecture.
+>
+> Operations-only commands must require the Operations role.
+>
+> Crew endpoints must derive crew identity from the authenticated session.
+>
+> Do not trust a client-supplied crew identity as proof of authorization.
+>
+> Passenger and Gate Agent users must not receive private crew availability, qualifications or duty information.
+>
+> Do not expose scheduling commands through the public passenger edge.
+>
+> Validate all request payloads and return consistent HTTP error responses.
+>
+> Use parameterized SQL.
+>
+> ## 12. Transactional integrity and concurrency
+>
+> Reuse the existing database connection and transaction architecture.
+>
+> Perform authoritative eligibility checks and assignment writes inside the same protected write transaction.
+>
+> Prevent concurrent scheduling requests from creating overlapping or duplicate active assignments.
+>
+> Use request identifiers and persisted receipts for idempotent mutation commands.
+>
+> Introduce an appropriate scheduling revision or version mechanism for stale-write protection.
+>
+> Do not unnecessarily change the existing flight status version semantics.
+>
+> Ensure that duplicate requests do not generate duplicate assignments, audit records or events.
+>
+> Reject reuse of a request identifier with a conflicting payload.
+>
+> Record confirmed assignment changes, audit information and relevant pending events atomically.
+>
+> For a rejected scheduling operation that produces a legitimate persisted issue, explicitly define the transaction and response semantics.
+>
+> Do not create assignment changes for rejected operations.
+>
+> Test rollback using injected database or outbox failures.
+>
+> ## 13. Event-driven architecture preparation
+>
+> Extend the existing durable outbox approach to support crew scheduling and scheduling issue events.
+>
+> Possible event types include:
+>
+> - crew.assignment_created
+> - crew.assignment_changed
+> - crew.scheduling_issue_reported
+> - crew.scheduling_issue_resolved
+> - crew.rest_violation_detected
+>
+> Use only event types that correspond to implemented functionality.
+>
+> Inspect the existing flight-specific outbox schema before modifying it.
+>
+> The current outbox uses a flight audit foreign key and flight aggregate version uniqueness. Do not force crew scheduling events into an incompatible flight status audit structure.
+>
+> Use a justified migration or compatible extension that preserves all Phase 3 records and event semantics.
+>
+> Document the architectural decision and how Phase 6 will consume the resulting event records.
+>
+> Do not implement full event dispatch, retries, subscriber delivery or notification services yet.
+>
+> ## 14. Client interfaces
+>
+> Extend the existing Operations desktop with an appropriately organized crew scheduling workspace.
+>
+> Provide:
+>
+> - Flight selection.
+> - Required crew slots.
+> - Confirmed assignments.
+> - Staffing summary.
+> - Automated scheduling controls.
+> - Manual assignment and reassignment controls.
+> - Availability and eligibility information.
+> - Scheduling issues and rest warnings.
+> - Clear server confirmation and failure feedback.
+>
+> Preserve local filtering, sorting and background network execution.
+>
+> Do not block the graphical interface while waiting for network operations.
+>
+> Extend the Crew web workspace to display:
+>
+> - The authenticated crew member's current assignments.
+> - Relevant availability information.
+> - Updated schedules.
+> - Relevant scheduling issues and rest warnings.
+> - A scheduling issue reporting control.
+>
+> Preserve automatic polling and last-retrieved timestamps.
+>
+> During connectivity failures, retain previously retrieved information with a clear stale-data warning.
+>
+> Do not allow offline scheduling writes or imply that unconfirmed changes are committed.
+>
+> Preserve existing Passenger, Gate Agent and flight status functionality.
+>
+> Keep interface changes consistent with the current visual design.
+>
+> ## 15. Demonstration data
+>
+> Extend fictional demonstration fixtures as necessary to create repeatable scheduling scenarios.
+>
+> Provide examples that demonstrate:
+>
+> - A qualified and available candidate.
+> - A candidate missing required qualifications.
+> - An unavailable candidate.
+> - An overlapping assignment.
+> - Insufficient rest.
+> - Excessive duty duration.
+> - Multiple eligible candidates.
+> - A slot with no eligible candidate.
+> - Successful reassignment.
+>
+> Keep demonstration data fictional.
+>
+> Preserve existing seed records and existing user edits.
+>
+> Do not change existing Phase 3 flight identifiers or break the established flight status demonstration.
+>
+> Provide a separate ignored study directory for Phase 4 independent verification.
+>
+> Ensure the documented demo accounts allow the student to verify assignment changes from the appropriate Crew workspace.
+>
+> ## 16. Automated testing
+>
+> Run the existing 39-test regression suite and add meaningful Phase 4 tests.
+>
+> Include coverage for:
+>
+> - Successful automated scheduling.
+> - Qualification validation.
+> - Availability validation.
+> - Overlap prevention.
+> - Rest period validation.
+> - Maximum duty validation.
+> - Exact scheduling interval boundaries.
+> - Deterministic candidate selection.
+> - Multiple-slot scheduling.
+> - No eligible candidates.
+> - Existing assignment preservation.
+> - Successful manual reassignment.
+> - Rejected reassignment preserving the original assignment.
+> - Duplicate requests.
+> - Conflicting request identifier reuse.
+> - Stale scheduling revisions.
+> - Concurrent scheduling attempts.
+> - Scheduling issue reporting and resolution.
+> - Crew identity restrictions.
+> - Unauthorized access.
+> - Public data isolation.
+> - Atomic rollback.
+> - Audit and outbox persistence.
+> - Migration from operational schema version 2.
+> - Client schedule projections.
+> - Restart persistence.
+>
+> Test the actual implementation rather than relying exclusively on mocked successful responses.
+>
+> Use temporary or isolated databases for automated tests.
+>
+> Report actual executed test commands, test counts, failures, corrective actions and final results.
+>
+> Do not fabricate tests or claim that unexecuted tests passed.
+>
+> ## 17. Independent verification instructions
+>
+> Update README.md with exact PowerShell instructions for independently verifying Phase 4.
+>
+> Include:
+>
+> - Isolated Phase 4 study directory configuration.
+> - Database initialization and migration.
+> - Demo account setup.
+> - Private API startup.
+> - Public passenger edge startup.
+> - Operations desktop startup.
+> - Crew workspace access.
+> - Existing Tcl/Tk workaround where applicable.
+> - Automated test execution.
+> - Manual scheduling demonstration.
+> - Rest violation demonstration.
+> - Scheduling issue reporting and resolution.
+> - Manual reassignment demonstration.
+> - Read-only database inspection.
+> - Restart persistence verification.
+> - Authorization verification.
+>
+> Provide exact expected results based on the implemented fixtures.
+>
+> Do not mark independent student verification as completed.
+>
+> The student will perform it separately after reviewing your implementation report.
+>
+> ## 18. Documentation
+>
+> Update the existing project records:
+>
+> - AI_DEVELOPMENT_LOG.md
+> - ARCHITECTURE_DECISIONS.md
+> - TESTING_LOG.md
+> - REQUIREMENTS_TRACEABILITY.md
+> - PROJECT_PROGRESS.md
+> - README.md
+>
+> Record:
+>
+> - The original prompt.
+> - Architectural decisions and their rationale.
+> - Generated or modified files.
+> - Scheduling algorithm and limitations.
+> - Fictional scheduling policies.
+> - Database changes.
+> - API changes.
+> - Test commands and actual results.
+> - Implementation issues and corrective actions.
+> - Requirement coverage.
+> - Deferred functionality.
+>
+> Preserve all existing development history.
+>
+> Distinguish AI implementation verification from independent student verification.
+>
+> Do not mark SC-145542 fully satisfied if required notification delivery or other functionality remains incomplete.
+>
+> Do not claim production airline compliance, globally optimal scheduling or production readiness.
+>
+> ## 19. Git checkpoint
+>
+> Review the implementation diff.
+>
+> Confirm that no credentials, local databases, generated secrets or unnecessary runtime artifacts are tracked.
+>
+> Use the configured repository-local Git identity.
+>
+> Create appropriate local implementation and documentation commits consistent with previous phases.
+>
+> Report:
+>
+> - Implementation summary.
+> - Architectural decisions.
+> - Database schema versions.
+> - New or modified API endpoints.
+> - Files changed.
+> - Automated test results.
+> - Manual AI verification actually performed.
+> - Known issues and limitations.
+> - Commit hashes.
+> - Git working tree status.
+> - Local branch synchronization status.
+> - Exact next steps for independent student verification.
+>
+> Do not push to GitHub.
+>
+> Do not begin Phase 5.
+>
+> Stop after Phase 4 implementation and AI verification, and wait for independent student verification.
+
+### Objective, implementation and affected files
+
+P4-IMPLEMENT-001 authorizes the SC-145542 scheduler, issue reporting and immediate fictional rest warnings. The starting working tree was clean and main matched origin/main at edfdb35f1fe282cabba9c33c25a0872d6ab8377d. Added operational_v3.sql, crew_rules.py, crew_scheduling.py, crew_demo.py, the private crew scheduling router, the Tk crew workspace and Phase 4 tests. Updated existing configuration, migration, seed, API, desktop, web and regression test code. Updated README.md and all five project records. The algorithm, architecture choices and API contracts are documented in ARCHITECTURE_DECISIONS.md and README.md.
+
+### Verification and corrections
+
+The original 39 regressions passed in 18.75 seconds. The full strict suite passed 52 tests and the final retest passed all 52 in 40.73 seconds. A live Tk and Chromium test exercised automatic full and partial staffing, a rest warning, the reported issue and its resolution, reassignment and outage retention. Reviewed the Crew browser screenshot. Used the existing Tcl/Tk workaround. Adjusted replay display so the desktop fetches the latest board instead of presenting the original receipt as current, then repeated live and automated verification. No corrective owner prompt was received. Independent student verification remains pending.

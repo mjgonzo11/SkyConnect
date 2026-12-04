@@ -8,7 +8,7 @@ from typing import Iterator
 
 from skyconnect.config import Settings
 
-OPERATIONAL_SCHEMA_VERSION = 2
+OPERATIONAL_SCHEMA_VERSION = 3
 HISTORICAL_SCHEMA_VERSION = 1
 
 
@@ -42,7 +42,7 @@ def transaction(connection: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
 def initialize(settings: Settings) -> None:
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     for path, migrations in (
-        (settings.operational_db, ("operational.sql", "operational_v2.sql")),
+        (settings.operational_db, ("operational.sql", "operational_v2.sql", "operational_v3.sql")),
         (settings.historical_db, ("historical.sql",)),
     ):
         with connect(path) as connection:
