@@ -28,6 +28,8 @@ The implementation uses shared HTML/CSS/JavaScript and a Python/Tkinter desktop 
 
 Demo account setup uses generated passwords with salted scrypt hashes in an ignored local config file. One private server process maintains expiring server-side sessions using HttpOnly, SameSite cookies. A persisted identity and session schema would add schema work to a read-only demonstration. This local design loses sessions at restart and relies on loopback HTTP. TLS, production identity, persistent sessions, detailed gate-assignment scopes, and audit trails remain future work. This decision avoids changes to Phase 1 SQLite schemas and keeps demo passwords out of version control.
 
+The P2-STUDENT-VERIFY-001 review corroborated the existing client/API boundaries and observed passenger recovery after a manual backend restart and desktop retention in memory. Gate and Operations currently share the passenger flight projection. Richer role-specific fields remain future work. Desktop responsiveness during HTTP timeouts is a potential improvement, with no confirmed defect from the student review.
+
 ## 1. Proposed application architecture
 
 Use a modular FastAPI backend with server-owned operational rules. Simulate the three deployment environments on loopback using distinct HTTP processes. The private backend owns the databases and event bus. A public FastAPI edge serves the passenger pages and proxies only allowlisted passenger routes to the private backend. Crew and gate agents use thin, server-rendered web screens via the private entry point. The operations thick client is a small Python desktop app with local filtering, a timestamped SQLite snapshot, and an offline draft queue. Every draft requires server validation before it can change operational data.

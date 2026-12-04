@@ -16,7 +16,7 @@ Independent student verification on 2026-12-03 confirmed the seeded operational 
 | SC-145542 | Crew retrieve their own seeded assignments. The API verifies the crew role and uses the authenticated identity to scope rows. | Current availability workflow, automated assignment, rest evaluation, review and scheduling issues. |
 | SC-145753 | Gate agents retrieve stored Miami flight and gate details through the private API with role checks. | Legacy seat and connection data, gate operations and fulfillment workflows. |
 
-Phase 2 student verification is pending. Public gate display reads the existing assignment data and does not verify propagation of a gate change (SC-126371). The loopback passenger edge is an API boundary, while legacy airline APIs (SC-161845) and historical export (SC-145932) remain future work.
+Phase 2 independent student verification (P2-STUDENT-VERIFY-001) confirmed the SC-126913 stored-flight views and passenger outage messaging, the SC-145542 scoped SC245 duty view, and the SC-145753 read-only gate board. It also confirmed direct API role enforcement and desktop in-memory retention during an outage. These are partial results and the three end-to-end workflows remain incomplete. Public gate display verifies the seeded assignment view, while gate-change propagation (SC-126371), legacy airline APIs (SC-161845) and historical export (SC-145932) remain future work. See [testing evidence](TESTING_LOG.md).
 
 ## Assignment 2 requirements
 

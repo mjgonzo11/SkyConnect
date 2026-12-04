@@ -1,12 +1,12 @@
 # Project progress
 
-Phase 0 and Phase 1 are approved. Assignment 2 and 3 traceability is reconciled. The Phase 0 commit is f18c222844918e3427a1edf034af142221998d85. Phase 1 foundation was independently verified. Phase 2 follows P2-CLIENT-SERVER-001. Independent Phase 2 student verification and Phase 3 approval are pending.
+Phase 0 and Phase 1 are approved. Assignment 2 and 3 traceability is reconciled. The Phase 0 commit is f18c222844918e3427a1edf034af142221998d85. Phase 1 foundation was independently verified. The student completed Phase 2 independent verification on 2026-12-03, recorded under P2-STUDENT-VERIFY-001. Phase 3 approval is pending.
 
 | Phase | State | Deliverable |
 | --- | --- | --- |
 | 0 | Architecture accepted, documentation verified | Assignment review, architecture, five project logs and repository instructions |
 | 1 | Implemented and independently verified by the student on 2026-12-03 | FastAPI health, configuration, two SQLite stores, Miami fixtures and test suite. Implementation commit `6176f3f230fc49dd42f6411126d1c3242714e258` |
-| 2 | Implemented, independent student verification pending | Passenger, crew and gate web clients, Tkinter operations board, basic authentication, role permissions and an HTTP API boundary. Implementation commit `872b6b4fb8678a543587f47455b256d03fe122fe` |
+| 2 | Implemented and independently evaluated | Passenger, crew and gate web clients, Tkinter operations board, basic authentication, role permissions and an HTTP API boundary. Implementation commit `872b6b4fb8678a543587f47455b256d03fe122fe` |
 | 3 | Proposed, awaiting approval | Flight status commands, durable events, simulated feed and notification handling |
 | Later | Planned | Automated crew scheduling, gate/legacy workflows, historical reporting, offline recovery, monitoring and the Miami disruption demo |
 
@@ -19,6 +19,8 @@ Phase 0 and Phase 1 are approved. Assignment 2 and 3 traceability is reconciled.
 See [architecture decisions](ARCHITECTURE_DECISIONS.md) and [traceability](REQUIREMENTS_TRACEABILITY.md) for details. Ten automated tests passed and both HTTP health endpoints were verified.
 
 Phase 1 independent student verification confirmed both Swagger health responses, 10 passing tests in 0.93 s, and repeatable read-only inspections showing 26 operational rows and zero historical rows. The historical store remains empty pending export. See the [student verification results](TESTING_LOG.md).
+
+Phase 2 independent student verification included all four client launches, direct authentication and authorization checks, passenger outage recovery after manual restart, desktop in-memory outage handling, and 22 passing tests in 7.40 s. Manual graphical sorting and crew and gate outage behavior remain unconfirmed by the student. Desktop timeout responsiveness is a potential improvement. Production isolation, HTTPS, high availability, automatic failover, and persistent offline storage remain outside the verified scope. See the [Phase 2 verification evidence](TESTING_LOG.md).
 
 ## Student observations for future phases
 

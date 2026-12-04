@@ -78,4 +78,29 @@ Port 8000 was occupied during the first live check. Verified on 8010/8011 and do
 
 ## Phase 2 — independent student verification
 
-Pending. Follow the [student verification instructions](README.md). The results above come from AI-assisted execution and visual review.
+The owner reported these observations on December 3, 2026, local time, under P2-STUDENT-VERIFY-001. The student performed the checks with ChatGPT guidance. Screenshots were provided during student verification. Their filenames and repository locations were not verified.
+
+| Check | Student procedure | Student-observed result |
+| --- | --- | --- |
+| Repository and environment | Inspect structure, README, status and history. Install dependencies, initialize both SQLite stores, run the seed command and start both services. | Clean `main`, two commits ahead of `origin/main`, at `b035812` with `872b6b4` in history. Python 3.12.16, Tkinter 8.6, existing demo accounts, private API on 8010 and passenger edge on 8011. |
+| Passenger | Open the guest board and inspect the browser Network panel. | SC245 and SC371 showed routes, gates, scheduled status and local times without sign-in. Fetch returned HTTP 200 in 28 ms, with 0.5 kB transferred. |
+| Crew | Sign in, inspect duty details and open the gate workspace under the crew session. | Only SC245 was shown, with Captain role and duty start and end. SC371 was absent. The gate workspace displayed an access denial. |
+| Gate agent | Sign in, inspect the board and check the browser Network panel. | SC245 and SC371, with D22 and D24. Fetch returned HTTP 200 in 14 ms, with 0.5 kB transferred. |
+| Operations desktop | Launch Tkinter, sign in, search for ATL and select delayed status. | Two flights loaded. ATL showed SC245 and one of two flights. Delayed showed zero of two. Manual graphical sorting was inconclusive. The automated sorting test passed. |
+| Desktop outage | Stop the private API, refresh, and continue using local filters and counts. | Connection failure and last-retrieved warnings appeared. Retrieved data remained available in memory for filtering and summarization. |
+| Passenger outage and recovery | Keep the edge running while the private API is stopped, then restart the private API manually and refresh. | The passenger page remained accessible and displayed an unavailable warning. Both flights returned after refresh. Crew and gate outage behavior was outside the student verification completed. |
+| Direct HTTP and authorization | Use PowerShell to check health, login, session role, protected routes and logout. | Liveness `ok`, readiness `ready`, anonymous Operations HTTP 401, valid crew login and role `crew`, authorized schedule returned SC245, crew-to-gate HTTP 403, logout succeeded, post-logout crew request HTTP 401, invalid password HTTP 401. |
+| Independent automated run | Run `.\.venv\Scripts\python.exe -m pytest -v`. | **22 collected, 22 passed, 0 failed in 7.40 s**, including 10 Phase 1 and 12 Phase 2 cases. Phase 1 covers health, configuration, database separation and constraints, seed repeatability and rollback. Phase 2 covers authentication and sessions, role access and crew scope, public projection and edge, service errors, desktop local processing, and credential hash storage. |
+
+The two browser request measurements are local observations only. The outage checks exercised manual recovery and in-memory retention.
+
+### Student source review with ChatGPT assistance
+
+Reviewed `skyconnect/desktop/model.py`, `skyconnect/desktop/api.py`, `skyconnect/web/public_edge.py`, `skyconnect/web/assets/workspace.js`, `skyconnect/private_api/views.py`, and `skyconnect/data/views.py`. The review covered local filtering, searching, sorting and counts, separate HTTP communication, asynchronous browser requests, the passenger edge allowlist, server role checks, session-derived crew identity, parameterized crew SQL, and read-only database access. The reviewed client components communicate through HTTP. The review was limited to the listed files.
+
+### Issues and corrective actions
+
+- **P2-ISSUE-001.** Tkinter initially raised a TclError for a missing usable `init.tcl`. The student copied the bundled scripts to ignored `var/tcl` and set `TCL_LIBRARY` and `TK_LIBRARY` for the terminal session. Launch succeeded on retry. No source change was required.
+- The demo passwords were initially unavailable. Access was subsequently established. The recovery procedure was unspecified.
+- The edge was initially unavailable during the outage exercise. The student restarted the edge with the private API still stopped, then verified the unavailable message and manual recovery.
+- Some punctuation appeared incorrectly encoded in PowerShell. The source-file encoding was outside the student's verification.

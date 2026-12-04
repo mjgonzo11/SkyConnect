@@ -654,3 +654,221 @@ The strict automated suite passed 22 tests in 6.20 seconds, including 10 Phase 1
 ### Version control outcome
 
 Implementation commit on main: `872b6b4fb8678a543587f47455b256d03fe122fe` — Phase 2: Add authenticated Miami client-server workspaces. The staged whitespace check passed. The targeted scan found no demo passwords, private-key markers, GitHub token patterns or AWS key patterns in the index. Phase 2 commits remain local.
+
+## P2-STUDENT-VERIFY-001 — Independent student verification, 2026-12-03
+
+### Original prompt
+
+> # Phase 2 — Independent Student Verification
+>
+> The project owner has completed independent student evaluation of the Phase 2 client-server implementation with ChatGPT assistance on December 3, 2026, local time.
+>
+> Do not begin Phase 3 or modify application source code.
+>
+> Record the following actual verification activities, results, issues, and limitations under a unique student verification prompt ID, P2-STUDENT-VERIFY-001.
+>
+> ## Repository Verification
+>
+> The student independently inspected the repository structure, README, Git status, and commit history.
+>
+> Observed commits:
+>
+> - 872b6b4 — Phase 2: Add authenticated Miami client-server workspaces
+> - b035812 — Phase 2: Record client implementation commit and verification
+>
+> The repository was on branch main with a clean working tree and was two commits ahead of origin/main at the time of inspection.
+>
+> ## Environment Verification
+>
+> The student independently completed the following:
+>
+> - Installed the SkyConnect package and required dependencies.
+> - Initialized and seeded both SQLite databases.
+> - Confirmed Python 3.12.16.
+> - Confirmed Tkinter version 8.6.
+> - Confirmed demonstration accounts already existed.
+> - Successfully launched the private API on port 8010.
+> - Successfully launched the public passenger edge on port 8011.
+>
+> ## Manual Client Verification
+>
+> Passenger thin client:
+>
+> - Successfully displayed SC245 and SC371.
+> - Displayed Miami flight routes, gate assignments, scheduled statuses, and local times.
+> - Required no authentication.
+> - Browser Network panel confirmed a successful HTTP 200 fetch request.
+> - Observed local request time of 28 milliseconds and transfer size of 0.5 kB.
+>
+> Crew thin client:
+>
+> - Successfully authenticated using the fictional crew account.
+> - Displayed only the assigned SC245 flight.
+> - Displayed the Captain role and duty start and end times.
+> - Did not display the unassigned SC371 flight.
+> - Attempting to access the Gate Agent workspace while authenticated as crew produced an access denial message.
+>
+> Gate Agent thin client:
+>
+> - Successfully authenticated using the fictional gate account.
+> - Displayed SC245 and SC371.
+> - Displayed gates D22 and D24.
+> - Browser Network panel confirmed a successful HTTP 200 fetch request.
+> - Observed local request time of 14 milliseconds and transfer size of 0.5 kB.
+>
+> Operations thick client:
+>
+> - Successfully launched the standalone Tkinter desktop application after resolving an environment issue.
+> - Successfully authenticated using the fictional operations account.
+> - Displayed a total of two retrieved flights.
+> - Searching for ATL returned SC245 and a summary of one of two flights.
+> - Selecting delayed status returned zero of two flights.
+> - Manual graphical sorting was not conclusively verified. The automated sorting test passed, and local sorting logic was inspected.
+>
+> Do not treat the local browser request measurements as production performance benchmarks.
+>
+> ## Resilience Verification
+>
+> The student independently simulated private API unavailability.
+>
+> The Operations desktop:
+>
+> - Detected the connection failure.
+> - Displayed a service-unavailable warning.
+> - Retained previously retrieved flight information.
+> - Continued to filter retained data.
+> - Continued to calculate flight summaries.
+> - Displayed a last-retrieved-data warning following a failed refresh.
+>
+> The passenger thin client:
+>
+> - Remained accessible through the public edge while the private API was stopped.
+> - Displayed a flight-information-unavailable warning.
+> - Successfully recovered after the private API was manually restarted.
+> - Displayed both flights again following refresh.
+>
+> Crew and Gate Agent outage behavior was not independently verified.
+>
+> These tests demonstrate basic failure handling and recovery, not production high availability, automatic failover, or persistent offline operation.
+>
+> ## Authentication and Authorization Verification
+>
+> The student independently executed direct HTTP API requests using PowerShell.
+>
+> Actual results:
+>
+> - Liveness: ok.
+> - Readiness: ready.
+> - Anonymous Operations API request: HTTP 401.
+> - Valid crew authentication: successful.
+> - Authenticated role: crew.
+> - Authorized crew schedule request: SC245 returned.
+> - Unauthorized Gate Agent request using crew session: HTTP 403.
+> - Logout request: successful.
+> - Protected crew schedule request after logout: HTTP 401.
+> - Invalid password authentication attempt: HTTP 401.
+>
+> These results provide direct evidence of server-side authentication and role-based authorization for the tested endpoints.
+>
+> ## Independent Automated Testing
+>
+> The student independently executed:
+>
+> .\.venv\Scripts\python.exe -m pytest -v
+>
+> Actual results:
+>
+> - Tests collected: 22.
+> - Tests passed: 22.
+> - Tests failed: 0.
+> - Execution time: 7.40 seconds.
+> - Phase 1 regression tests: 10 passed.
+> - Phase 2 tests: 12 passed.
+>
+> Record the actual test categories and distinguish these student-executed results from the earlier AI-assisted implementation testing.
+>
+> ## Source-Code Architecture Review
+>
+> The student reviewed the following files with ChatGPT assistance:
+>
+> - skyconnect/desktop/model.py
+> - skyconnect/desktop/api.py
+> - skyconnect/web/public_edge.py
+> - skyconnect/web/assets/workspace.js
+> - skyconnect/private_api/views.py
+> - skyconnect/data/views.py
+>
+> The review confirmed:
+>
+> - Local desktop filtering, sorting, searching, and summary calculations.
+> - Separate HTTP communication logic in the Operations API client.
+> - Browser presentation logic and asynchronous HTTP requests.
+> - An allowlisted public passenger edge route.
+> - Server-side role checks.
+> - Crew identity derived from the authenticated session.
+> - Read-only database connections.
+> - Parameterized crew identity SQL queries.
+> - Separation between reviewed client components and direct database access.
+>
+> Do not claim that every source file or every automated test implementation was independently inspected.
+>
+> ## Issues Encountered
+>
+> P2-ISSUE-001: Tcl/Tk initialization failure.
+>
+> The Operations desktop initially failed to launch with a TclError indicating that a usable init.tcl could not be found.
+>
+> The student followed the documented workaround by copying the bundled Tcl/Tk script directories into the ignored var/tcl directory and configuring TCL_LIBRARY and TK_LIBRARY environment variables.
+>
+> The application subsequently launched successfully.
+>
+> No application source code changes were required. The environment variables remain temporary for the terminal session.
+>
+> Additional verification issues:
+>
+> - Previously generated demonstration passwords were initially unavailable to the student. Access was subsequently established. Do not record actual passwords or invent the recovery procedure.
+> - The public passenger edge was initially unavailable during outage testing. The student corrected the testing environment by restarting the public edge while leaving the private API stopped.
+> - Some punctuation appeared incorrectly encoded in PowerShell output. The underlying source-file encoding was not independently verified.
+>
+> ## Remaining Limitations
+>
+> - Manual graphical sorting remains unconfirmed.
+> - Crew and Gate Agent outage behavior remains unconfirmed.
+> - The desktop retains previously retrieved information in memory, not persistent offline storage.
+> - Recovery required a manual backend restart.
+> - Production cloud isolation, HTTPS, high availability, and automatic failover have not been implemented or verified.
+> - Desktop HTTP responsiveness during connection timeouts is a potential future improvement, not a confirmed defect.
+> - Gate Agent and Operations currently use the same flight information projection as the passenger endpoint. Expand role-specific information in appropriate later phases.
+> - The major functional requirements remain partially implemented or pending.
+>
+> ## Documentation and Version Control
+>
+> Update the applicable project documentation:
+>
+> - AI_DEVELOPMENT_LOG.md
+> - TESTING_LOG.md
+> - PROJECT_PROGRESS.md
+> - REQUIREMENTS_TRACEABILITY.md
+> - ARCHITECTURE_DECISIONS.md, if applicable
+>
+> Record this prompt in full.
+>
+> Distinguish student-observed results, AI-assisted source-code review, automated testing, and unverified functionality.
+>
+> Record that screenshots were provided during student verification, but do not invent saved filenames or claim that screenshots exist in the repository unless verified.
+>
+> Create a documentation-only local Git commit:
+>
+> Phase 2: Document independent student verification
+>
+> Report the updated files, commit hash, branch, working tree status, and remaining limitations.
+>
+> Do not push to GitHub without separate approval.
+>
+> Stop and wait for student approval before beginning Phase 3.
+
+### Objective, changes and outcome
+
+Record student verification for the Phase 2 implementation affecting SC-126913, SC-145542 and SC-145753, distinct from AI implementation checks. Updated AI_DEVELOPMENT_LOG.md, TESTING_LOG.md, PROJECT_PROGRESS.md, REQUIREMENTS_TRACEABILITY.md and ARCHITECTURE_DECISIONS.md. The student reported all four clients running, 22 automated tests passing in 7.40 s, direct HTTP enforcement of role permissions and outage checks for the passenger edge and desktop. Screenshots were provided during verification. See TESTING_LOG.md for the observed measurements, AI-assisted source review, P2-ISSUE-001 and the other reported issues. Manual graphical sorting and crew and gate outage behavior remain unconfirmed by the student.
+
+This prompt supplied the student evidence and is the recorded follow-up to Phase 2 implementation. No further corrective development prompt was received. No application source files were changed or application tests rerun for this documentation entry. Phase 3 awaits student approval.
