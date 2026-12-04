@@ -1130,3 +1130,295 @@ New files are skyconnect/data/sql/operational_v2.sql, skyconnect/data/flight_sta
 The browser screenshots revealed that the wider crew table clipped its confirmation column at the verification viewport. Reduced crew-only horizontal cell padding and repeated the live check. The bundled Tcl/Tk runtime used the already documented workspace script-path workaround. No corrective owner prompt was received. See TESTING_LOG.md for the AI-assisted results. Independent student verification is pending.
 
 The full strict suite passed 39 tests in 22.01 seconds. The live run verified the manual Tk command, polling, feed cases, outage warnings, rejection of a disconnected edit and persistence across restart. Commit `905efb96e80d993e00ae341d1e38c60cd29d9c9d` on main implements Phase 3. Staged whitespace and targeted secret-pattern checks passed. The commits remain local for the approval checkpoint.
+
+## P3-STUDENT-VERIFY-001 — Independent student verification, 2026-12-04
+
+### Original prompt
+
+> # P3-STUDENT-VERIFY-001 — Independent Student Verification
+>
+> Complete the Phase 3 independent student verification documentation for the SkyConnect Smart Flight Operations Management System.
+>
+> Follow AGENTS.md and the existing project documentation conventions. This is a documentation-only task. Do not modify application source code, database schemas, tests, credentials or configuration.
+>
+> Record this complete prompt in the AI development log.
+>
+> ## 1. Repository verification
+>
+> The student independently verified the following implementation commits:
+>
+> - 905efb9 — Phase 3: Implement transactional flight status management
+> - 0c76647 — Phase 3: Record flight status implementation and verification
+>
+> The working tree was clean and the local branch was two commits ahead of origin/main at the beginning of verification.
+>
+> The Phase 3 implementation changed 25 files, with 1,124 insertions and 61 deletions.
+>
+> ## 2. Database migration verification
+>
+> The student inspected the operational and historical databases before and after migration.
+>
+> Before migration:
+>
+> - Operational schema version: 1
+> - Historical schema version: 1
+> - Both databases passed integrity checks.
+> - No foreign key violations.
+> - Operational database contained 26 existing records across 10 tables.
+>
+> After migration:
+>
+> - Operational schema version: 2
+> - Historical schema version: 1
+> - Existing operational record counts were preserved.
+> - flight_status_audit initially contained zero records.
+> - outbox_events initially contained zero records.
+> - Integrity checks passed.
+> - No foreign key violations.
+>
+> The student verified a non-destructive operational database migration.
+>
+> ## 3. Independent automated testing
+>
+> The student executed the full pytest suite locally.
+>
+> Actual result: 39 passed in 21.21 seconds.
+>
+> This included 22 existing regression tests and 17 Phase 3 tests.
+>
+> Coverage included authorization, input validation, version conflicts, duplicate requests, stale observations, flight status transitions, migration preservation, client projections and injected outbox failure rollback.
+>
+> Distinguish student-executed automated tests from manually reproduced scenarios.
+>
+> ## 4. Manual Operations flight update
+>
+> The student successfully updated SC245 through the Operations desktop.
+>
+> Observed results:
+>
+> - Flight: SC245
+> - Route: MIA to ATL
+> - Status: delayed
+> - Original departure: December 10, 2026, 9:30 AM EST
+> - Estimated departure: 10:30 AM EST
+> - Reason: Weather hold at Miami
+> - Flight version: 2
+> - Source: operations
+> - Confirmed timestamp: December 4, 2026, 05:19:50.518958 UTC
+>
+> The Passenger, Crew, Gate Agent and Operations workspaces displayed the confirmed update.
+>
+> The Crew workspace continued to display only its assigned flight.
+>
+> ## 5. External feed integration
+>
+> The student generated the local ignored feed key and executed:
+>
+> .\.venv\Scripts\python.exe -m skyconnect.simulators.flight_feed demo --expected-version 1
+>
+> Observed responses:
+>
+> - Valid request: HTTP 200, duplicate false.
+> - Duplicate request: HTTP 200, duplicate true.
+> - Stale observation: HTTP 409.
+> - Invalid status: HTTP 422.
+>
+> SC371 was successfully updated to delayed with an estimated departure of December 10, 2026, 11:20 AM EST.
+>
+> Flight version: 2.
+>
+> Source: simulated_feed.
+>
+> Reason: Fictional feed reports a delayed departure.
+>
+> Confirmed timestamp: December 4, 2026, 05:27:53.602918 UTC.
+>
+> ## 6. Transactional database verification
+>
+> The student directly inspected the isolated Phase 3 study database.
+>
+> Observed flight states:
+>
+> - SC245, delayed, version 2.
+> - SC371, delayed, version 2.
+>
+> Exactly two audit records existed, one from Operations and one from the simulated feed.
+>
+> Exactly two pending outbox events existed:
+>
+> - demo-245, aggregate version 2, flight.status_changed, pending.
+> - demo-371, aggregate version 2, flight.status_changed, pending.
+>
+> No additional audit records or events were created by duplicate, stale or invalid requests.
+>
+> The student verified the resulting transactional consistency. Atomic rollback was independently verified through the automated test suite and reviewed source code, not through a separate manual failure injection.
+>
+> ## 7. Restart persistence
+>
+> The student accidentally stopped the public passenger edge during outage testing and later closed all application PowerShell terminals.
+>
+> The applications were restarted using the existing isolated study directory:
+>
+> var\phase3-study-01
+>
+> No reseeding or credential regeneration was required for recovery.
+>
+> After restart, the Operations desktop displayed both delayed flights, their original confirmation timestamps and the correct departure estimates.
+>
+> The student repeated the database inspection and confirmed:
+>
+> - Both flights remained delayed at version 2.
+> - Both audit records survived.
+> - Both pending outbox events survived.
+> - Database integrity returned ok.
+>
+> This demonstrates local restart persistence and durability, not disaster recovery or production high availability.
+>
+> ## 8. Automatic polling verification
+>
+> The student inspected Passenger network activity using Chrome Developer Tools.
+>
+> Observed:
+>
+> - Seven flight retrieval requests.
+> - All seven returned HTTP 200.
+> - Approximately five-second polling intervals.
+> - Request initiator: workspace.js:50.
+> - Local response times: 18–29 milliseconds.
+> - Approximately 0.7 KB per request.
+> - Total transferred: 4.8 KB.
+>
+> The retrieval timestamp advanced while the original flight confirmation timestamps remained unchanged.
+>
+> Exact update propagation latency was not measured. Internal client polling intervals were not independently measured.
+>
+> Do not present these local response times as production performance benchmarks.
+>
+> ## 9. Graceful degradation and recovery
+>
+> The student stopped the private API while the clients retained previously retrieved data.
+>
+> Screenshot evidence confirmed:
+>
+> - Passenger retained both delayed flights and displayed an unavailable-service warning.
+> - Crew retained only its assigned flight and displayed a warning.
+> - Gate Agent retained both delayed flights and displayed a warning.
+> - Operations retained both flights, the local summary and a warning.
+>
+> The student restarted the private API and confirmed recovery.
+>
+> Record the recovery as student-reported confirmation rather than inventing additional recovery screenshots.
+>
+> Staff authentication sessions are held in backend memory and may require renewed authentication after restart.
+>
+> The student used separate browser sessions to keep Crew and Gate Agent authenticated simultaneously because they share a session cookie within the same browser session.
+>
+> ## 10. ChatGPT-assisted source-code architecture review
+>
+> Record that the student supplied the actual source code through PowerShell Get-Content commands for ChatGPT-assisted review.
+>
+> Reviewed files:
+>
+> - skyconnect/data/flight_status.py
+> - skyconnect/private_api/flight_status.py
+> - skyconnect/data/sql/operational_v2.sql
+> - skyconnect/data/database.py
+> - skyconnect/simulators/flight_feed.py
+> - skyconnect/web/assets/workspace.js
+> - skyconnect/desktop/__main__.py
+> - skyconnect/private_api/views.py
+>
+> Findings:
+>
+> - Flight state, audit records and outbox events are written within a single transaction.
+> - Explicit commit and rollback behavior supports atomicity.
+> - Request identifiers and request hashes support idempotency.
+> - Expected flight versions protect against stale updates.
+> - Flight status transition rules are explicitly defined.
+> - The external simulator communicates through authenticated HTTP rather than directly accessing the operational database.
+> - Thin clients perform presentation, periodic retrieval and temporary data retention.
+> - The Operations thick client performs local filtering, sorting and summarization.
+> - Desktop network operations use a background thread executor.
+> - Desktop flight updates wait for server confirmation.
+> - Backend role checks protect internal endpoints.
+> - Crew identity is derived from the authenticated session.
+> - Authorization failures clear previously displayed data.
+> - Database migrations support incremental development.
+>
+> Record this as a scoped, ChatGPT-assisted architecture review, not a comprehensive security audit or a review of every repository file.
+>
+> ## 11. Issues and limitations
+>
+> Record the following accurately:
+>
+> - Proposed P3-ISSUE-001: Operations desktop warning is partially clipped at the bottom of the window. Minor usability issue, deferred.
+> - Shared browser session cookies require separate browser sessions for simultaneous staff demonstrations.
+> - Authentication sessions are not persistent across backend restarts.
+> - Staff web logout failure may leave previously displayed data visible. This was identified through source review and was not independently reproduced. Defer to Phase 8 security review.
+> - Temporary client data retention is not a persistent offline database or offline editing capability.
+> - SQLite write concurrency is limited.
+> - Feed credentials are local prototype credentials.
+> - Audit records are not yet a tamper-resistant audit system.
+> - Flight transition rules and simulator data are fictional.
+> - Exact end-to-end update propagation latency remains unmeasured.
+> - The outbox currently supports pending events only.
+> - Full asynchronous event processing, retries, subscriber delivery and notifications remain deferred to Phase 6.
+> - Automated crew scheduling and gate management remain future phases.
+> - Production cloud deployment, automatic failover and geographic redundancy have not been demonstrated.
+>
+> Also record the accidental terminal shutdown and successful recovery as part of the actual verification process.
+>
+> The student accidentally pasted a Python transaction example into PowerShell, producing a command-not-found error. This was a command-context mistake, not an application defect. No application changes were required.
+>
+> ## 12. Documentation deliverables
+>
+> Update the following project records consistently:
+>
+> - AI_DEVELOPMENT_LOG.md
+> - ARCHITECTURE_DECISIONS.md
+> - TESTING_LOG.md
+> - REQUIREMENTS_TRACEABILITY.md
+> - PROJECT_PROGRESS.md
+>
+> Preserve existing documentation and distinguish:
+>
+> - AI implementation verification.
+> - Independent student observations.
+> - Student-executed automated tests.
+> - ChatGPT-assisted source review.
+> - Remaining limitations and deferred functionality.
+>
+> Update requirement SC-126913 to reflect the verified Phase 3 functionality while retaining partial coverage wherever notifications, full event distribution or other required functionality remains incomplete.
+>
+> Do not mark unrelated requirements as fully implemented.
+>
+> Do not invent screenshot filenames, test results, timestamps or student actions.
+>
+> Mark Phase 3 independent verification as completed within the current prototype scope, with documented limitations.
+>
+> ## 13. Git checkpoint
+>
+> Review the documentation diff and verify that only documentation files changed.
+>
+> Create a local commit using the configured repository identity:
+>
+> Phase 3: Document independent student verification
+>
+> Report:
+>
+> - Files updated.
+> - Verification summary.
+> - Remaining issues and limitations.
+> - Commit hash.
+> - Git working tree status.
+> - Whether the local branch is ahead of origin/main.
+>
+> Do not push to GitHub.
+>
+> Do not begin Phase 4. Stop and wait for student approval.
+
+### Objective, changes and outcome
+
+Recorded the student's independent Phase 3 verification for SC-126913 separately from AI implementation evidence. Updated AI_DEVELOPMENT_LOG.md, ARCHITECTURE_DECISIONS.md, TESTING_LOG.md, REQUIREMENTS_TRACEABILITY.md and PROJECT_PROGRESS.md. Recorded migration preservation, 39 student-run tests in 21.21 seconds, the manual and simulator updates, direct database inspection, Passenger polling, four-client outage evidence and student-reported restart recovery. The Phase 3 implementation commit's verified diff contains 25 files, 1,122 insertions and 61 deletions. The original prompt's stated count is preserved above.
+
+The student supplied screenshots and scoped source excerpts for ChatGPT-assisted review. The testing log records the two command and terminal issues and the deferred UI and logout findings. No additional corrective prompt was received. No application files changed and no application tests were rerun during this documentation task. SC-126913 retains partial coverage. Phase 4 remains pending approval.

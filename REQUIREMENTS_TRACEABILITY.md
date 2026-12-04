@@ -18,7 +18,7 @@ Independent student verification on 2026-12-03 confirmed the seeded operational 
 
 Phase 2 independent student verification (P2-STUDENT-VERIFY-001) confirmed the SC-126913 stored-flight views and passenger outage messaging, the SC-145542 scoped SC245 duty view, and the SC-145753 read-only gate board. It also confirmed direct API role enforcement and desktop in-memory retention during an outage. These are partial results and the three end-to-end workflows remain incomplete. Public gate display verifies the seeded assignment view, while gate-change propagation (SC-126371), legacy airline APIs (SC-161845) and historical export (SC-145932) remain future work. See [testing evidence](TESTING_LOG.md).
 
-Phase 3 advances SC-126913 with authorized manual and simulated feed updates, atomic state/audit/outbox persistence, replay and stale protection, and periodic refresh across role-appropriate workspaces. AI-assisted verification is recorded in TESTING_LOG.md. Independent Phase 3 student verification is pending. SC-126913 remains **partial** because event distribution and passenger alerts are pending in Phase 6. Crew and gate now receive flight status changes in their current projections. Scheduling automation and gate workflows remain pending. Phase 3 does not implement gate-change propagation.
+P3-STUDENT-VERIFY-001 independently verified authorized desktop and simulated feed updates for SC-126913, confirmed state/audit/outbox consistency and restart persistence, replay and stale protection, and the updated status across all four role-appropriate workspaces. The student observed Passenger polling and exercised client outage recovery. The rollback evidence comes from the student-run automated test and scoped source review. SC-126913 remains **partial** because event distribution, retries and passenger alerts are pending in Phase 6. Scheduling automation, gate workflows and gate-change propagation remain pending. See [verification evidence](TESTING_LOG.md).
 
 ## Assignment 2 requirements
 
@@ -36,7 +36,7 @@ The three shared IDs above map to AD-01/03 for flight and crew and AD-01/04 for 
 
 | ID | Assignment 3 source summary | Proposed coverage and phase | Planned verification |
 | --- | --- | --- | --- |
-| SC-126913 | Real-time flight status update | Partial, P2/P4 | See Assignment 2 row |
+| SC-126913 | Real-time flight status update | Partial. Phase 3 prototype coverage independently verified. Phase 6 delivery and alerts pending. | See Assignment 2 row and Phase 3 evidence above |
 | SC-145542 | Automated crew scheduling | Partial, P3 | See Assignment 2 row |
 | SC-145753 | Gate agent access to operations | Partial, P4 | See Assignment 2 row |
 | SC-126881 | Passenger rebooking | Deferred. Reservation API owns writes | Competing requests for one seat, timeout and idempotent retry if approved |

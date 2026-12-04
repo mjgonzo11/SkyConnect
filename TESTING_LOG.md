@@ -117,4 +117,28 @@ Reviewed `skyconnect/desktop/model.py`, `skyconnect/desktop/api.py`, `skyconnect
 
 The live checks used disposable fictional data and the existing Tcl/Tk path workaround. Polling was exercised at a one-second configuration without a production latency benchmark. AI visual review used browser screenshots. The desktop check exercised an actual Tk window and inspected widget values.
 
-Phase 3 independent student verification is **pending**. See the Phase 3 exercise in [README.md](README.md).
+## Phase 3 — independent student verification, 2026-12-04
+
+The following evidence was supplied by the student under P3-STUDENT-VERIFY-001. The student inspected a clean `main` two commits ahead of `origin/main`, with `905efb9` and `0c76647` present. The supplied prompt reports 1,124 insertions. In this documentation pass, `git show --shortstat --oneline 905efb9` reported 25 files, 1,122 insertions and 61 deletions for the implementation commit.
+
+| Check | Student procedure and observed result |
+| --- | --- |
+| Migration | Inspected both databases before and after migration. Before, both were v1 with successful integrity checks, no foreign-key violations and 26 operational records across 10 tables. After, operational was v2 and historical remained v1. Existing counts were preserved, audit and outbox started empty, and integrity and foreign-key checks remained clean. |
+| Automated tests | Ran the full local Pytest suite. **39 passed in 21.21 s**, including 22 regressions and 17 Phase 3 cases. Covered authorization, validation, version conflicts, replays, stale observations, transitions, migration preservation, client projections, and rollback from an injected outbox failure. No separate manual failure injection was performed. |
+| Operations desktop | Updated SC245 (MIA–ATL) to delayed with reason “Weather hold at Miami.” Scheduled departure was Dec 10 at 9:30 AM EST and the estimate was 10:30 AM EST. Version 2 was confirmed at `2026-12-04T05:19:50.518958Z` with source `operations`. All four workspaces displayed the change. Crew still showed only SC245. |
+| Feed integration | Generated the ignored local key and ran `.\.venv\Scripts\python.exe -m skyconnect.simulators.flight_feed demo --expected-version 1`. Valid returned 200 with duplicate false, replay returned 200 with duplicate true, stale observation returned 409, and invalid status returned 422. SC371 was delayed to Dec 10 at 11:20 AM EST, version 2, source `simulated_feed`, reason “Fictional feed reports a delayed departure,” confirmed at `2026-12-04T05:27:53.602918Z`. |
+| Database consistency | Directly inspected the study database. SC245 and SC371 were delayed at version 2. Exactly two audit records existed, one from each source. Pending `flight.status_changed` events existed for `demo-245` and `demo-371`, each at aggregate version 2. Duplicate, stale and invalid requests added no records. |
+| Restart | Accidentally stopped the public edge and later closed all application terminals. Restarted from `var\phase3-study-01` without reseeding or regenerating credentials. Operations showed both estimates and original confirmations. Reinspection showed both version-2 flights, audit records and pending events intact, and integrity returned `ok`. |
+| Passenger polling | Chrome Developer Tools showed seven HTTP 200 requests, approximately five seconds apart, initiated by `workspace.js:50`. Local responses were 18–29 ms, about 0.7 KB per request and 4.8 KB total. Retrieval time advanced while confirmation times stayed fixed. Exact propagation latency and internal client polling intervals were outside the student's measurements. These local observations carry no production benchmark claim. |
+| Private API outage and recovery | Screenshot evidence showed warnings in all four clients. Passenger and Gate retained both flights, Crew retained only SC245, and Operations retained both rows and its summary. The student reported recovery after restarting the private API. Staff sessions may require renewed sign-in. Separate browser sessions enabled the simultaneous Crew and Gate demonstration. |
+
+### Scoped ChatGPT-assisted source review
+
+The student supplied source using PowerShell `Get-Content`. Reviewed `skyconnect/data/flight_status.py`, `skyconnect/private_api/flight_status.py`, `skyconnect/data/sql/operational_v2.sql`, `skyconnect/data/database.py`, `skyconnect/simulators/flight_feed.py`, `skyconnect/web/assets/workspace.js`, `skyconnect/desktop/__main__.py` and `skyconnect/private_api/views.py`. The review covered transaction boundaries and rollback, idempotency, version checks, explicit transitions, migrations, authenticated simulator HTTP, role checks and session-derived crew scope. It also covered thin-client rendering, polling and temporary retention, and desktop filtering, sorting, summaries, background networking and confirmation before display. Protected read denials clear displayed data. The review was limited to those files.
+
+### Issues and corrections
+
+- **P3-ISSUE-001**, proposed and deferred. The Operations warning is partially clipped at the bottom of the window.
+- A Python transaction example was pasted directly into PowerShell and returned a command-not-found error. This was a command-context issue and required no source change.
+- Source review raised a possible stale display after a web logout request fails. The student did not reproduce it. Track it for Phase 8 security review.
+- Restart and outage handling verified local durability and temporary retention. Persistent offline operation, offline edits, disaster recovery, automatic failover and production availability remain outside the verified scope.
