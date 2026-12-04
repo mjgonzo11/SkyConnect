@@ -3062,3 +3062,919 @@ Implementation commit `cdda3d7c33fbec953927fd9b5093d0d07095c47f` is local on mai
 Recorded independent student evidence for SC-145753 and the reservation/inventory portion of SC-161845 separately from the earlier Codex verification. Updated the five project records. Recorded 67 student-run tests in 58.71 seconds, scoped source review, prior database preservation, all Gate views, dynamic flight overlay, authorization, outage and restart checks, and selected database counts. The implementation commit shows 28 files, 1,779 insertions and 16 deletions. The prompt's reported 1,781 insertions are preserved verbatim above.
 
 P5-OBS-001 records the student's request correction from invalid JSON inputs to the valid reference field, which confirmed HTTP 401 for anonymous access. No implementation correction or additional owner prompt was required. This documentation pass did not rerun application tests. Phase 5 was accepted within the agreed prototype scope. Phase 6 remains pending.
+
+## P6-IMPLEMENT-001 — Persistent Event Bus and Role-Specific Notifications, 2026-12-04
+
+### Original prompt
+
+> # P6-IMPLEMENT-001 — Persistent Event Bus and Role-Specific Notifications
+>
+> ## 1. Authorization and objective
+>
+> The student has approved the Phase 6 architectural design and authorizes implementation of the Event Bus and Notifications phase of the SkyConnect Smart Flight Operations Management System.
+>
+> Phases 0 through 5 have been completed, independently verified and synchronized with GitHub.
+>
+> The latest verified baseline is commit:
+>
+> 35a3f029218ef9a99445268777f519a0641b7cd0
+>
+> The independent student regression baseline is 67 passing automated tests.
+>
+> The objective of Phase 6 is to implement reliable asynchronous event distribution using the existing transactional outbox foundation, a persistent event bus, an independent dispatcher process and role-specific in-application notifications.
+>
+> Preserve the existing architecture, functionality, documentation conventions and student verification workflow.
+>
+> Do not begin Phase 7.
+>
+> ## 2. Mandatory documentation and development workflow
+>
+> Before modifying implementation files:
+>
+> - Read AGENTS.md.
+> - Read PROJECT_PROGRESS.md.
+> - Read ARCHITECTURE_DECISIONS.md.
+> - Read REQUIREMENTS_TRACEABILITY.md.
+> - Read TESTING_LOG.md.
+> - Read AI_DEVELOPMENT_LOG.md.
+> - Review README.md.
+> - Inspect the existing repository structure and implementation.
+> - Confirm the current Git branch, commit and working tree status.
+> - Execute the existing automated test suite and record the actual baseline result.
+>
+> Preserve this complete implementation prompt verbatim under P6-IMPLEMENT-001 in AI_DEVELOPMENT_LOG.md.
+>
+> Document architectural decisions, generated implementation, affected files, tests, errors, corrective actions and actual verification results.
+>
+> Clearly distinguish Codex-generated implementation and verification from future independent student verification.
+>
+> Do not fabricate student approval, screenshots, manual test results, performance measurements or implementation evidence.
+>
+> If the existing implementation conflicts materially with this prompt, document the conflict and request clarification rather than silently changing previously approved architecture.
+>
+> ## 3. Approved architectural decisions
+>
+> Implement the following five student-approved decisions.
+>
+> ### D1 — Lightweight persistent event bus
+>
+> Use Python and SQLite to implement a persistent event distribution mechanism without introducing an external message broker or named cloud service.
+>
+> ### D2 — Independent dispatcher process
+>
+> Run asynchronous event processing independently from the existing private API, public passenger edge and legacy reservation service.
+>
+> Operational transactions must remain functional when the dispatcher is unavailable.
+>
+> ### D3 — In-application notifications
+>
+> Extend the existing Passenger, Crew, Gate Agent and Operations interfaces with role-appropriate notification functionality.
+>
+> Do not introduce email, SMS, mobile push notifications or external notification providers.
+>
+> ### D4 — Reliable asynchronous delivery
+>
+> Implement at-least-once processing semantics, stable event identifiers, idempotent consumers, bounded retries, dead-letter handling and restart recovery.
+>
+> Do not claim exactly-once distributed delivery.
+>
+> ### D5 — Preserve architectural boundaries
+>
+> Keep historical analytics and historical event export for Phase 7.
+>
+> Keep comprehensive production security and resilience hardening for Phase 8.
+>
+> Preserve the conceptual hybrid cloud architecture and the existing local simulation.
+>
+> ## 4. Preserve the existing system
+>
+> Do not replace or unnecessarily redesign existing components.
+>
+> Preserve:
+>
+> - Passenger thin web client.
+> - Crew thin web client.
+> - Gate Agent thin web client.
+> - Operations thick desktop client.
+> - Private backend API.
+> - Public passenger edge.
+> - Independent legacy reservation service.
+> - Operational SQLite database.
+> - Separate historical SQLite database.
+> - Separate legacy reservation SQLite database.
+> - Flight status validation and versioning.
+> - Crew scheduling rules and scheduling revisions.
+> - Existing role authorization and identity restrictions.
+> - Transactional audit records.
+> - Existing flight and crew outbox records.
+> - Gate operational visibility.
+> - Read-only legacy inventory and itinerary integration.
+> - Existing outage behavior.
+> - Existing fictional Miami demonstration fixtures.
+>
+> Do not introduce direct client access to databases.
+>
+> Do not introduce direct SkyConnect access to the legacy reservation database.
+>
+> Do not weaken existing validation, authorization or transaction guarantees to make new functionality easier to implement.
+>
+> Retain all unresolved observations and limitations from earlier phases.
+>
+> ## 5. Existing event producer review
+>
+> Inspect the existing flight and crew transactional outbox implementations before designing new event structures.
+>
+> Identify and document:
+>
+> - Existing event types.
+> - Event identifiers.
+> - Event payload structures.
+> - Event creation timestamps.
+> - Aggregate identifiers.
+> - Flight versions and scheduling revisions.
+> - Relationships between audit records and outbox records.
+> - Existing database constraints.
+> - Existing event ordering information.
+> - Available recipient identity information.
+>
+> Reuse existing event types and payloads where practical.
+>
+> Do not introduce duplicate producer events merely to support notifications.
+>
+> The original business transaction must continue to atomically commit its business state, audit record and corresponding outbox event.
+>
+> Do not move notification generation into the synchronous business transaction.
+>
+> If additional event metadata is required for correct recipient selection, make the smallest backward-compatible change necessary.
+>
+> Document the treatment of previously generated events that lack newly introduced metadata.
+>
+> Never infer an unauthorized crew recipient from incomplete historical event data.
+>
+> ## 6. Persistent event bus
+>
+> Implement a durable event bus within the local prototype.
+>
+> The preferred approach is a logical event bus persisted in the operational SQLite database, with separate tables for event publication and consumer delivery state.
+>
+> Inspect the existing schema before selecting final table names and structures.
+>
+> The implementation must provide:
+>
+> - Stable globally distinguishable event identifiers.
+> - Original producer event identity.
+> - Event type.
+> - Aggregate or stream identity.
+> - Event creation time.
+> - Publication time.
+> - Validated event payload.
+> - Consumer identity.
+> - Delivery state.
+> - Attempt count.
+> - Retry eligibility time.
+> - Processing completion time.
+> - Failure information where appropriate.
+>
+> Because the existing flight and crew outbox tables may use overlapping identifier spaces, event identity must distinguish the original producer source.
+>
+> Preserve original producer event identities during publication, retries and replay.
+>
+> Separate event publication from consumer processing so that additional consumers can be introduced without changing the original business transaction.
+>
+> Design the event bus to support a future historical analytics consumer, but do not implement historical export or analytics in Phase 6.
+>
+> Avoid introducing unnecessary infrastructure or dependencies.
+>
+> Document that this is a persistent, database-backed event bus prototype rather than a production distributed message broker.
+>
+> ## 7. Database migration
+>
+> Inspect the current operational schema version 3 and implement the next incremental migration if required.
+>
+> The expected operational schema version after Phase 6 is version 4.
+>
+> The historical database must remain at version 1.
+>
+> The legacy reservation database must remain at version 1.
+>
+> The migration must:
+>
+> - Preserve existing operational records.
+> - Preserve flight status audit records.
+> - Preserve crew scheduling audit records.
+> - Preserve scheduling receipts.
+> - Preserve existing flight and crew outbox events.
+> - Preserve existing event payloads and identities.
+> - Support previously generated pending events.
+> - Add necessary event bus and notification persistence.
+> - Add appropriate uniqueness constraints and indexes.
+> - Maintain foreign key integrity.
+> - Remain transactional.
+> - Be safe when initialization is repeated.
+>
+> The existing outbox schemas may restrict status values to pending. Inspect those constraints before selecting a migration strategy.
+>
+> Do not perform invalid status updates against existing CHECK constraints.
+>
+> Use either a carefully implemented schema migration or separate publication tracking records, depending on which approach best preserves existing records and compatibility.
+>
+> Document the selected approach and rationale.
+>
+> Do not delete, overwrite or reseed existing student study databases.
+>
+> Perform migration testing using isolated temporary databases or verified copies.
+>
+> ## 8. Independent event dispatcher
+>
+> Implement an independently runnable Python dispatcher process.
+>
+> Provide a documented module entry point, preferably consistent with existing project conventions, such as:
+>
+> python -m skyconnect.events
+>
+> The exact module organization may follow the existing repository structure.
+>
+> The dispatcher must:
+>
+> 1. Discover committed producer outbox events.
+> 2. Publish eligible events to the persistent event bus.
+> 3. Create or identify the appropriate consumer delivery records.
+> 4. Process eligible notification deliveries.
+> 5. Persist processing outcomes.
+> 6. Retry eligible failures.
+> 7. Recover pending work after interruption or restart.
+>
+> Use bounded processing batches and a configurable polling interval.
+>
+> A default polling interval of approximately one second is acceptable for the local demonstration.
+>
+> Do not implement a busy-wait loop.
+>
+> Do not require the private API to be running for the dispatcher to process committed events, provided the operational database is available.
+>
+> The dispatcher must not require the legacy reservation service for ordinary notification processing.
+>
+> Use short database transactions and avoid holding write locks while waiting or sleeping.
+>
+> Support graceful termination.
+>
+> Provide a deterministic single-pass or bounded processing command for automated testing and student inspection.
+>
+> Do not automatically launch the dispatcher inside the private API process.
+>
+> The independent process boundary is necessary to demonstrate asynchronous operation and fault isolation.
+>
+> ## 9. Delivery semantics and duplicate protection
+>
+> Implement at-least-once processing semantics.
+>
+> Repeated processing attempts must not create duplicate logical events or duplicate notifications.
+>
+> Use database-enforced uniqueness and transactional state changes rather than relying only on in-memory checks.
+>
+> At minimum, verify:
+>
+> - Reprocessing the same producer outbox record does not create another logical bus event.
+> - Reprocessing the same event for the same consumer does not duplicate completed delivery effects.
+> - Reprocessing an event does not create duplicate notifications for the same intended audience.
+> - A dispatcher interruption after publication does not lose the event.
+> - A dispatcher interruption during notification processing does not leave partially committed notification effects.
+> - Restarting the dispatcher resumes eligible work.
+>
+> Where notification creation and consumer completion can occur within the same database transaction, use that transaction to preserve consistency.
+>
+> Document the distinction between at-least-once processing attempts and idempotent notification effects.
+>
+> Do not claim exactly-once delivery across distributed systems.
+>
+> Protect against concurrent dispatcher execution using an appropriate transactional claiming mechanism, uniqueness constraints or an explicitly enforced single-dispatcher restriction.
+>
+> Do not leave permanently claimed work after an interrupted process.
+>
+> ## 10. Event ordering
+>
+> Preserve meaningful ordering within each relevant event stream.
+>
+> For flight status events, use existing flight version information where available.
+>
+> For crew scheduling events, inspect existing scheduling revisions, audit identifiers and outbox ordering information.
+>
+> Do not assume that timestamps alone provide a reliable total order.
+>
+> Do not claim a global ordering guarantee across independent flight and crew event streams.
+>
+> Prevent an older event from overwriting newer operational state.
+>
+> Notifications are historical statements about committed events. They must not replace the authoritative current flight or crew state.
+>
+> When an older event is delivered after a newer event, the interface must not incorrectly present the older event as the current authoritative state.
+>
+> Define and document how retries, failed events and dead-letter records affect ordering within an individual stream.
+>
+> If a failed event blocks later events in the same stream, document and test that behavior.
+>
+> If later events are permitted to proceed, explicitly document the resulting ordering limitation.
+>
+> ## 11. Retry, dead-letter and replay behavior
+>
+> Implement bounded retry handling for recoverable processing failures.
+>
+> Provide configurable retry parameters with sensible local demonstration defaults.
+>
+> Suggested defaults:
+>
+> - Maximum processing attempts: 5.
+> - Initial retry delay: 1 second.
+> - Exponential backoff.
+> - Maximum retry delay: 30 seconds.
+>
+> These are prototype defaults, not production service guarantees.
+>
+> Use persisted retry eligibility times so that restarting the dispatcher does not reset all retry state.
+>
+> Distinguish temporary processing failures from permanently invalid or unsupported events.
+>
+> Repeatedly failing events must enter a durable dead-letter state or equivalent dead-letter storage.
+>
+> Record:
+>
+> - Original event identifier.
+> - Consumer identity.
+> - Attempt count.
+> - Failure classification.
+> - Sanitized failure description.
+> - Failure timestamp.
+> - Current recovery state.
+>
+> Do not include credentials, sensitive payload contents or unnecessary personal information in error logs.
+>
+> Provide a controlled local administrative command to inspect failed deliveries and explicitly retry eligible dead-letter records.
+>
+> Replay must preserve the original logical event identity and existing duplicate protection.
+>
+> Do not provide unrestricted replay or dead-letter management through the public passenger interface.
+>
+> A failed event must not unnecessarily prevent unrelated event streams from progressing.
+>
+> Implement deterministic failure injection through tests or controlled test fixtures.
+>
+> Do not introduce a publicly accessible endpoint that intentionally breaks event processing.
+>
+> ## 12. Notification recipient rules
+>
+> Implement role-specific notification distribution using the existing authentication and identity model.
+>
+> Use the following approved recipient policy.
+>
+> | Event category | Passenger | Crew | Gate Agent | Operations |
+> |---|---|---|---|---|
+> | Flight status change | Public flight information | Assigned crew | Yes | Yes |
+> | Crew assignment created | No | Affected crew member | No | Yes |
+> | Crew assignment changed | No | Affected crew members | No | Yes |
+> | Crew rest violation | No | Affected crew member | No | Yes |
+> | Staffing shortage | No | No | No | Yes |
+> | Crew scheduling concern | No | Reporting or affected crew member | No | Yes |
+> | Scheduling issue reviewed | No | Relevant crew member | No | Yes |
+>
+> Map these categories to actual existing event types after inspecting the repository.
+>
+> Do not invent event types that are unsupported by the current producers.
+>
+> For crew replacement events, notify both the removed and newly assigned crew members when the committed event contains sufficient identity information.
+>
+> Do not expose other crew members' private scheduling details in those notifications.
+>
+> Where practical, determine affected recipients using event-time information captured with the original committed event.
+>
+> Do not blindly use current crew assignments to determine recipients for older events, since assignments may have changed before dispatch.
+>
+> If existing historical events lack sufficient recipient information, use a conservative fallback that prevents unauthorized disclosure. Document any omitted historical notifications.
+>
+> Passenger notifications must contain only information appropriate for the existing public flight projection.
+>
+> Do not expose:
+>
+> - Individual crew identities.
+> - Crew rest violations.
+> - Crew scheduling concerns.
+> - Internal staffing issues.
+> - Booking references.
+> - Passenger records.
+> - Internal audit payloads.
+> - Service credentials.
+> - Private operational information not approved for public display.
+>
+> Do not expose raw event bus payloads directly to clients.
+>
+> Create explicit, sanitized notification projections.
+>
+> ## 13. Notification persistence and API design
+>
+> Implement durable notification storage.
+>
+> Notifications should include the necessary information for display, such as:
+>
+> - Notification identifier.
+> - Source event identifier.
+> - Notification category.
+> - Intended audience or recipient.
+> - Related flight where applicable.
+> - Human-readable title.
+> - Human-readable message.
+> - Event occurrence timestamp.
+> - Notification creation timestamp.
+>
+> Use stable identifiers and appropriate uniqueness constraints.
+>
+> For authenticated staff, implement persistent read/unread state associated with the authenticated user.
+>
+> Where notifications are shared by a role, keep read/unread state individual to each authenticated user rather than globally marking the notification as read for the entire role.
+>
+> Provide bounded notification retrieval with a documented default and maximum result count.
+>
+> Use stable ordering for retrieval.
+>
+> Provide role-appropriate API endpoints for:
+>
+> - Public passenger notification feed.
+> - Authenticated Crew notifications.
+> - Authenticated Gate Agent notifications.
+> - Authenticated Operations notifications.
+> - Marking an authorized staff notification as read.
+>
+> Endpoint naming should follow the existing API conventions.
+>
+> Do not permit clients to specify an arbitrary recipient identity to retrieve private notifications.
+>
+> Derive staff identity from the authenticated session.
+>
+> A user must not be able to read or mark another user's private notification as read by guessing its identifier.
+>
+> Use appropriate HTTP status codes and no-store cache headers for private notification responses.
+>
+> Repeated mark-as-read requests should be safe and idempotent.
+>
+> The anonymous passenger interface does not require persistent personal read/unread state.
+>
+> Extend the public edge allowlist only for the explicitly approved public notification route.
+>
+> Private notification routes must remain inaccessible through the public edge.
+>
+> ## 14. Passenger, Crew and Gate Agent web interfaces
+>
+> Extend the existing thin web clients rather than replacing them.
+>
+> Add a compact notification panel or equivalent interface that matches the current visual design.
+>
+> Passenger interface:
+>
+> - Display public flight notifications.
+> - Include relevant flight number, status information and timestamps.
+> - Preserve the existing public flight board.
+> - Do not require authentication.
+> - Do not display private crew or operational notifications.
+>
+> Crew interface:
+>
+> - Display notifications relevant to the authenticated crew member.
+> - Display unread state.
+> - Allow authorized notifications to be marked as read.
+> - Preserve the existing crew schedule, availability, rest warning and concern workflows.
+>
+> Gate Agent interface:
+>
+> - Display appropriate flight status notifications.
+> - Preserve all three existing Gate views.
+> - Preserve inventory and itinerary lookup invalidation.
+> - Do not expose private crew scheduling notifications.
+>
+> Reuse the existing client polling approach where practical.
+>
+> Notification retrieval must not block or unnecessarily interfere with existing flight, crew or Gate data retrieval.
+>
+> Avoid overlapping polling requests.
+>
+> Use safe text rendering rather than raw HTML injection.
+>
+> Clear private notification content when authentication is lost or the user signs out.
+>
+> Do not store private notification contents in persistent browser storage.
+>
+> Distinguish the time an event occurred from the time a notification was retrieved.
+>
+> ## 15. Operations thick desktop interface
+>
+> Extend the existing Operations desktop client with a notification panel, tab or separate notification window consistent with the current Tkinter design.
+>
+> Include:
+>
+> - Flight status notifications.
+> - Crew assignment notifications.
+> - Staffing shortage notifications.
+> - Crew rest violation notifications.
+> - Scheduling concern notifications.
+> - Scheduling issue review notifications.
+> - Unread notification count or equivalent unread indicator.
+> - Ability to mark an authorized notification as read.
+>
+> Preserve existing flight management and crew scheduling functionality.
+>
+> Use the existing background request execution approach so that network retrieval does not unnecessarily block the Tkinter interface.
+>
+> Preserve local presentation and filtering capabilities.
+>
+> The desktop client must not connect directly to the operational database or event bus.
+>
+> Retrieve notifications through the private API.
+>
+> Do not move authoritative notification routing or business rules into the desktop client.
+>
+> Provide clear unavailable or stale-data indications during notification retrieval failures.
+>
+> Preserve previously documented desktop UI limitations unless a minimal Phase 6-related adjustment is necessary.
+>
+> Document any incidental UI changes.
+>
+> ## 16. Outage and recovery behavior
+>
+> The implementation must demonstrate that operational transactions and event distribution are decoupled.
+>
+> Required demonstration scenario:
+>
+> 1. Start the private API, public passenger edge, legacy reservation service and independent event dispatcher.
+> 2. Authenticate the relevant staff clients.
+> 3. Generate a valid flight status change.
+> 4. Confirm the operational transaction succeeds.
+> 5. Confirm the outbox event is created.
+> 6. Confirm the dispatcher publishes the event.
+> 7. Confirm role-appropriate notifications are generated.
+> 8. Stop only the event dispatcher.
+> 9. Generate another valid operational transaction.
+> 10. Confirm the operational transaction still succeeds.
+> 11. Confirm the event remains durably available for later processing.
+> 12. Confirm no new notification is incorrectly fabricated by the clients.
+> 13. Restart the dispatcher without reseeding databases.
+> 14. Confirm the pending event is processed.
+> 15. Confirm the appropriate notifications become available.
+> 16. Confirm duplicate notification records are not created.
+>
+> Also verify that existing notifications remain retrievable through the API while the dispatcher is stopped, provided the operational database and API remain available.
+>
+> Do not require a notification to be delivered before returning success from an operational mutation.
+>
+> Do not characterize local restart recovery as production high availability, automatic failover or geographic disaster recovery.
+>
+> ## 17. Isolated demonstration environment
+>
+> Provide a repeatable Phase 6 demonstration fixture or documented setup procedure.
+>
+> Use an isolated study environment rather than modifying previous Phase 3, Phase 4 or Phase 5 study databases.
+>
+> The recommended student verification directory is:
+>
+> var/phase6-study-01
+>
+> Preserve the existing private API port 8010, public passenger edge port 8011 and legacy reservation service port 8012 unless a documented conflict requires otherwise.
+>
+> The dispatcher should not require an HTTP port unless there is a specific justified architectural need.
+>
+> Provide fictional data sufficient to demonstrate:
+>
+> - SC245 flight status notifications.
+> - SC371 flight status notifications.
+> - Assigned and unassigned crew recipient filtering.
+> - Crew assignment creation.
+> - Crew replacement.
+> - Crew rest violation.
+> - Staffing shortage.
+> - Scheduling concern.
+> - Scheduling issue acknowledgment and resolution.
+> - Dispatcher outage and recovery.
+> - Duplicate event protection.
+> - Retry and dead-letter behavior.
+>
+> Reuse existing Phase 4 crew scheduling fixtures where practical.
+>
+> Do not modify established fixture expectations merely to make Phase 6 tests pass.
+>
+> Do not include generated credentials, service keys, runtime databases or other local secrets in Git.
+>
+> ## 18. Automated testing requirements
+>
+> Preserve the existing 67-test regression baseline.
+>
+> Do not remove, weaken, skip or rewrite existing assertions simply to accommodate the new implementation.
+>
+> Add meaningful automated tests covering at least the following categories.
+>
+> ### Database migration
+>
+> - Migration from operational schema version 3.
+> - Preservation of existing flight and crew outbox events.
+> - Preservation of existing operational and audit records.
+> - Repeated initialization.
+> - Database integrity and foreign key integrity.
+> - Historical and legacy schema preservation.
+>
+> ### Event publication and processing
+>
+> - Flight event publication.
+> - Crew event publication.
+> - Distinct identities for flight and crew producer events.
+> - Duplicate publication prevention.
+> - Consumer delivery persistence.
+> - Transactional notification creation.
+> - Duplicate notification prevention.
+> - Recovery after simulated interruption.
+> - Concurrent processing protection.
+> - Bounded processing behavior.
+>
+> ### Ordering
+>
+> - Flight event version ordering.
+> - Relevant crew event ordering.
+> - Events with equal timestamps.
+> - Older event handling.
+> - Retry behavior within a stream.
+> - Continued processing of unrelated streams.
+>
+> ### Recipient authorization
+>
+> - Passenger receives only public flight notifications.
+> - Assigned crew receives relevant flight notifications.
+> - Unassigned crew does not receive private notifications.
+> - Crew replacement recipients are handled correctly.
+> - Crew rest and concern notifications remain private.
+> - Gate Agent receives appropriate flight notifications.
+> - Gate Agent cannot retrieve private crew notifications.
+> - Operations receives appropriate operational notifications.
+> - Anonymous private notification requests are rejected.
+> - Public edge rejects private notification routes.
+> - Unauthorized mark-as-read requests are rejected.
+>
+> ### Notification state
+>
+> - Persistent unread state.
+> - Mark-as-read behavior.
+> - Idempotent repeated mark-as-read requests.
+> - Read state isolation between users.
+> - Bounded retrieval.
+> - Stable retrieval ordering.
+> - Sanitized notification projections.
+>
+> ### Reliability
+>
+> - Operational transaction succeeds while dispatcher is unavailable.
+> - Pending events survive dispatcher restart.
+> - Recoverable processing failure is retried.
+> - Retry eligibility survives restart.
+> - Retry exhaustion produces a dead-letter record.
+> - Controlled replay preserves event identity.
+> - Replay does not duplicate notifications.
+> - Invalid or unsupported events are handled safely.
+> - Unrelated event streams continue when another event fails.
+>
+> ### Regression and integration
+>
+> - Existing flight operations remain functional.
+> - Existing crew scheduling remains functional.
+> - Existing Gate operations remain functional.
+> - Existing legacy inventory and itinerary lookups remain functional.
+> - Existing role authorization remains intact.
+> - Historical analytics remains unimplemented.
+> - Existing legacy outage behavior remains intact.
+>
+> Use deterministic clocks, controlled fixtures and injected failures where practical.
+>
+> Avoid unnecessary long sleeps in automated tests.
+>
+> Report the actual number of collected and passing tests. Do not invent a target test count.
+>
+> Execute the complete test suite, preferably with warnings treated as errors where compatible with the established test workflow.
+>
+> ## 19. Codex live verification
+>
+> In addition to automated tests, perform live local verification where the available environment permits.
+>
+> Attempt to verify:
+>
+> - Independent dispatcher startup.
+> - Flight event publication.
+> - Notification retrieval through the public edge.
+> - Notification retrieval through authenticated private endpoints.
+> - Crew identity filtering.
+> - Gate Agent notification visibility.
+> - Operations notification visibility.
+> - Persistent read/unread state.
+> - Dispatcher outage isolation.
+> - Pending event recovery after restart.
+> - Duplicate notification prevention.
+> - Existing legacy integration.
+>
+> Use browser or desktop verification where supported by the available environment.
+>
+> Clearly identify which checks were actually performed.
+>
+> If graphical verification is unavailable, document that limitation rather than claiming success.
+>
+> Do not describe Codex verification as independent student verification.
+>
+> ## 20. Documentation and requirements traceability
+>
+> Update the following documents:
+>
+> - AI_DEVELOPMENT_LOG.md
+> - ARCHITECTURE_DECISIONS.md
+> - TESTING_LOG.md
+> - REQUIREMENTS_TRACEABILITY.md
+> - PROJECT_PROGRESS.md
+> - README.md
+>
+> Preserve their established structure and student-oriented terminology.
+>
+> Document:
+>
+> - Event bus architecture.
+> - Independent dispatcher responsibilities.
+> - Transactional outbox integration.
+> - Event publication lifecycle.
+> - Consumer delivery lifecycle.
+> - Event identity and duplicate protection.
+> - Event ordering guarantees and limitations.
+> - Retry and dead-letter handling.
+> - Notification recipient rules.
+> - Role-based access.
+> - Database migration.
+> - Configuration parameters.
+> - Startup commands.
+> - Demonstration workflow.
+> - Actual automated test results.
+> - Actual live verification results.
+> - Known limitations.
+> - Deferred work.
+>
+> Update the traceability of SC-126913 and SC-145542 to reflect the newly implemented asynchronous notification capabilities where supported.
+>
+> Preserve SC-145753 and the existing Gate Agent scope.
+>
+> Review the existing requirements traceability document for other relevant requirement identifiers.
+>
+> Do not invent new stakeholder requirement identifiers.
+>
+> Do not mark a stakeholder requirement fully satisfied if the original requirement extends beyond the implemented prototype.
+>
+> Preserve the distinction between implemented local prototype behavior and conceptual production architecture.
+>
+> ## 21. Independent student verification preparation
+>
+> Prepare a detailed, sequential student verification procedure in README.md or the existing appropriate documentation location.
+>
+> The procedure must include exact PowerShell-compatible commands for:
+>
+> 1. Reviewing the Phase 6 Git changes.
+> 2. Inspecting and backing up an existing schema version 3 study database before migration.
+> 3. Verifying migration and selected record preservation.
+> 4. Running the complete automated test suite.
+> 5. Creating an isolated Phase 6 study environment.
+> 6. Initializing fictional data and demonstration credentials.
+> 7. Starting the private API.
+> 8. Starting the public passenger edge.
+> 9. Starting the legacy reservation service.
+> 10. Starting the independent event dispatcher.
+> 11. Starting the Operations desktop.
+> 12. Opening the Passenger, Crew and Gate Agent interfaces.
+> 13. Generating a flight status event.
+> 14. Verifying all appropriate notification recipients.
+> 15. Generating crew scheduling and rest-related events.
+> 16. Verifying recipient restrictions.
+> 17. Verifying read/unread persistence.
+> 18. Verifying duplicate event protection.
+> 19. Verifying event ordering.
+> 20. Stopping the dispatcher while leaving operational services running.
+> 21. Generating another committed operational event.
+> 22. Restarting the dispatcher and verifying recovery.
+> 23. Demonstrating retry and dead-letter behavior safely.
+> 24. Performing read-only database inspection.
+> 25. Reviewing relevant source files.
+> 26. Completing the independent student documentation checkpoint.
+>
+> Account for the previously encountered Windows Tkinter environment issue where relevant.
+>
+> Do not assume the student's PowerShell environment contains variables from a previous phase.
+>
+> Do not expose credentials in command output or documentation.
+>
+> Do not require manual source-code edits by the student.
+>
+> Provide expected results separately from actual observed results.
+>
+> The student will execute these steps independently after reviewing the implementation report.
+>
+> ## 22. Scope restrictions
+>
+> Do not implement:
+>
+> - Historical analytics.
+> - Historical database event export.
+> - Historical reporting dashboards.
+> - External message brokers.
+> - Named cloud service integrations.
+> - Email notifications.
+> - SMS notifications.
+> - Mobile push notifications.
+> - WebSocket infrastructure.
+> - Passenger account management.
+> - Booking modifications.
+> - Rebooking.
+> - Ticketing.
+> - Payments.
+> - Legacy inventory modifications.
+> - Production cloud deployment.
+> - Production geographic failover.
+> - Comprehensive Phase 8 security hardening.
+>
+> Do not expand the project beyond the approved Phase 6 scope.
+>
+> Do not unnecessarily refactor existing components.
+>
+> ## 23. Git and implementation checkpoint
+>
+> Review all changes before committing.
+>
+> Run git diff --check.
+>
+> Confirm that runtime databases, generated credentials, service keys and other ignored local files are not included.
+>
+> Use the existing repository-local Git identity.
+>
+> Create appropriately separated local commits consistent with previous phases, preferably:
+>
+> Phase 6: Implement persistent event bus and role-specific notifications
+>
+> Phase 6: Record event distribution implementation and verification
+>
+> Record the actual implementation commit identifiers in the project documentation using the established workflow.
+>
+> Do not push to GitHub.
+>
+> Do not mark independent student verification complete.
+>
+> Record Phase 6 as implemented and awaiting independent student verification.
+>
+> Phases 0 through 5 remain complete.
+>
+> Phases 7 through 10 remain pending.
+>
+> Do not begin Phase 7.
+>
+> ## 24. Final implementation report
+>
+> After implementation, provide a detailed report containing:
+>
+> 1. Implementation summary.
+> 2. Architecture and process boundaries.
+> 3. Database migration and schema versions.
+> 4. Event bus persistence model.
+> 5. Dispatcher startup and configuration.
+> 6. Existing event types and their notification mappings.
+> 7. Recipient authorization rules.
+> 8. Event ordering behavior.
+> 9. Duplicate protection.
+> 10. Retry and dead-letter behavior.
+> 11. Controlled replay behavior.
+> 12. Notification API endpoints.
+> 13. Changes to each stakeholder interface.
+> 14. Existing functionality preserved.
+> 15. Baseline automated test results.
+> 16. Final automated test results.
+> 17. New test coverage.
+> 18. Actual live verification results.
+> 19. Errors encountered and corrective actions.
+> 20. Known limitations and unresolved observations.
+> 21. Requirements traceability updates.
+> 22. Documentation files updated.
+> 23. Files changed and Git diff summary.
+> 24. Local commit identifiers.
+> 25. Final working tree status.
+> 26. Exact independent student verification startup commands.
+>
+> Explicitly confirm:
+>
+> - Phase 6 implementation is complete or identify any remaining implementation blockers.
+> - Independent student verification has not been performed.
+> - Phase 7 has not started.
+> - No GitHub push has been performed.
+>
+> Stop after reporting the Phase 6 implementation checkpoint and wait for student review.
+
+### Baseline
+
+Clean main matched origin/main at 35a3f029218ef9a99445268777f519a0641b7cd0. The strict regression suite passed 67 tests in 63.00 seconds before implementation.
+
+### Objective, implementation and outcomes
+
+The owner approved D1–D5 for persistent asynchronous distribution in P6-IMPLEMENT-001. Phase 6 extends SC-126913, SC-145542, SC-126688 and SC-145221 while preserving SC-145753. Added operational_v4.sql, the skyconnect/events package and dispatcher, the notification API and web/desktop notification views, and tests/test_event_bus.py. Updated the migration initializer, private and public API registration, existing UI integration and optional masked demo credential setup. Updated README.md and all five project records.
+
+The implementation preserves both original outboxes and their identities, snapshots event-time flight crew and separates publication from delivery. It implements per-consumer retry and dead-letter state, explicit local replay, role projections and per-user receipts. Two previous migration tests now invoke the v3 target explicitly. Their original version and preservation assertions were retained, and the new test exercises v3 to v4. Iterated the masked setup, malformed event validation and UI mark-as-read controls before the final retest. Fixed a PowerShell path typo in the draft walkthrough and dry-ran the backup/migration block on disposable data.
+
+The final suite passed 79 tests in 42.48 seconds, with no failures. The live run verified Chromium and Tkinter notification state, dispatcher outage, pending event recovery, duplicate prevention and continued legacy lookup behavior. No corrective owner prompt was received. No independent Phase 6 student verification was performed. Phase 7 remains pending.

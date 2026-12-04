@@ -1,6 +1,6 @@
 # Project progress
 
-Phases 0–5 are complete within the agreed prototype scope. The owner accepted Phase 5 following independent verification in P5-STUDENT-VERIFY-001. Phases 6–10 remain pending. The next planned phase is Phase 6, event bus and notifications.
+Phases 0–5 are complete within the agreed prototype scope. The owner approved Phase 6 in P6-IMPLEMENT-001. Phase 6 is implemented and awaits independent student verification. Phases 7–10 remain pending.
 
 | Phase | State | Deliverable |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Phases 0–5 are complete within the agreed prototype scope. The owner accepted 
 | 3 | Implemented and independently verified within prototype scope | Flight status commands, simulated feed, polling, atomic audit and pending outbox. Implementation commit `905efb96e80d993e00ae341d1e38c60cd29d9c9d` |
 | 4 | Independently verified and ready for prototype closure | Deterministic scheduling, manual reassignment, concern reporting and review, fictional rest warnings and pending crew events. Implementation commit `ecd96d38c5f6754c9a4b4998c3fa81a22a1b90e4` |
 | 5 | Independently verified and accepted within prototype scope | Gate operations, cabin availability and connecting itineraries. Implementation commit `cdda3d7c33fbec953927fd9b5093d0d07095c47f` |
-| 6 | Pending | Event bus and notifications |
+| 6 | Implemented, independent student verification pending | Persistent outbox publication, separate dispatcher, role-specific in-app notifications, retries, dead letters and replay |
 | 7–10 | Pending | Later implementation and integration work |
 
 ### Phase 4 open issues and observations
@@ -35,7 +35,7 @@ Phase 5 student verification recorded 67 passing tests in 58.71 seconds, all thr
 
 - Phase 3 publication requires separate approval.
 - Proposed P3-ISSUE-001, partially clipped Operations warning, is deferred. Exact propagation latency and internal polling intervals remain unmeasured by the student.
-- Track the Phase 4 logout-failure observation and audit hardening for Phase 8. Full event processing and notifications remain Phase 6 work. Broader crew and gate workflows, production deployment, persistent offline operation and production failover remain future work.
+- Track the Phase 4 logout-failure observation and audit hardening for Phase 8. Historical event export and analytics remain Phase 7 work. Broader crew and gate workflows, production deployment, persistent offline operation and production failover remain future work.
 - Obtain authoritative definitions for SC-145476, SC-133254 and SC-133555 if needed. Neither supplied assignment defines them.
 - Confirm the course label before submission and document the gaps between simulated and production protection, availability and crew rules.
 

@@ -357,3 +357,172 @@ After restarting the private API, an anonymous request to its Gate endpoints sho
 | Private | `POST /api/v1/gate/itinerary` | Gate role. Read-only itinerary overlay and connection assessment. |
 
 Legacy owns its schema v1 with passengers, bookings, flight inventory, cabin inventory and ordered itinerary segments. SkyConnect's operational v3 and historical v1 schemas remain unchanged. The private adapter uses a fixed loopback host, configured port, bounded socket timeout, response-size cap and no retries. This is a loopback simulation with shared-key authentication. Existing databases, outboxes, and event delivery semantics are unchanged. Inventory mutations, upgrade and voucher workflows, rebooking, refunds, ticketing and payments remain outside Phase 5.
+
+## Independently verify Phase 6 events and notifications
+
+The steps below describe expected outcomes. Record your actual results separately. Use PowerShell from the repository root. Keep credentials and sample database copies under ignored local paths.
+
+### 1. Review the checkpoint and migrate a disposable copy
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\mjgon\OneDrive\Documents\ChatGPT\Final project ECE 612'
+git status --short --branch
+git log -3 --oneline
+git diff --stat 35a3f029218ef9a99445268777f519a0641b7cd0 HEAD
+git diff --check 35a3f029218ef9a99445268777f519a0641b7cd0 HEAD
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+Stop processes using the Phase 5 study data before the copy, or select another existing v3 source. Choose a new suffix if the backup or migration copy names already exist. This script inspects the original read-only, creates a SQLite backup and then upgrades a separate working copy. It does not reseed or modify the source.
+
+```powershell
+$env:SKYCONNECT_V3_SOURCE = Join-Path (Get-Location) 'var\phase5-study-01\skyconnect'
+$env:SKYCONNECT_V3_BACKUP = Join-Path (Get-Location) 'var\phase6-v3-backup-01'
+$env:SKYCONNECT_V4_COPY = Join-Path (Get-Location) 'var\phase6-v4-migration-01'
+@'
+import os
+from pathlib import Path
+from skyconnect.config import Settings
+from skyconnect.data.database import connect, initialize
+
+source, backup, working = (Path(os.environ[name]) for name in (
+    "SKYCONNECT_V3_SOURCE", "SKYCONNECT_V3_BACKUP", "SKYCONNECT_V4_COPY"))
+old = Settings(source)
+with connect(old.operational_db, read_only=True) as db:
+    assert db.execute("PRAGMA user_version").fetchone()[0] == 3
+backup.mkdir(parents=True)
+working.mkdir(parents=True)
+for name in ("operational.sqlite3", "historical.sqlite3"):
+    with connect(source / name, read_only=True) as original, connect(backup / name) as saved:
+        original.backup(saved)
+    with connect(backup / name, read_only=True) as saved, connect(working / name) as destination:
+        saved.backup(destination)
+
+def inspect(path):
+    with connect(path, read_only=True) as db:
+        assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        return db.execute("PRAGMA user_version").fetchone()[0]
+
+def snapshot(path):
+    tables = ("flights", "crew_assignments", "flight_status_audit", "crew_scheduling_audit",
+              "crew_scheduling_receipts", "outbox_events", "crew_outbox_events")
+    with connect(path, read_only=True) as db:
+        return {table: [tuple(row) for row in db.execute(f"SELECT * FROM {table} ORDER BY rowid")]
+                for table in tables}
+
+upgraded = Settings(working)
+assert inspect(backup / "operational.sqlite3") == 3
+before = snapshot(upgraded.operational_db)
+initialize(upgraded)
+initialize(upgraded)
+assert snapshot(upgraded.operational_db) == before
+assert inspect(upgraded.operational_db) == 4
+assert inspect(upgraded.historical_db) == 1
+print("Selected rows preserved:", {table: len(rows) for table, rows in before.items()})
+print("Operational copy upgraded from 3 to 4; historical remains 1.")
+'@ | .\.venv\Scripts\python.exe -
+```
+
+### 2. Set up and start the isolated demonstration
+
+In **every** PowerShell terminal, set:
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\mjgon\OneDrive\Documents\ChatGPT\Final project ECE 612'
+$env:SKYCONNECT_DATA_DIR = Join-Path (Get-Location) 'var\phase6-study-01\skyconnect'
+$env:SKYCONNECT_LEGACY_DB = Join-Path (Get-Location) 'var\phase6-study-01\legacy\reservations.sqlite3'
+$env:SKYCONNECT_LEGACY_KEY_FILE = Join-Path $env:SKYCONNECT_DATA_DIR 'legacy.key'
+$env:SKYCONNECT_PRIVATE_PORT = '8010'
+$env:SKYCONNECT_LEGACY_PORT = '8012'
+$env:SKYCONNECT_REFRESH_SECONDS = '5'
+$env:SKYCONNECT_MINIMUM_REST_HOURS = '10'
+$env:SKYCONNECT_MAXIMUM_DUTY_HOURS = '12'
+```
+
+In the setup terminal, use the masked prompts to enter and remember fictional passwords for the three demo roles:
+
+```powershell
+.\.venv\Scripts\python.exe -m skyconnect.data.crew_demo
+.\.venv\Scripts\python.exe -m skyconnect.private_api.demo_accounts --prompt
+.\.venv\Scripts\python.exe -m skyconnect.legacy seed
+.\.venv\Scripts\python.exe -m skyconnect.legacy key
+```
+
+Start each service in a separate terminal with the same environment. The dispatcher has no HTTP port.
+
+```powershell
+# Private API terminal
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.private_api.main:app --host 127.0.0.1 --port 8010
+
+# Public edge terminal
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.web.public_edge:app --host 127.0.0.1 --port 8011
+
+# Legacy terminal
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.legacy.main:app --host 127.0.0.1 --port 8012
+
+# Dispatcher terminal
+.\.venv\Scripts\python.exe -m skyconnect.events run
+
+# Client terminal
+Start-Process 'http://127.0.0.1:8011/'
+Start-Process 'http://127.0.0.1:8010/crew'
+Start-Process 'http://127.0.0.1:8010/gate'
+.\.venv\Scripts\python.exe -m skyconnect.desktop
+```
+
+Use separate browser profiles for Crew and Gate, and the [Tcl/Tk workaround above](#launch-all-four-clients) if Tk cannot load `init.tcl`. Sign in with the masked setup passwords. Open the notification panel in each browser and the desktop **Notifications** window.
+
+### 3. Verify committed events, read state, and dispatcher recovery
+
+1. In Operations, delay SC245 to `2026-12-10T15:30:00Z` with a fictional reason. Expect the flight change to confirm before asynchronous processing is required. On the next successful feed poll, Passenger, Gate, Operations and Rowan's Crew view show an SC245 delay notification. The time of the event and the time of retrieval are separate.
+2. Mark the Crew alert read, then reload or sign in again. The read flag persists for that username. Verify Operations or Gate still has its own unread indicator. The automated isolation test also covers two users sharing one role.
+3. Stop **only** the dispatcher with Ctrl+C. Delay unstaffed SC371 to `2026-12-10T16:20:00Z`. The flight board changes and the outbox row commits. The notification feeds retain the existing SC245 alert and have no SC371 alert yet.
+4. Restart the dispatcher with `python -m skyconnect.events run` using the same study directory. Expect SC371 alerts for Passenger, Gate and Operations. Rowan receives none because SC371 had no active crew at commit. Leave all databases intact.
+5. Before replacing Rowan, submit a concern in Crew and acknowledge and resolve it in the SC245 Operations crew window. Auto-schedule SC245. Expect notifications for the confirmed assignments and Rowan's existing rest warning. Auto-schedule SC371 after SC245 and inspect staffing shortages. Passenger and Gate receive none of the crew events. Reassign the SC245 captain slot to `demo-c12` when eligible. Rowan receives a removal notification. The read-only query below can verify separate receipts for both crew IDs.
+6. To check ordering, stop the dispatcher again and make two consecutive permitted SC245 edits, such as delayed → scheduled → delayed. Restart it. Compare published stream positions and notification text with the current flight board. Both alerts describe committed changes. The board continues to show the current state.
+7. Stop the continuous dispatcher. Once the work is drained, run `once` twice. The second run should report zero publications and delivery attempts. Read-only counts should be unchanged. Restart the continuous dispatcher only if more events remain to be generated.
+
+```powershell
+.\.venv\Scripts\python.exe -m skyconnect.events once
+.\.venv\Scripts\python.exe -m skyconnect.events once
+Invoke-RestMethod 'http://127.0.0.1:8011/api/v1/public/notifications?limit=5'
+try { Invoke-RestMethod 'http://127.0.0.1:8011/api/v1/crew/notifications' } catch { [int]$_.Exception.Response.StatusCode } # 404
+try { Invoke-RestMethod 'http://127.0.0.1:8010/api/v1/crew/notifications' } catch { [int]$_.Exception.Response.StatusCode } # 401
+```
+
+### 4. Inspect delivery state and reproduce failures safely
+
+The test selection uses temporary data, an injected SQLite failure and a deterministic clock. It verifies pending recovery, partial-effect rollback, backoff, per-stream blocking, dead letters, replay and duplicate prevention. It creates no failure route and does not edit the study database.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v tests/test_event_bus.py -k 'retry_order or interrupted_delivery or invalid_outbox'
+.\.venv\Scripts\python.exe -m skyconnect.events failed
+@'
+from skyconnect.config import Settings
+from skyconnect.data.database import connect
+
+with connect(Settings.from_environment().operational_db, read_only=True) as db:
+    for query in (
+        "SELECT id,flight_id,aggregate_version,status FROM outbox_events ORDER BY id",
+        "SELECT id,producer,producer_id,flight_id,stream_position,event_type FROM bus_events ORDER BY producer,flight_id,stream_position",
+        "SELECT event_id,consumer,state,attempts,replay_count FROM event_deliveries ORDER BY event_id",
+        "SELECT event_id,audience,recipient,category FROM notifications ORDER BY event_id,audience,recipient",
+        "SELECT notification_id,username,read_at_utc FROM notification_reads ORDER BY notification_id,username",
+    ):
+        print([tuple(row) for row in db.execute(query)])
+'@ | .\.venv\Scripts\python.exe -
+Get-Content skyconnect/data/sql/operational_v4.sql, skyconnect/events/bus.py, skyconnect/events/projections.py, skyconnect/private_api/notifications.py
+```
+
+The `failed` command lists at most 100 retry or dead records. A transient dead letter can be queued explicitly with `python -m skyconnect.events replay 'flight:1'`, substituting the event ID shown by `failed`. This retains its ID and lifetime attempts and starts another bounded cycle. Permanent invalid events cannot be replayed. Leave the regular demonstration unmodified and use the isolated test for deterministic failures.
+
+### 5. Record the independent checkpoint
+
+Capture your actual test totals, notification recipients, ordering, data preservation and outage results. Note any unverified area separately. Do not include passwords, service keys, or session cookies. Submit the observations as a distinct student verification prompt before approving Phase 7.
+
+### Dispatcher and API reference
+
+- `run`, `once`, `failed`, and `replay` are local commands. Defaults are a 1 s poll, batch size 25, 5 attempts per retry cycle, 1 s initial backoff and 30 s maximum backoff. Use `--poll`, `--batch`, `--attempts`, `--initial-delay`, and `--max-delay` or the corresponding `SKYCONNECT_EVENTS_POLL`, `SKYCONNECT_EVENTS_BATCH`, `SKYCONNECT_EVENTS_ATTEMPTS`, `SKYCONNECT_EVENTS_INITIAL_DELAY`, and `SKYCONNECT_EVENTS_MAX_DELAY` variables. Each step publishes up to one batch per producer and attempts up to one delivery batch.
+- Public `GET /api/v1/public/notifications` is the only notification route on the edge. Private `GET /api/v1/{crew|gate|ops}/notifications` derives role and recipient from the session. `POST /api/v1/{crew|gate|ops}/notifications/{id}/read` is idempotent. Private responses are no-store. Feeds default to 25 items and allow 1–100, ordered by occurrence time then stable notification ID. Unread counts shown by clients are for the retrieved page.
+- Producer outbox rows stay pending by their original schema. `bus_events` records publication with `flight:<id>` and `crew:<id>`; `event_deliveries` records consumer state. Retries hold later known events in the same producer/flight stream until completion or dead-lettering. Other streams continue. Replayed older incidents may appear later in delivery. Notifications are historical and never write flight or crew state.

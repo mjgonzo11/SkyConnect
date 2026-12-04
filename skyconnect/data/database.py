@@ -8,7 +8,7 @@ from typing import Iterator
 
 from skyconnect.config import Settings
 
-OPERATIONAL_SCHEMA_VERSION = 3
+OPERATIONAL_SCHEMA_VERSION = 4
 HISTORICAL_SCHEMA_VERSION = 1
 
 
@@ -39,10 +39,13 @@ def transaction(connection: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
         raise
 
 
-def initialize(settings: Settings) -> None:
+def initialize(settings: Settings, *, operational_version: int = OPERATIONAL_SCHEMA_VERSION) -> None:
+    if not 1 <= operational_version <= OPERATIONAL_SCHEMA_VERSION:
+        raise ValueError("Unsupported operational migration target")
     settings.data_dir.mkdir(parents=True, exist_ok=True)
+    operational = ("operational.sql", "operational_v2.sql", "operational_v3.sql", "operational_v4.sql")
     for path, migrations in (
-        (settings.operational_db, ("operational.sql", "operational_v2.sql", "operational_v3.sql")),
+        (settings.operational_db, operational[:operational_version]),
         (settings.historical_db, ("historical.sql",)),
     ):
         with connect(path) as connection:

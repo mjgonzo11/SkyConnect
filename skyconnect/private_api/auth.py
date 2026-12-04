@@ -37,8 +37,11 @@ def password_hash(password: str, salt: str) -> str:
     return hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1).hex()
 
 
-def create_demo_credentials(path: Path) -> dict[str, str]:
-    passwords = {user: secrets.token_urlsafe(12) for user in DEMO_USERS}
+def create_demo_credentials(path: Path, passwords: dict[str, str] | None = None) -> dict[str, str]:
+    if passwords is None:
+        passwords = {user: secrets.token_urlsafe(12) for user in DEMO_USERS}
+    if set(passwords) != set(DEMO_USERS) or any(not 1 <= len(value) <= 128 for value in passwords.values()):
+        raise ValueError("Provide a password of 1–128 characters for each demo account.")
     records = {}
     for user, password in passwords.items():
         salt = secrets.token_hex(16)

@@ -12,6 +12,7 @@ from skyconnect.config import Settings
 from skyconnect.desktop.api import ApiError, OperationsApi
 from skyconnect.desktop.crew import CrewWindow
 from skyconnect.desktop.model import summary, visible_flights
+from skyconnect.desktop.notifications import NotificationWindow
 
 NAVY = "#102944"
 LIGHT = "#f3f6f9"
@@ -48,6 +49,7 @@ class OperationsWindow:
         self.totals = tk.StringVar(root)
         self.retrieval = tk.StringVar(root)
         self.pending = False
+        self.notification_window = None
         self.signed_in = False
         self.refresh_ms = refresh_seconds * 1000
 
@@ -103,6 +105,8 @@ class OperationsWindow:
         self.edit_button.pack(side="left", padx=6)
         self.crew_button = ttk.Button(controls, text="Crew scheduling", command=lambda: CrewWindow(self))
         self.crew_button.pack(side="left", padx=6)
+        self.notification_button = ttk.Button(controls, text="Notifications", command=self.open_notifications)
+        self.notification_button.pack(side="left")
         self.logout_button = ttk.Button(controls, text="Sign out", command=self.logout)
         self.logout_button.pack(side="right")
         ttk.Label(self.board, textvariable=self.totals).pack(anchor="w", pady=(0, 8))
@@ -124,7 +128,8 @@ class OperationsWindow:
         if self.pending:
             return
         self.pending = True
-        for button in (self.sign_in, self.refresh_button, self.logout_button, self.edit_button, self.crew_button):
+        for button in (self.sign_in, self.refresh_button, self.logout_button, self.edit_button,
+                       self.crew_button, self.notification_button):
             button.state(["disabled"])
         self.message.set("Contacting SkyConnect…")
         future = self.executor.submit(operation)
@@ -135,7 +140,8 @@ class OperationsWindow:
             self.root.after(40, self.finish, future, on_success, on_error)
             return
         self.pending = False
-        for button in (self.sign_in, self.refresh_button, self.logout_button, self.edit_button, self.crew_button):
+        for button in (self.sign_in, self.refresh_button, self.logout_button, self.edit_button,
+                       self.crew_button, self.notification_button):
             button.state(["!disabled"])
         try:
             result = future.result()
@@ -271,7 +277,15 @@ class OperationsWindow:
         self.show_login()
         self.submit(self.api.logout, lambda _: self.message.set("Signed out."))
 
+    def open_notifications(self) -> None:
+        if self.notification_window is None:
+            self.notification_window = NotificationWindow(self, display_time)
+        else:
+            self.notification_window.window.lift()
+
     def show_login(self) -> None:
+        if self.notification_window is not None:
+            self.notification_window.close()
         self.signed_in = False
         self.flights = []
         self.retrieval.set("")

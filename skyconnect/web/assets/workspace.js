@@ -18,6 +18,7 @@ let crewAssignments = new Map();
 let reportRequest = null;
 let reporting = false;
 let gateSigningOut = false;
+let notificationSigningOut = false;
 const crewDetails = document.querySelector("#crew-details");
 const crewReport = document.querySelector("#crew-report");
 const crewFeedback = document.querySelector("#crew-feedback");
@@ -39,7 +40,7 @@ document.querySelectorAll("nav a").forEach((link) => {
 document.querySelector("#board-title").textContent = isCrew ? "Assigned flights" : "Flight board";
 document.querySelector("#board-detail").textContent = "Times shown in Miami local time.";
 const placeholders = {
-  passenger: "Flight information refreshes automatically. Passenger alerts are planned.",
+  passenger: "Flight information refreshes automatically. Notifications describe committed flight changes.",
   crew: "Rest warnings reflect fictional prototype policies.",
   gate: "Read-only workspace. Connection assessments use classroom demonstration policies.",
 };
@@ -118,6 +119,7 @@ async function load({ quietSignIn = false } = {}) {
     if (isCrew) renderCrew(payload);
     lastRetrieved = new Date();
     staffActive = isStaff;
+    if (!notificationSigningOut) window.notificationPanel?.activate();
     document.querySelector("#board-detail").textContent =
       `Miami local time · Last retrieved ${miamiTime.format(lastRetrieved)}`;
     board.hidden = false;
@@ -128,6 +130,7 @@ async function load({ quietSignIn = false } = {}) {
     board.hidden = false;
     if (isStaff && [401, 403].includes(error.status)) {
       staffActive = false;
+      window.notificationPanel?.clear();
       lastRetrieved = null;
       if (role === "gate") window.gateWorkspace?.clear(true);
       data.replaceChildren();
@@ -170,6 +173,8 @@ login.addEventListener("submit", async (event) => {
 });
 
 logout.addEventListener("click", async () => {
+  notificationSigningOut = true;
+  window.notificationPanel?.clear();
   if (role === "gate") {
     gateSigningOut = true;
     logout.disabled = true;
@@ -196,6 +201,7 @@ logout.addEventListener("click", async () => {
     if (role === "gate") loginPanel.hidden = false;
     showNotice(error.message, true);
   } finally {
+    notificationSigningOut = false;
     if (role === "gate") {
       gateSigningOut = false;
       logout.disabled = false;

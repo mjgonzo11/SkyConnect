@@ -24,14 +24,16 @@ P4-STUDENT-VERIFY-001 independently verified the SC-145542 prototype for Assignm
 
 P5-STUDENT-VERIFY-001 independently verified and accepted the read-only SC-145753 prototype for Assignment 2 §§3.2.1–3.2.3. The student verified Operations visibility, Seat Availability, and Connecting Flights, including a live flight delay reflected in the itinerary, role scoping, and legacy outage recovery. Overall stakeholder coverage remains partial. Rebooking, ticketing, payments, inventory writes, and production airline integration remain outside the implemented scope. See [student verification](TESTING_LOG.md).
 
+Phase 6 implements persistent role-scoped asynchronous in-app notices for SC-126913 and SC-145542. AI-assisted verification covers original-event publication, delivery retries and restart recovery, event-time flight audiences, crew replacements, issue routing, and persistent per-user read state. Historical flight events without a crew snapshot are omitted from private Crew delivery. SC-126688 and SC-145221 now have in-app prototype coverage. Independent Phase 6 verification is pending. SC-145753 retains its accepted read-only Gate scope.
+
 ## Assignment 2 requirements
 
 The titled sections and normative requirement sentences below use the original wording. The workflow column records details from the use-case and sequence diagrams. Assignment 2 does not specify numeric latency, a crew-rule formula or a formal acceptance-test checklist. Proposed tests derive from the documented flows.
 
 | ID and original title | Original requirement description | Planned coverage | Diagram details and verification |
 | --- | --- | --- | --- |
-| SC-126913 · Real-Time Flight Status Update | The system shall provide real-time flight status updates. | **Partial**, P2/P4. Implement flight views, authorized updates, stale-state warnings, and asynchronous alerts. Simulate the external flight feed and passenger delivery. Source refresh on each passenger read is outside the proposal. | §§1.1–1.2.3. Check passenger, crew and operations views, inbound updates, delays/cancellations, gate information, last-saved fallback when the feed is unavailable, update confirmation and failed-alert retry. Confirm the command after commit and show delivery state separately under the approved asynchronous design. |
-| SC-145542 · Manage Crew Scheduling | The system shall automate crew scheduling and provide current schedule and crew availability. | **Partial**, Phase 4. Automatic and manual assignment, availability, issue reporting and review, and fictional rest warnings implemented. Interactive confirmations and asynchronous alert delivery remain pending. | §§2.1–2.2.3. See Phase 4 evidence in the testing log. |
+| SC-126913 · Real-Time Flight Status Update | The system shall provide real-time flight status updates. | **Partial**, Phases 3 and 6. Committed changes appear through polling and durable in-app notices. External feed remains simulated and production real-time delivery is outside verified scope. | §§1.1–1.2.3. See Phase 3 and Phase 6 evidence in the testing log. |
+| SC-145542 · Manage Crew Scheduling | The system shall automate crew scheduling and provide current schedule and crew availability. | **Partial**, Phases 4 and 6. Assignment, availability, issue review and fictional rest warnings now include role-appropriate in-app notices. Separate interactive crew/dispatch confirmation remains pending. | §§2.1–2.2.3. See Phase 4 and Phase 6 evidence in the testing log. |
 | SC-145753 · Gate Agent Management System | The system shall allow Gate agent visibility to operations. | **Partial**, Phase 5. Three read-only views are implemented and independently verified. Seat-upgrade writes, upgrade pools, vouchers and disruption offers remain deferred. | §§3.1–3.2.3. P5-STUDENT-VERIFY-001 covers operational visibility, available and sold-out inventory, itinerary assessment, role scoping and dependency failure. |
 
 ## Assignment 3 crosswalk
@@ -40,13 +42,13 @@ The three shared IDs above map to AD-01/03 for flight and crew and AD-01/04 for 
 
 | ID | Assignment 3 source summary | Proposed coverage and phase | Planned verification |
 | --- | --- | --- | --- |
-| SC-126913 | Real-time flight status update | Partial. Phase 3 prototype coverage independently verified. Phase 6 delivery and alerts pending. | See Assignment 2 row and Phase 3 evidence above |
-| SC-145542 | Automated crew scheduling | Partial, Phase 4 prototype | See Assignment 2 row |
+| SC-126913 | Real-time flight status update | Partial. Phase 3 independently verified. Phase 6 async in-app delivery implemented, student verification pending. | See Assignment 2 row and testing log |
+| SC-145542 | Automated crew scheduling | Partial. Phase 4 independently verified. Phase 6 crew notices implemented, student verification pending. | See Assignment 2 row and testing log |
 | SC-145753 | Gate agent access to operations | Partial, Phase 5 read-only prototype | See Assignment 2 row |
 | SC-126881 | Passenger rebooking | Deferred. Reservation API owns writes | Competing requests for one seat, timeout and idempotent retry if approved |
-| SC-145221 | Crew-rest violation alerts | Fully planned for P3 against simulated rules | Alert on a simulated rest violation before assignment |
+| SC-145221 | Crew-rest violation alerts | Fictional immediate warnings in Phase 4 and role-scoped in-app notices in Phase 6 | Verified prototype persistence and recipient routing in AI-assisted tests |
 | SC-161256 | FAA crew-rest compliance | Simulated in P3 with fictional rules. Regulatory implementation and verification deferred | Test simulated rest thresholds and record limitations |
-| SC-126688 | Passenger delay notifications | Simulated in P2 using a mock notification sink | Affected fixture recipients receive one delivery despite retries |
+| SC-126688 | Passenger delay notifications | Public in-app flight notices implemented in Phase 6 | AI-verified through public edge and duplicate-delivery tests |
 | SC-126371 | Passenger gate assignment visibility | Fully planned for P4 | Gate change appears after the committed event |
 | SC-161845 | Integration with legacy systems | Phase 5 independently running simulated reservations, itinerary and seat inventory HTTP service | Verified simulated reservation and inventory calls. Ticketing, aircraft messaging and maintenance remain future work. |
 | SC-145454 | Offline and limited network operations | Fully planned for the documented limited P5 workflow | Disconnect, show stale data, reconnect and review a draft |
