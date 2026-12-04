@@ -62,6 +62,18 @@ The default 45-minute connection policy compares arrival at the connecting airpo
 
 The Phase 5 regression rerun exposed a Phase 3 manual command failure when consecutive writes used an identical clock tick. Manual commands now rely on their expected version for ordering and preserve a non-decreasing observation timestamp. The external feed retains strict timestamp ordering and the existing version check. This compatibility correction preserves the previously verified transition contract and requires no migration.
 
+Independent student verification corroborated the scoped Gate and legacy boundaries, dynamic operational overlay, and application-level isolation during a local outage and manual restart. Preserve the following observations for later review.
+
+| ID | Observation |
+| --- | --- |
+| P5-OBS-001 | Malformed anonymous itinerary input can return 422 before handler authorization. Valid anonymous input returned 401, and the Gate check occurs before legacy retrieval. Review ordering in Phase 8. |
+| P5-OBS-002 | The configured HTTP transport timeout may not be a strict end-to-end request deadline. |
+| P5-OBS-003 | The fictional connection policy provides a classroom assessment and no actual airline connection guarantee. |
+| P5-OBS-004 | Gate staffing reports assigned slots. Crew rest compliance needs separate validation. |
+| P5-OBS-005 | Some legacy error responses omit explicit `Cache-Control: no-store`. Revisit in Phase 8. |
+| P5-OBS-006 | Legacy readiness checks schema version, bookings and credential availability. It does not check every table. |
+| P5-OBS-007 | Shared Python database helpers and validation contracts create code-level coupling across independently running services. |
+
 ## 1. Proposed application architecture
 
 Use a modular FastAPI backend with server-owned operational rules. Simulate the three deployment environments on loopback using distinct HTTP processes. The private backend owns the databases and event bus. A public FastAPI edge serves the passenger pages and proxies only allowlisted passenger routes to the private backend. Crew and gate agents use thin, server-rendered web screens via the private entry point. The operations thick client is a small Python desktop app with local filtering, a timestamped SQLite snapshot, and an offline draft queue. Every draft requires server validation before it can change operational data.

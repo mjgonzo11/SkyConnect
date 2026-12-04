@@ -1,6 +1,6 @@
 # Project progress
 
-Phases 0–3 are complete. Phase 4 was independently verified under P4-STUDENT-VERIFY-001. The owner approved the Phase 5 implementation scope under P5-IMPLEMENT-001. Phase 5 is implemented and awaits independent student review. Phase 6 has not started.
+Phases 0–5 are complete within the agreed prototype scope. The owner accepted Phase 5 following independent verification in P5-STUDENT-VERIFY-001. Phases 6–10 remain pending. The next planned phase is Phase 6, event bus and notifications.
 
 | Phase | State | Deliverable |
 | --- | --- | --- |
@@ -9,8 +9,9 @@ Phases 0–3 are complete. Phase 4 was independently verified under P4-STUDENT-V
 | 2 | Implemented and independently evaluated | Passenger, crew and gate web clients, Tkinter operations board, basic authentication, role permissions and an HTTP API boundary. Implementation commit `872b6b4fb8678a543587f47455b256d03fe122fe` |
 | 3 | Implemented and independently verified within prototype scope | Flight status commands, simulated feed, polling, atomic audit and pending outbox. Implementation commit `905efb96e80d993e00ae341d1e38c60cd29d9c9d` |
 | 4 | Independently verified and ready for prototype closure | Deterministic scheduling, manual reassignment, concern reporting and review, fictional rest warnings and pending crew events. Implementation commit `ecd96d38c5f6754c9a4b4998c3fa81a22a1b90e4` |
-| 5 | Implemented, independent student review pending | Gate operations, cabin availability, and connecting itinerary assessment via an independent reservation service. Implementation commit `cdda3d7c33fbec953927fd9b5093d0d07095c47f` |
-| Later | Planned | Event delivery, notification retries, historical reporting, offline recovery, monitoring and integration exercises |
+| 5 | Independently verified and accepted within prototype scope | Gate operations, cabin availability and connecting itineraries. Implementation commit `cdda3d7c33fbec953927fd9b5093d0d07095c47f` |
+| 6 | Pending | Event bus and notifications |
+| 7–10 | Pending | Later implementation and integration work |
 
 ### Phase 4 open issues and observations
 
@@ -27,6 +28,8 @@ Phases 0–3 are complete. Phase 4 was independently verified under P4-STUDENT-V
 | P4-OBS-006 | Source review raised possible stale data visibility after failed browser logout. Student reproduction is unconfirmed. Review in Phase 8. |
 
 See [student verification evidence](TESTING_LOG.md) for the migration, authorization, staffing, outage, and test results.
+
+Phase 5 student verification recorded 67 passing tests in 58.71 seconds, all three Gate views, dynamic operational overlay, authorization, legacy outage and restart, and selected database preservation. No blocking Phase 5 defect was identified. The seven Phase 5 observations remain open in the [architecture record](ARCHITECTURE_DECISIONS.md). Earlier desktop, integration and security observations remain open.
 
 ## Open items
 

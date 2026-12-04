@@ -2654,3 +2654,411 @@ The owner authorized the three SC-145753 read-only Gate use cases and the reserv
 Two initial full runs passed 65 tests. A later run exposed an intermittent Phase 3 same-clock manual transition conflict. Corrected manual ordering to use the expected version at the same timestamp and retained strict simulated feed ordering. Added a fixed-clock regression without changing existing assertions. Corrected an invalid Pytest command-line option and the final strict suite passed 67 tests in 36.88 seconds. Also isolated test key configuration from the study environment and wrapped the itinerary table after visual review. The real three-process Chromium exercise verified the Gate functions, result clearing, legacy outage and recovery, and service independence. No corrective owner prompt was received. Independent verification remains pending.
 
 Implementation commit `cdda3d7c33fbec953927fd9b5093d0d07095c47f` is local on main. Staged whitespace and targeted secret-pattern checks passed. No database, service key, credentials file or runtime artifact was staged.
+
+## P5-STUDENT-VERIFY-001 — Phase 5 independent verification and closure, 2026-12-04
+
+### Original prompt
+
+> # P5-STUDENT-VERIFY-001 — Phase 5 Independent Student Verification and Closure
+>
+> Phase 5 implementation has completed independent student verification. Update the project documentation to accurately reflect the following evidence, architectural findings, limitations and acceptance decision.
+>
+> This is a documentation-only task. Do not modify application source code, automated tests, database schemas, fixtures, configuration or dependencies. Do not begin Phase 6.
+>
+> ## 1. Documentation requirements
+>
+> Update the following existing documents while preserving their established organization and tone:
+>
+> - AI_DEVELOPMENT_LOG.md
+> - TESTING_LOG.md
+> - ARCHITECTURE_DECISIONS.md
+> - REQUIREMENTS_TRACEABILITY.md
+> - PROJECT_PROGRESS.md
+>
+> Record this complete prompt verbatim in the AI development log. Clearly distinguish Codex implementation and automated verification from independent student testing and ChatGPT-assisted review.
+>
+> Do not invent test results, measurements, timestamps, screenshots or implementation details.
+>
+> ## 2. Implementation and Git verification
+>
+> The student independently reviewed the Phase 5 implementation commits:
+>
+> - cdda3d7 — Phase 5: Implement Gate workspace and independent legacy integration
+> - d79d2df — Phase 5: Record Gate integration implementation and verification
+>
+> The implementation changed 28 files, with 1,781 insertions and 16 deletions.
+>
+> The student confirmed a clean working tree before verification, with the local branch two commits ahead of origin/main.
+>
+> Git diff whitespace verification passed.
+>
+> The student reviewed the Phase 3 flight status correction introduced during Phase 5. Manual status updates use expected-version ordering when timestamps are equal, while simulated feed observations retain strict timestamp ordering.
+>
+> An independent manual wall-clock rollback test was not performed.
+>
+> ## 3. Previous phase preservation
+>
+> The student inspected the existing Phase 3 and Phase 4 study databases.
+>
+> Both operational databases remained at schema version 3, with integrity checks reporting ok and no foreign key violations.
+>
+> The Phase 3 study database retained its two delayed flights, two flight status audit records and two flight outbox records.
+>
+> The Phase 4 study database retained five crew assignments, five scheduling issues, twelve crew audit records, twelve crew outbox records and nine scheduling receipts.
+>
+> Both historical databases remained at schema version 1 with empty historical tables.
+>
+> These checks establish preservation of selected records and table counts, not complete row-by-row database equality.
+>
+> ## 4. Independent automated testing
+>
+> The student independently executed:
+>
+> .\.venv\Scripts\python.exe -m pytest -v
+>
+> Result: 67 passed in 58.71 seconds.
+>
+> This includes 52 previously collected regression tests and 15 additional Phase 5 tests.
+>
+> Record this separately from Codex's automated test results.
+>
+> ## 5. Isolated study environment
+>
+> The student used the following separate Phase 5 study databases:
+>
+> - var/phase5-study-01/skyconnect/operational.sqlite3
+> - var/phase5-study-01/skyconnect/historical.sqlite3
+> - var/phase5-study-01/legacy/reservations.sqlite3
+>
+> The services ran independently on loopback:
+>
+> - Private SkyConnect API: port 8010
+> - Public passenger edge: port 8011
+> - Legacy reservation API: port 8012
+>
+> The legacy HTTP timeout was configured to two seconds, the fictional minimum connection threshold to 45 minutes and the client refresh interval to five seconds.
+>
+> Legacy and private API health checks passed. The public passenger page returned HTTP 200 using GET.
+>
+> An initial HEAD request returned HTTP 405 because the testing command used an unsupported HTTP method. This was corrected to GET and was not an application defect.
+>
+> Generated passwords and service credentials must not be included in documentation.
+>
+> ## 6. Gate operational visibility
+>
+> The student successfully authenticated as gate.demo and reviewed both Miami flights.
+>
+> SC245 displayed:
+>
+> - MIA to ATL
+> - Gate D22
+> - Scheduled departure of December 10 at 9:30 AM EST
+> - Partially staffed, one of three positions
+>
+> SC371 displayed:
+>
+> - MIA to SJU
+> - Gate D24
+> - Scheduled departure of December 10 at 10:10 AM EST
+> - Unstaffed, zero of three positions
+>
+> The Gate workspace displayed aggregate staffing without exposing individual crew identities.
+>
+> ## 7. Seat availability verification
+>
+> SC245:
+>
+> - Total capacity: 180
+> - Reserved inventory: 144
+> - Available seats: 36
+> - Business: capacity 20, reserved 14, available 6
+> - Economy: capacity 160, reserved 130, available 30
+>
+> SC371:
+>
+> - Total capacity: 160
+> - Reserved inventory: 160
+> - Available seats: 0
+> - Business: capacity 16, reserved 16
+> - Economy: capacity 144, reserved 144
+> - Explicit sold-out message displayed
+>
+> The student independently queried SC245 inventory directly through the authenticated legacy API.
+>
+> A direct authenticated legacy request for demo-999 returned HTTP 404.
+>
+> The student confirmed that changing the selected inventory flight clears the previous lookup result before submitting a new request.
+>
+> The missing inventory test was performed through the API, not through the browser.
+>
+> ## 8. Passenger itinerary and connection assessment
+>
+> The student verified the following fictional booking references through the Gate workspace:
+>
+> - MIA001: sufficient connection under the 45-minute demonstration policy, with exactly 45 minutes.
+> - TIGHT1: connection requires review, with 25 minutes.
+> - MISSED: potentially missed connection, with negative 25 minutes.
+> - NODATA: insufficient information because an applicable time is unavailable.
+> - MIA002: single-segment itinerary with no connecting flights.
+> - MIAGT1: sufficient Miami connection with 110 minutes.
+> - ABSENT: booking not found.
+> - AWAY01: booking not found because it falls outside the permitted Miami scope.
+>
+> The student confirmed that changing a booking reference clears the previous itinerary before submitting another lookup.
+>
+> Failed booking lookups did not continue displaying the previous itinerary.
+>
+> The legacy database inspection subsequently confirmed that AWAY01 exists but contains no Miami segment.
+>
+> ## 9. Dynamic integration verification
+>
+> Using the Operations desktop, the student updated SC245 to delayed with:
+>
+> - Estimated departure: 2026-12-10T15:30:00Z
+> - Reason: Weather hold at Miami
+>
+> The Gate workspace and public passenger interface displayed the updated delayed status and estimated departure of 10:30 AM EST.
+>
+> The original scheduled departure remained 9:30 AM EST.
+>
+> SC371 remained scheduled.
+>
+> A subsequent MIA001 itinerary lookup displayed the delayed SC245 departure but did not fabricate an estimated arrival.
+>
+> The connection assessment correctly reported insufficient information.
+>
+> Exact automatic refresh propagation latency was not independently measured during Phase 5.
+>
+> ## 10. Authorization and isolation
+>
+> The student independently verified:
+>
+> - Anonymous Gate Operations request: HTTP 401.
+> - Anonymous Gate inventory request: HTTP 401.
+> - Public edge Gate Operations request: HTTP 404.
+> - Public edge Gate inventory request: HTTP 404.
+> - Public edge itinerary request: HTTP 404.
+> - Legacy inventory request without credentials: HTTP 401.
+> - Legacy inventory request with an invalid credential: HTTP 401.
+> - Authenticated crew requests to Gate Operations and inventory: HTTP 403.
+> - Authenticated Operations requests to Gate Operations and inventory: HTTP 403.
+> - Authenticated Gate requests to Gate Operations and inventory: HTTP 200.
+> - Anonymous itinerary request with a valid booking reference: HTTP 401.
+>
+> Authenticated itinerary role restrictions were not separately tested manually.
+>
+> Record P5-OBS-001:
+>
+> An initial anonymous itinerary request containing an empty JSON object returned HTTP 422 rather than the anticipated HTTP 401. A second request also returned HTTP 422 because ChatGPT supplied the incorrect field name booking_reference.
+>
+> Source inspection established that the correct field is reference and that FastAPI validates the request model before entering the endpoint function.
+>
+> The corrected anonymous request containing reference MIA001 returned HTTP 401.
+>
+> The endpoint requires the Gate role before retrieving legacy reservation information. No unauthorized reservation information was disclosed.
+>
+> No corrective implementation change was necessary. Authentication and validation ordering may be reconsidered during Phase 8 security hardening.
+>
+> ## 11. Legacy outage verification
+>
+> The student stopped the legacy reservation service while keeping the SkyConnect private API and public passenger edge running.
+>
+> Observed behavior:
+>
+> - Gate Operations remained available.
+> - SC245 remained delayed with its estimated departure, gate, staffing and weather reason.
+> - SC371 seat lookup reported that seat inventory was unavailable from the legacy service.
+> - The unavailable inventory was not incorrectly reported as sold out.
+> - MIA001 lookup reported that the legacy itinerary service was unavailable.
+> - No previous inventory or itinerary result was displayed as a current successful lookup.
+> - The passenger flight board remained available with both flights.
+>
+> This demonstrates application-level fault isolation, loose coupling and graceful degradation within the local prototype.
+>
+> ## 12. Legacy recovery verification
+>
+> The student restarted the legacy reservation service using the existing study environment.
+>
+> After recovery:
+>
+> - SC245 inventory returned 36 available seats.
+> - SC371 inventory returned zero available seats with the sold-out message.
+> - MIA001 itinerary retrieval succeeded.
+> - The connection assessment remained insufficient information because the delayed inbound flight lacked an estimated arrival.
+> - SC245 retained its delayed operational state and weather reason.
+> - Retrieval timestamps showed newly retrieved information.
+>
+> Do not characterize this as production high availability, automatic failover or geographic disaster recovery.
+>
+> ## 13. Targeted source-code review
+>
+> The student retrieved source files for ChatGPT-assisted review, including:
+>
+> - skyconnect/private_api/gate.py
+> - skyconnect/integrations/legacy_adapter.py
+> - skyconnect/integrations/legacy_contract.py
+> - skyconnect/private_api/gate_connections.py
+> - skyconnect/data/gate_views.py
+> - skyconnect/legacy/main.py
+> - skyconnect/legacy/store.py
+> - skyconnect/legacy/schema.sql
+> - skyconnect/integrations/service_key.py
+> - skyconnect/web/assets/gate.js
+>
+> The review confirmed:
+>
+> - Gate-specific role authorization.
+> - Fixed-loopback HTTP communication with the legacy service.
+> - Service credential verification.
+> - Configurable transport timeout and bounded response size.
+> - Shared validated HTTP contracts.
+> - Read-only, parameterized database queries.
+> - Independent legacy database ownership.
+> - Miami-specific itinerary access restrictions.
+> - Server-side connection assessment.
+> - Aggregate operational staffing projections.
+> - Frontend lookup invalidation and stale asynchronous response protection.
+> - Text-based rendering rather than raw HTML injection.
+>
+> An apparently missing closing SQL statement was verified using Get-Content with the Tail option. The closing statement was present.
+>
+> PowerShell displayed some character encoding artifacts, but browser screenshots displayed the corresponding characters correctly. No frontend encoding defect was established.
+>
+> This was a targeted architectural review, not a complete repository or security audit.
+>
+> ## 14. Final independent database inspection
+>
+> All three Phase 5 databases returned integrity ok and zero foreign key violations.
+>
+> Operational database, schema version 3:
+>
+> - airports: 3
+> - crew_assignments: 1
+> - crew_availability: 3
+> - crew_duty_blocks: 1
+> - crew_members: 3
+> - crew_outbox_events: 0
+> - crew_qualifications: 3
+> - crew_scheduling_audit: 0
+> - crew_scheduling_issues: 0
+> - crew_scheduling_receipts: 0
+> - crew_slots: 6
+> - flight_status_audit: 1
+> - flights: 2
+> - gate_assignments: 2
+> - gates: 2
+> - outbox_events: 1
+>
+> Flight state:
+>
+> SC245: delayed, flight version 2, scheduling revision 2, estimated departure 2026-12-10T15:30:00.000000Z.
+>
+> SC371: scheduled, flight version 1, scheduling revision 1, no estimated departure.
+>
+> Flight audit:
+>
+> demo-245, Weather hold at Miami.
+>
+> Historical database, schema version 1:
+>
+> - daily_metrics: 0
+> - export_runs: 0
+> - historical_events: 0
+>
+> Legacy database, schema version 1:
+>
+> - bookings: 7
+> - cabin_inventory: 4
+> - flight_inventory: 7
+> - itinerary_segments: 12
+> - passengers: 1
+>
+> Inventory totals:
+>
+> - SC245: capacity 180, reserved 144, available 36.
+> - SC371: capacity 160, reserved 160, available 0.
+>
+> Booking scope:
+>
+> - AWAY01: one segment, outside Miami scope.
+> - MIA001: two segments, within Miami scope.
+> - MIA002: one segment, within Miami scope.
+> - MIAGT1: two segments, within Miami scope.
+> - MISSED: two segments, within Miami scope.
+> - NODATA: two segments, within Miami scope.
+> - TIGHT1: two segments, within Miami scope.
+>
+> The inspection establishes current database integrity, selected record consistency and separation of persistence responsibilities. It does not establish complete database equality against an earlier snapshot.
+>
+> ## 15. Architectural observations and limitations
+>
+> Preserve the following observations:
+>
+> P5-OBS-002: The configurable HTTP transport timeout is not necessarily a strict end-to-end request deadline.
+>
+> P5-OBS-003: Connection assessments use a fictional classroom policy and are not actual airline connection guarantees.
+>
+> P5-OBS-004: Gate staffing counts indicate assigned positions, not confirmation of crew rest compliance.
+>
+> P5-OBS-005: Some legacy error responses do not explicitly include Cache-Control: no-store. Revisit during Phase 8.
+>
+> P5-OBS-006: Legacy readiness checks the schema version, bookings table and credential, but does not validate every database table.
+>
+> P5-OBS-007: Shared Python database utilities and validation contracts introduce some code-level coupling between independently running services.
+>
+> Retain unresolved observations from previous phases, including clipped desktop status messages and existing integration and security considerations.
+>
+> No blocking Phase 5 defects were identified.
+>
+> ## 16. Requirements traceability and acceptance
+>
+> Update SC-145753 to reflect successful implementation and independent verification of the scoped read-only Gate Agent prototype:
+>
+> - View operations.
+> - View seat availability.
+> - View connecting flights.
+>
+> Retain partial coverage where the original stakeholder requirement extends beyond the implemented prototype.
+>
+> Do not claim that rebooking, ticketing, payments, inventory modifications or production airline integration have been implemented.
+>
+> Preserve the existing traceability for SC-126913 and SC-145542.
+>
+> Record Phase 5 as accepted within the agreed prototype scope, subject to completion of this documentation checkpoint.
+>
+> Phases 0 through 5 should be recorded as complete after the documentation checkpoint. Phases 6 through 10 remain pending.
+>
+> The next planned phase is Phase 6: Event bus and notifications.
+>
+> Do not begin its implementation.
+>
+> ## 17. Git checkpoint
+>
+> Review the documentation changes for consistency and run git diff --check.
+>
+> Confirm that only documentation files were modified.
+>
+> Create one local Git commit with the message:
+>
+> Phase 5: Record independent student verification
+>
+> Use the existing repository-local Git identity.
+>
+> Do not push to GitHub.
+>
+> Report:
+>
+> - Documentation files updated.
+> - Summary of recorded evidence.
+> - Observations and limitations preserved.
+> - Git diff verification result.
+> - Commit hash.
+> - Final working tree status.
+> - Confirmation that no implementation files were modified.
+> - Confirmation that Phase 6 has not started.
+
+### Objective, changes and outcome
+
+Recorded independent student evidence for SC-145753 and the reservation/inventory portion of SC-161845 separately from the earlier Codex verification. Updated the five project records. Recorded 67 student-run tests in 58.71 seconds, scoped source review, prior database preservation, all Gate views, dynamic flight overlay, authorization, outage and restart checks, and selected database counts. The implementation commit shows 28 files, 1,779 insertions and 16 deletions. The prompt's reported 1,781 insertions are preserved verbatim above.
+
+P5-OBS-001 records the student's request correction from invalid JSON inputs to the valid reference field, which confirmed HTTP 401 for anonymous access. No implementation correction or additional owner prompt was required. This documentation pass did not rerun application tests. Phase 5 was accepted within the agreed prototype scope. Phase 6 remains pending.
