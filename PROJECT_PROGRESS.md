@@ -1,6 +1,6 @@
 # Project progress
 
-Phases 0–3 are complete. Phase 3 was independently verified within the prototype scope under P3-STUDENT-VERIFY-001. The owner authorized Phase 4 in P4-IMPLEMENT-001. Independent Phase 4 verification and Phase 5 approval are pending.
+Phases 0–3 are complete. Phase 4 was independently verified and is ready for closure within the approved prototype scope under P4-STUDENT-VERIFY-001. Phase 5 approval is pending.
 
 | Phase | State | Deliverable |
 | --- | --- | --- |
@@ -8,7 +8,23 @@ Phases 0–3 are complete. Phase 3 was independently verified within the prototy
 | 1 | Implemented and independently verified by the student on 2026-12-03 | FastAPI health, configuration, two SQLite stores, Miami fixtures and test suite. Implementation commit `6176f3f230fc49dd42f6411126d1c3242714e258` |
 | 2 | Implemented and independently evaluated | Passenger, crew and gate web clients, Tkinter operations board, basic authentication, role permissions and an HTTP API boundary. Implementation commit `872b6b4fb8678a543587f47455b256d03fe122fe` |
 | 3 | Implemented and independently verified within prototype scope | Flight status commands, simulated feed, polling, atomic audit and pending outbox. Implementation commit `905efb96e80d993e00ae341d1e38c60cd29d9c9d` |
-| 4 | Implemented, independent student verification pending | Deterministic scheduling, manual reassignment, concern reporting and review, fictional rest warnings and pending crew events. Implementation commit `ecd96d38c5f6754c9a4b4998c3fa81a22a1b90e4` |
+| 4 | Independently verified and ready for prototype closure | Deterministic scheduling, manual reassignment, concern reporting and review, fictional rest warnings and pending crew events. Implementation commit `ecd96d38c5f6754c9a4b4998c3fa81a22a1b90e4` |
+
+### Phase 4 open issues and observations
+
+| ID | Student observation and follow-up |
+| --- | --- |
+| P4-ISSUE-001 | Desktop warning, issue and review-note text can be clipped. |
+| P4-ISSUE-002 | Operations candidate availability uses UTC. The Crew browser uses Miami local time. |
+| P4-ISSUE-003 | The previous scheduling concern confirmation remains visible after reassignment. |
+| P4-OBS-001 | Only populated scheduling windows retain staffing during an outage. A newly opened window requires the API. |
+| P4-OBS-002 | Sequential deterministic scheduling does not optimize across all flights. |
+| P4-OBS-003 | Delay changes the proposed duty interval. Existing assignments keep stored intervals. Review during integration testing. |
+| P4-OBS-004 | Administrative issue resolution records a decision. Verifying the underlying correction requires separate evidence. |
+| P4-OBS-005 | Desktop controls stay available during connectivity failures. Writes still require backend confirmation. |
+| P4-OBS-006 | Source review raised possible stale data visibility after failed browser logout. Student reproduction is unconfirmed. Review in Phase 8. |
+
+See [student verification evidence](TESTING_LOG.md) for the migration, authorization, staffing, outage, and test results.
 | Later | Planned | Automated crew scheduling, gate/legacy workflows, historical reporting, offline recovery, monitoring and the Miami disruption demo |
 
 ## Open items

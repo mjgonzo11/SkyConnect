@@ -1951,3 +1951,237 @@ P4-IMPLEMENT-001 authorizes the SC-145542 scheduler, issue reporting and immedia
 The original 39 regressions passed in 18.75 seconds. The full strict suite passed 52 tests and the final retest passed all 52 in 40.73 seconds. A live Tk and Chromium test exercised automatic full and partial staffing, a rest warning, the reported issue and its resolution, reassignment and outage retention. Reviewed the Crew browser screenshot. Used the existing Tcl/Tk workaround. Adjusted replay display so the desktop fetches the latest board instead of presenting the original receipt as current, then repeated live and automated verification. No corrective owner prompt was received. Independent student verification remains pending.
 
 Implementation commit `ecd96d38c5f6754c9a4b4998c3fa81a22a1b90e4` is local on main. The staged whitespace and targeted secret-pattern checks passed. No local database, feed key, credentials file or runtime artifacts were tracked.
+
+## P4-STUDENT-VERIFY-001 — Independent student verification and Phase 4 closure, 2026-12-04
+
+### Original prompt
+
+> # P4-STUDENT-VERIFY-001 — Independent Student Verification and Phase 4 Closure
+>
+> Phase 4 independent student verification has been completed. Review the existing repository documentation and record the following verified results.
+>
+> This is a documentation-only task. Do not modify application source code, database schemas, test implementations or existing architectural behavior. Do not begin Phase 5.
+>
+> ## 1. Independent automated testing
+>
+> The student independently executed:
+>
+> `.\.venv\Scripts\python.exe -m pytest -v`
+>
+> Actual result: 52 passed in 42.36 seconds.
+>
+> This includes 39 previously collected tests and 13 additional Phase 4 tests.
+>
+> Distinguish these student-executed results from earlier Codex-executed tests.
+>
+> ## 2. Database migration verification
+>
+> The student independently inspected the Phase 3 operational database before and after migration from schema version 2 to version 3.
+>
+> Verified:
+>
+> - Existing table counts were preserved.
+> - Previously recorded flight status values, audit records and pending flight events were preserved.
+> - Database integrity check returned ok.
+> - Foreign key check returned no violations.
+> - Four new crew scheduling tables were initially empty.
+> - Historical database remained at schema version 1.
+> - A backup was created in `var\backup-before-v3-20261204-012041`.
+> - SHA-256 hashes matched for all six copied database and associated WAL/SHM files.
+>
+> Do not claim complete row-by-row equality because the student verified counts and selected record values rather than every stored field.
+>
+> ## 3. Independent functional verification
+>
+> The student used a separate fictional Miami demonstration environment:
+>
+> `var\phase4-study-01`
+>
+> Prototype policies:
+>
+> - Minimum rest: 10 hours.
+> - Maximum continuous duty: 12 hours.
+> - Refresh interval: 5 seconds.
+>
+> The student verified the following through the Operations desktop and Crew browser:
+>
+> - Existing Captain Rowan assignment was preserved during automatic scheduling.
+> - Rowan's insufficient rest warning was displayed.
+> - Rowan submitted a scheduling concern regarding conflicting report time.
+> - Operations acknowledged and resolved the concern.
+> - Crew browser displayed the updated issue states and review notes.
+> - SC245 automatic scheduling filled all three positions.
+> - SC371 automatic scheduling filled one of four positions and created three staffing shortage issues.
+> - Candidate rejection reasons included missing qualifications, insufficient availability, overlapping duties and excessive continuous duty.
+> - Repeating automatic scheduling did not create duplicate unresolved shortage issues.
+> - Manual reassignment to Captain Cedar was rejected because of overlapping duty.
+> - Manual reassignment to eligible Captain Vale succeeded.
+> - Rowan's original assignment was preserved as inactive.
+> - The rest violation issue was explicitly resolved after the corrective reassignment.
+> - Rowan's Crew browser displayed no current assignments, preserved availability and both resolved issues.
+>
+> ## 4. Independent authorization verification
+>
+> The student independently tested REST endpoints using PowerShell.
+>
+> Verified:
+>
+> - Anonymous Operations scheduling board request returned HTTP 401.
+> - Anonymous Crew schedule request returned HTTP 401.
+> - Private scheduling route through the public edge returned HTTP 404.
+> - Public flight endpoint returned HTTP 200 without private crew scheduling information.
+> - Crew account successfully retrieved its own schedule.
+> - Crew account received HTTP 403 when requesting the Operations scheduling board.
+> - Crew account received HTTP 403 when attempting automated scheduling.
+> - Gate agent account received HTTP 403 when requesting the Operations scheduling board.
+> - Gate agent account received HTTP 403 when requesting the Crew schedule.
+> - Operations account successfully retrieved the scheduling board.
+> - Operations account received HTTP 403 when requesting the Crew-specific schedule endpoint.
+>
+> Record the PowerShell credential prompt workaround using Read-Host -AsSecureString instead of Get-Credential. No application changes were required.
+>
+> Do not record passwords, session cookies or authentication tokens.
+>
+> ## 5. Independent database verification
+>
+> The student performed read-only SQLite inspection of the Phase 4 study database.
+>
+> Actual results:
+>
+> - Operational schema version: 3.
+> - Integrity: ok.
+> - Foreign key violations: none.
+> - SC245: scheduled, flight version 1, scheduling revision 7.
+> - SC371: scheduled, flight version 1, scheduling revision 2.
+> - Crew assignment records: 5.
+> - Active assignments: 4.
+> - Inactive historical assignments: 1.
+> - Scheduling issues: 5.
+> - Resolved issues: 2.
+> - Open staffing shortage issues: 3.
+> - Duplicate unresolved issues: 0.
+> - Scheduling audit records: 12.
+> - Mutation receipts: 9.
+> - Successful HTTP 200 receipts: 8.
+> - Rejected HTTP 409 receipts: 1.
+> - Crew outbox events: 12.
+> - All crew outbox events pending.
+> - Existing flight outbox records in this fresh study environment: 0.
+>
+> Confirmed staffing:
+>
+> SC245: Captain Vale, First Officer Linden and Cabin Crew Aspen.
+>
+> SC371: Captain Cedar, with three unfilled positions.
+>
+> The 12 audit records had corresponding crew outbox events with matching action types and audit identifiers.
+>
+> The audit included three assignment creations, one assignment change, four scheduling issue reports, one acknowledgement, two resolutions and one rest violation detection.
+>
+> Do not claim that every stored JSON payload was independently inspected.
+>
+> ## 6. Outage and restart verification
+>
+> The student independently stopped the private API while leaving client applications open.
+>
+> Verified:
+>
+> - Operations flight board retained previously retrieved flights and displayed a connection warning.
+> - Crew browser retained availability, assignment state, resolved issues and review notes.
+> - A newly opened Operations scheduling window displayed a connection warning but had no retrieved staffing information.
+> - After restarting the private API without reseeding, both flights retained their staffing and issue states.
+> - Crew browser successfully retrieved its persisted information after recovery.
+> - During a second outage, an already populated Operations scheduling window retained all three SC245 assignments and both resolved issues while displaying a connection warning.
+>
+> Distinguish temporary client memory retention from durable backend database persistence.
+>
+> Do not claim persistent offline client storage, offline mutation support, production high availability or successful asynchronous event delivery.
+>
+> ## 7. Source-code architecture review
+>
+> The student supplied source-code outputs for review with ChatGPT.
+>
+> Reviewed areas included:
+>
+> - Crew scheduling REST endpoints and role-specific views.
+> - Authentication and session handling.
+> - Operational v3 migration.
+> - Crew eligibility and interval rules.
+> - Scheduling transactions and request receipts.
+> - Audit and crew outbox creation.
+> - Operations desktop scheduling workspace.
+> - Browser workspace behavior.
+>
+> The review confirmed deterministic server-side candidate selection, role restrictions, independent scheduling revisions, preservation of assignment history, issue lifecycle management, temporary client data retention and server-confirmed mutations.
+>
+> This was a targeted source review, not an exhaustive repository security audit.
+>
+> ## 8. Outstanding issues and architectural observations
+>
+> Preserve these items for later review:
+>
+> - P4-ISSUE-001: Desktop warning, issue and review-note text clipping.
+> - P4-ISSUE-002: Operations candidate availability uses UTC while the Crew browser uses Miami local time.
+> - P4-ISSUE-003: Previous scheduling concern confirmation remains visible after reassignment.
+> - P4-OBS-001: Temporary staffing retention is scoped to a populated scheduling window; a newly opened window requires backend access.
+> - P4-OBS-002: Sequential deterministic scheduling does not globally optimize assignments across all flights.
+> - P4-OBS-003: Flight delays change proposed duty intervals, but existing assignments retain stored duty intervals. Review during integration testing.
+> - P4-OBS-004: Administrative issue resolution does not independently establish that the underlying cause has been corrected.
+> - P4-OBS-005: Desktop scheduling controls remain available during connection failures, although mutations require backend confirmation.
+> - P4-OBS-006: Source review indicates that failed browser logout during an outage may leave previously retrieved information visible. Not independently reproduced. Review during Phase 8.
+>
+> Do not silently fix these items or classify untested observations as reproduced defects.
+>
+> ## 9. Requirements traceability
+>
+> Update SC-145542 and its associated automated scheduling, scheduling issue and crew rest warning workflows.
+>
+> Mark implemented and independently verified prototype functionality accurately.
+>
+> Retain partial coverage where asynchronous notifications, broader integration or production capabilities remain outstanding.
+>
+> Crew policies are fictional classroom prototype rules, not certified aviation regulatory compliance.
+>
+> ## 10. Documentation and Git
+>
+> Update the existing documentation as appropriate:
+>
+> - AI_DEVELOPMENT_LOG.md
+> - ARCHITECTURE_DECISIONS.md
+> - TESTING_LOG.md
+> - REQUIREMENTS_TRACEABILITY.md
+> - PROJECT_PROGRESS.md
+>
+> Preserve existing historical entries and record this prompt verbatim in the AI development log.
+>
+> Record Phase 4 as independently verified and ready for closure within the approved prototype scope, with the documented limitations remaining open.
+>
+> Review the documentation diff and run git diff --check.
+>
+> Create a local documentation-only commit with the message:
+>
+> `Phase 4: Record independent student verification`
+>
+> Use the existing verified repository-local Git identity.
+>
+> Report:
+>
+> - Documentation files modified.
+> - Verification results recorded.
+> - Outstanding issues and observations.
+> - Git diff summary.
+> - Commit hash.
+> - Git status.
+> - Any blockers or discrepancies.
+>
+> Do not fabricate additional test results.
+>
+> Do not push to GitHub.
+>
+> Do not begin Phase 5.
+>
+> Stop after completing the documentation checkpoint and wait for student approval.
+
+### Objective, changes and outcome
+
+Recorded independent prototype verification for SC-145542, separately from Codex implementation checks. Updated this log, ARCHITECTURE_DECISIONS.md, TESTING_LOG.md, REQUIREMENTS_TRACEABILITY.md and PROJECT_PROGRESS.md. Preserved the student-reported 52 passing tests in 42.36 seconds, migration and backup evidence, workflow and role checks, database counts and durable restart evidence. Recorded the scoped ChatGPT-assisted source review and the open issues and observations. No subsequent corrective prompt was received. This documentation pass did not rerun application tests or change application source. Phase 4 is ready for prototype closure. Phase 5 awaits approval.
