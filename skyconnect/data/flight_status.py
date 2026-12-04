@@ -53,11 +53,16 @@ def update_flight(path: Path, flight_id: str, command: dict, source: str, actor:
             raise UpdateError(409, "Flight version is stale. Refresh and review the confirmed flight.")
 
         now = utc_text(datetime.now(UTC))
-        observed = command.get("observed_at_utc") or now
-        if observed > now:
-            raise UpdateError(422, "Observation time cannot be in the future.")
-        if flight["status_observed_at_utc"] and observed <= flight["status_observed_at_utc"]:
-            raise UpdateError(409, "Observation predates or matches the last accepted update.")
+        previous_observation = flight["status_observed_at_utc"]
+        observed = command.get("observed_at_utc")
+        if observed is None:
+            # The expected version orders manual commands even when the wall clock does not advance.
+            observed = max(now, previous_observation or now)
+        else:
+            if observed > now:
+                raise UpdateError(422, "Observation time cannot be in the future.")
+            if previous_observation and observed <= previous_observation:
+                raise UpdateError(409, "Observation predates or matches the last accepted update.")
         status, estimate = command["status"], command["estimated_departure_utc"]
         if status != flight["status"] and status not in TRANSITIONS[flight["status"]]:
             raise UpdateError(409, f"Cannot change {flight['status']} to {status}.")

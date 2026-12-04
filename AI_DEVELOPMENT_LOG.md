@@ -2185,3 +2185,470 @@ Implementation commit `ecd96d38c5f6754c9a4b4998c3fa81a22a1b90e4` is local on mai
 ### Objective, changes and outcome
 
 Recorded independent prototype verification for SC-145542, separately from Codex implementation checks. Updated this log, ARCHITECTURE_DECISIONS.md, TESTING_LOG.md, REQUIREMENTS_TRACEABILITY.md and PROJECT_PROGRESS.md. Preserved the student-reported 52 passing tests in 42.36 seconds, migration and backup evidence, workflow and role checks, database counts and durable restart evidence. Recorded the scoped ChatGPT-assisted source review and the open issues and observations. No subsequent corrective prompt was received. This documentation pass did not rerun application tests or change application source. Phase 4 is ready for prototype closure. Phase 5 awaits approval.
+
+## P5-IMPLEMENT-001 — Gate Agent Management and Legacy API Integration, 2026-12-04
+
+### Original prompt
+
+> # P5-IMPLEMENT-001 — Gate Agent Management and Legacy API Integration
+>
+> The student has approved Phase 5 implementation for the SkyConnect Smart Flight Operations Management System.
+>
+> Implement Phase 5 within the following approved scope. Preserve all existing Phase 0–4 functionality, architectural decisions, documentation and verification evidence.
+>
+> ## 1. Baseline verification
+>
+> Before modifying any files:
+>
+> - Read AGENTS.md and all existing project documentation.
+> - Inspect the repository structure and existing implementation.
+> - Verify Git status and current branch.
+> - Confirm the Phase 4 baseline.
+> - Execute the existing automated test suite.
+> - Expected baseline: 52 passing tests.
+> - Record actual results rather than assuming success.
+>
+> If unexpected baseline failures or conflicting uncommitted changes exist, stop and report them before proceeding.
+>
+> ## 2. Requirements alignment
+>
+> Phase 5 addresses requirement SC-145753:
+>
+> The system shall allow Gate agent visibility to operations.
+>
+> Implement the three high-priority use cases identified in Assignment 2:
+>
+> - 3.2.1 View Operations.
+> - 3.2.2 View Seat Availability.
+> - 3.2.3 View Connecting Flights.
+>
+> The objective is to provide gate agents with operational information and passenger assistance tools without requiring constant communication with Operations personnel.
+>
+> Do not introduce unrelated requirements or claim complete satisfaction of requirements outside the implemented scope.
+>
+> ## 3. Architecture
+>
+> Preserve the existing hybrid software architecture:
+>
+> - Client-server architecture.
+> - Event-driven architecture.
+> - API-based integration.
+>
+> Phase 5 specifically introduces an independently running legacy reservation and inventory service.
+>
+> Preserve the simulated hybrid cloud architecture:
+>
+> - Public passenger edge.
+> - Private SkyConnect backend and employee applications.
+> - Simulated on-premises legacy system.
+>
+> Use the following local service ports:
+>
+> - SkyConnect private API: 8010.
+> - Public passenger edge: 8011.
+> - Legacy API: 8012.
+>
+> These are simulated architectural boundaries, not actual cloud deployments or production network isolation.
+>
+> Do not introduce vendor-specific cloud services.
+>
+> ## 4. Independent legacy system
+>
+> Implement a separate FastAPI application representing an existing airline reservation and inventory system.
+>
+> The legacy service must:
+>
+> - Run independently from the SkyConnect private backend.
+> - Own its own SQLite database.
+> - Have independent initialization and fictional fixture commands.
+> - Provide versioned REST endpoints.
+> - Provide health endpoints.
+> - Support authenticated service-to-service requests.
+> - Continue operating independently when the SkyConnect backend is stopped.
+>
+> The legacy database should contain the necessary fictional records for:
+>
+> - Passengers.
+> - Booking references.
+> - Flight inventory.
+> - Cabin inventory.
+> - Itinerary segments.
+> - Connecting flights.
+>
+> Use stable identifiers to associate legacy flight records with SkyConnect operational flights.
+>
+> Do not copy the complete operational database into the legacy database.
+>
+> ## 5. Data ownership and integration boundaries
+>
+> SkyConnect remains authoritative for its operational flight status, gate assignments and crew scheduling information.
+>
+> The legacy system remains authoritative for passenger bookings, itinerary records and seat inventory.
+>
+> SkyConnect must retrieve legacy information exclusively through the legacy REST API.
+>
+> Do not:
+>
+> - Open the legacy SQLite database from the SkyConnect private backend.
+> - Import legacy database repositories into the SkyConnect operational application.
+> - Allow the browser to directly access the legacy service.
+> - Expose legacy service credentials to browser clients.
+> - Replicate passenger booking records into the operational database.
+>
+> The legacy service must not directly query the SkyConnect operational database.
+>
+> Document these ownership boundaries.
+>
+> ## 6. Legacy integration adapter
+>
+> Implement a dedicated integration adapter within the SkyConnect private backend.
+>
+> The adapter should:
+>
+> - Use a configurable legacy service address.
+> - Use configurable service authentication.
+> - Apply bounded HTTP request timeouts.
+> - Validate legacy response structures.
+> - Handle connection failures.
+> - Handle malformed or unexpected responses.
+> - Distinguish missing records from service unavailability.
+> - Prevent internal exception details from reaching browser clients.
+>
+> Use a fixed configured service destination rather than accepting arbitrary upstream URLs from users.
+>
+> Do not implement unbounded retries or hold an operational database transaction open while waiting for a legacy HTTP response.
+>
+> Preserve the existing application conventions and dependencies where practical.
+>
+> ## 7. View Operations
+>
+> Enhance the existing Gate agent browser rather than creating an unrelated application.
+>
+> Provide a flight selection and operational detail interface displaying appropriate information such as:
+>
+> - Flight number.
+> - Origin and destination.
+> - Scheduled departure.
+> - Estimated departure.
+> - Current flight status.
+> - Current gate.
+> - Operational delay reason, where available.
+> - Aggregate crew staffing status.
+> - Last confirmed update or retrieval timestamp.
+>
+> Reuse existing authoritative operational records.
+>
+> Gate agents may view relevant operational information but must not gain permission to modify flight status or crew assignments.
+>
+> Do not expose individual crew availability, private scheduling concerns or unnecessary employee information.
+>
+> Preserve existing flight status polling and refresh behavior.
+>
+> ## 8. View Seat Availability
+>
+> Allow an authenticated Gate agent to select a flight and retrieve its seat inventory through SkyConnect.
+>
+> The backend must retrieve the information from the legacy API.
+>
+> Display:
+>
+> - Selected flight.
+> - Total seat capacity.
+> - Unavailable or occupied inventory.
+> - Available seats.
+> - Availability by cabin.
+> - Data source.
+> - Retrieval timestamp.
+>
+> Define the fictional inventory semantics clearly. Do not describe reserved inventory as physical onboard occupancy unless the fixture actually represents that information.
+>
+> Ensure inventory totals are internally consistent.
+>
+> Distinguish a sold-out flight from an unavailable legacy service.
+>
+> The interface is read-only. Do not implement seat reservations, seat assignment changes or inventory mutations.
+>
+> ## 9. View Connecting Flights
+>
+> Allow an authenticated Gate agent to enter a fictional booking reference and retrieve the associated itinerary.
+>
+> Display only information necessary to assist the passenger:
+>
+> - Booking reference.
+> - Minimal fictional passenger identification, if needed.
+> - Ordered itinerary segments.
+> - Flight numbers.
+> - Origin and destination.
+> - Scheduled departure and arrival.
+> - Estimated times when authoritative information exists.
+> - Connection airport.
+> - Connecting flight status and gate when available.
+> - Connection warning or assessment.
+>
+> Combine legacy itinerary information with current SkyConnect operational information for matching flights.
+>
+> For flights outside SkyConnect's operational scope, clearly identify legacy-sourced information.
+>
+> Do not fabricate current flight information when an authoritative source is unavailable.
+>
+> Restrict lookup to bookings relevant to the fictional Miami pilot.
+>
+> Do not implement unrestricted passenger searches or passenger directory listings.
+>
+> Do not implement rebooking, ticket changes, refunds, payments or passenger record modifications.
+>
+> ## 10. Connection risk assessment
+>
+> Implement a simple deterministic, server-side connection assessment.
+>
+> Use configurable fictional prototype policies, such as a minimum connection interval of 45 minutes.
+>
+> Distinguish:
+>
+> - Connection appears sufficient.
+> - Connection requires review.
+> - Connection is potentially missed.
+> - Connection cannot be assessed with available information.
+>
+> Use arrival and departure timestamps at the connection airport.
+>
+> Do not compare inbound departure time directly against connecting departure time.
+>
+> Where an inbound delay exists but no authoritative estimated arrival is available, either:
+>
+> - Calculate a clearly labeled projected arrival using an explicitly documented fictional assumption; or
+> - Mark the connection assessment as uncertain.
+>
+> Do not present a projected arrival as confirmed airline data.
+>
+> Handle cancelled flights, missing timestamps, invalid itinerary ordering and unavailable operational information appropriately.
+>
+> These are classroom demonstration policies, not actual airline connection guarantees.
+>
+> ## 11. Failure handling and resilience
+>
+> The Gate agent operational flight board must remain usable when the legacy service is unavailable.
+>
+> Seat availability and connecting flight requests should fail independently.
+>
+> Provide clear messages distinguishing:
+>
+> - Legacy service unavailable.
+> - Flight inventory not found.
+> - Booking not found.
+> - No connecting flights.
+> - Invalid booking reference.
+> - Insufficient information for connection assessment.
+>
+> Do not represent unavailable inventory as zero available seats.
+>
+> Do not represent a failed itinerary request as a passenger having no connecting flights.
+>
+> Prevent stale information from one flight or booking being displayed as information for another.
+>
+> If previously retrieved information is retained, clearly label it as stale and associate it with the original flight or booking.
+>
+> Do not persist private booking information in browser local storage.
+>
+> ## 12. Authorization and security
+>
+> Reuse the existing authentication and role authorization architecture.
+>
+> Require the Gate role for the new Gate-specific endpoints.
+>
+> Verify:
+>
+> - Anonymous requests are rejected.
+> - Crew accounts cannot access Gate-specific passenger or inventory information.
+> - Operations accounts do not automatically receive Gate-specific access unless an existing approved requirement explicitly authorizes it.
+> - The public passenger edge does not expose private booking or inventory endpoints.
+> - The legacy API rejects missing or invalid service credentials.
+>
+> Keep service credentials outside source control.
+>
+> Provide a documented local credential initialization process consistent with existing project practices.
+>
+> Do not log passwords, service credentials, authentication tokens or complete passenger records.
+>
+> Use no-store response headers for private passenger information.
+>
+> Clear private booking information on logout and authorization failure.
+>
+> Do not claim production-grade authentication, encryption or network isolation.
+>
+> ## 13. Database compatibility
+>
+> Preserve existing operational and historical databases.
+>
+> Prefer implementing Phase 5 without modifying the operational schema unless a demonstrated requirement makes a migration necessary.
+>
+> If an operational migration is required, explain the reason, implement a versioned migration and provide migration preservation tests.
+>
+> Do not reset existing databases.
+>
+> Use a separate legacy schema and initialization mechanism.
+>
+> Preserve all existing Phase 3 flight audit and outbox records and Phase 4 crew scheduling records.
+>
+> Do not modify the existing outbox delivery behavior. Event distribution remains Phase 6 work.
+>
+> ## 14. Fictional demonstration fixtures
+>
+> Create reproducible fictional Miami fixtures compatible with existing SC245 and SC371 flights.
+>
+> Include scenarios demonstrating:
+>
+> - Available seat inventory.
+> - A sold-out flight.
+> - Multiple cabin inventory categories.
+> - A booking with a valid connecting itinerary.
+> - A booking without a connection.
+> - A connection requiring review.
+> - A potentially missed connection.
+> - An unknown booking reference.
+> - Missing or incomplete connection information.
+> - Legacy service unavailability.
+>
+> Use fictional passengers and booking references only.
+>
+> Provide a dedicated Phase 5 study environment initialization procedure.
+>
+> Do not overwrite the existing Phase 3 or Phase 4 student verification databases.
+>
+> Document actual fixture identifiers, expected values and demonstration commands so the student can independently reproduce the results.
+>
+> ## 15. User interface
+>
+> Maintain the existing SkyConnect visual style.
+>
+> Organize the Gate agent workspace into three clearly distinguishable functions:
+>
+> - Operations.
+> - Seat Availability.
+> - Connecting Flights.
+>
+> Use readable tables, clear status messages and accessible controls.
+>
+> Display timestamps consistently and identify the timezone.
+>
+> Use Miami local time for the Miami operational workspace. Clearly identify the timezone for connecting airport information where applicable.
+>
+> Prevent overlapping lookup requests or outdated responses from replacing more recent user selections.
+>
+> Preserve existing Passenger, Crew and Operations interfaces.
+>
+> Do not silently modify previously documented Phase 4 issues outside the approved Phase 5 scope.
+>
+> ## 16. Automated testing
+>
+> Preserve the existing 52 automated tests.
+>
+> Add meaningful Phase 5 tests covering:
+>
+> - Independent legacy database initialization.
+> - Legacy service authentication.
+> - Valid inventory retrieval.
+> - Sold-out inventory.
+> - Unknown flight inventory.
+> - Valid booking and ordered itinerary retrieval.
+> - Unknown booking reference.
+> - Booking without a connection.
+> - Miami pilot booking scope.
+> - Connection assessment and timestamp boundaries.
+> - Delayed and cancelled flight scenarios.
+> - Missing arrival information.
+> - Operational and legacy data ownership.
+> - Role authorization.
+> - Public edge isolation.
+> - Legacy timeout and connection failure.
+> - Malformed legacy responses.
+> - Operational board availability during legacy failure.
+> - Existing database preservation.
+>
+> Include actual HTTP integration testing between independently running services, rather than relying exclusively on mocked adapter responses.
+>
+> Where browser automation is available, verify the three Gate workspace functions and relevant failure states.
+>
+> Use isolated test databases and fictional credentials.
+>
+> Do not modify existing assertions merely to make regression tests pass.
+>
+> Run the complete test suite and report actual collected test counts, passed tests, failures and execution time.
+>
+> Distinguish automated tests, live integration tests and manual observations.
+>
+> ## 17. Documentation and traceability
+>
+> Update:
+>
+> - AI_DEVELOPMENT_LOG.md
+> - ARCHITECTURE_DECISIONS.md
+> - TESTING_LOG.md
+> - REQUIREMENTS_TRACEABILITY.md
+> - PROJECT_PROGRESS.md
+> - README.md
+>
+> Record this prompt verbatim under P5-IMPLEMENT-001.
+>
+> Document:
+>
+> - Approved scope.
+> - Implementation decisions.
+> - Files created and modified.
+> - Legacy API contracts.
+> - Data ownership boundaries.
+> - Service startup instructions.
+> - Credential initialization instructions.
+> - Fictional demonstration fixtures.
+> - Test commands and actual results.
+> - Errors encountered and corrective actions.
+> - Remaining limitations.
+> - Independent student verification instructions.
+>
+> Update SC-145753 and its three associated use cases accurately.
+>
+> Do not mark independent student verification complete.
+>
+> Preserve all previous documentation and outstanding Phase 4 observations.
+>
+> ## 18. Git and stopping conditions
+>
+> Use the existing repository-local Git identity.
+>
+> Review all changes and run git diff --check.
+>
+> Create appropriate local implementation and documentation commits consistent with the previous phase structure.
+>
+> Do not push to GitHub.
+>
+> Do not begin Phase 6.
+>
+> Stop after Phase 5 implementation, automated testing and documentation.
+>
+> Report:
+>
+> 1. Implementation summary.
+> 2. New and modified files.
+> 3. Legacy API endpoints.
+> 4. Database schema and migration changes, if any.
+> 5. Actual automated test results.
+> 6. Live integration verification results.
+> 7. Known issues and limitations.
+> 8. Exact commands for independent student verification.
+> 9. Git commit hashes.
+> 10. Git status.
+> 11. Any deviations from the approved scope.
+>
+> Wait for student review before declaring Phase 5 complete.
+
+### Baseline
+
+Clean main matched origin/main at c0cd7088f2c0af92be689f0491094a82fb1b988f. The strict suite passed 52 tests in 26.59 seconds before any file edits.
+
+### Objective, implementation and affected files
+
+The owner authorized the three SC-145753 read-only Gate use cases and the reservation portion of SC-161845. Added skyconnect/legacy for the independent schema, fixtures, key CLI and HTTP service, skyconnect/integrations for the adapter and payload contracts, a Gate data projection, private Gate and connection routes, the browser Gate module, and tests/test_gate_legacy.py. Updated configuration, API registration, browser shell and styles, packaging and the six project documents. The operational and historical schemas, existing verification databases, and event behavior were preserved.
+
+### Verification and corrections
+
+Two initial full runs passed 65 tests. A later run exposed an intermittent Phase 3 same-clock manual transition conflict. Corrected manual ordering to use the expected version at the same timestamp and retained strict simulated feed ordering. Added a fixed-clock regression without changing existing assertions. Corrected an invalid Pytest command-line option and the final strict suite passed 67 tests in 36.88 seconds. Also isolated test key configuration from the study environment and wrapped the itinerary table after visual review. The real three-process Chromium exercise verified the Gate functions, result clearing, legacy outage and recovery, and service independence. No corrective owner prompt was received. Independent verification remains pending.

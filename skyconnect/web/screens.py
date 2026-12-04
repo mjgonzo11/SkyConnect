@@ -23,6 +23,7 @@ def install_screens(app: FastAPI, roles: tuple[str, ...], refresh_seconds: int) 
     for role in roles:
         path, title, description = SCREENS[role]
         page = (template.replace("{{role}}", role)
+                .replace("{{gate_script}}", '<script src="/assets/gate.js" defer></script>' if role == "gate" else "")
                 .replace("{{refresh_seconds}}", str(refresh_seconds))
                 .replace("{{title}}", title)
                 .replace("{{description}}", description)

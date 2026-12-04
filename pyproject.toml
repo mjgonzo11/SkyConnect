@@ -16,6 +16,7 @@ include = ["skyconnect*"]
 
 [tool.setuptools.package-data]
 "skyconnect.data" = ["sql/*.sql"]
+"skyconnect.legacy" = ["schema.sql"]
 "skyconnect.web" = ["index.html", "assets/*.css", "assets/*.js"]
 
 [tool.pytest.ini_options]

@@ -6,6 +6,7 @@
   <title>{{title}} | SkyConnect</title>
   <link rel="stylesheet" href="/assets/styles.css">
   <script src="/assets/workspace.js" defer></script>
+  {{gate_script}}
 </head>
 <body data-role="{{role}}" data-refresh-seconds="{{refresh_seconds}}">
   <header class="topbar">
@@ -40,7 +41,35 @@
           <button id="logout" class="secondary" type="button" hidden>Sign out</button>
         </div>
       </div>
-      <div class="table-scroll"><table id="data"></table></div>
+      <div class="gate-tools" id="gate-tools" hidden>
+        <div class="gate-options" role="group" aria-label="Gate functions">
+          <button type="button" data-gate-tab="operations" aria-pressed="true">Operations</button>
+          <button type="button" data-gate-tab="inventory" aria-pressed="false">Seat Availability</button>
+          <button type="button" data-gate-tab="itinerary" aria-pressed="false">Connecting Flights</button>
+        </div>
+        <section id="gate-operations">
+          <h3>Selected flight</h3>
+          <label>Operations flight <select id="gate-flight"></select></label>
+          <div id="gate-detail"></div>
+        </section>
+        <section id="gate-inventory" hidden>
+          <h3>Seat availability</h3>
+          <form id="gate-seat-form">
+            <label>Inventory flight <select name="flight" required></select></label>
+            <button type="submit">Look up seats</button>
+          </form>
+          <div id="gate-seat-result" aria-live="polite"></div>
+        </section>
+        <section id="gate-itinerary" hidden>
+          <h3>Connecting flights</h3>
+          <form id="gate-booking-form" autocomplete="off">
+            <label>Booking reference <input name="reference" required maxlength="6" spellcheck="false"></label>
+            <button type="submit">Look up booking</button>
+          </form>
+          <div id="gate-booking-result" aria-live="polite"></div>
+        </section>
+      </div>
+      <div class="table-scroll" id="flight-table"><table id="data"></table></div>
       <section class="crew-details" id="crew-details" aria-labelledby="crew-details-title" hidden>
         <h2 id="crew-details-title">Availability and scheduling issues</h2>
         <ul id="crew-availability"></ul>

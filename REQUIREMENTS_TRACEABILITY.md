@@ -22,6 +22,8 @@ P3-STUDENT-VERIFY-001 independently verified authorized desktop and simulated fe
 
 P4-STUDENT-VERIFY-001 independently verified the SC-145542 prototype for Assignment 2 §§2.2.1–2.2.3. The student verified full and partial automatic staffing, rejection explanations, manual reassignment and assignment history, personal availability and concern reporting, issue acknowledgement and resolution, and visible fictional rest warnings associated with durable issues and pending events. Coverage remains **partial** because asynchronous notifications, separate interactive crew/dispatch confirmation and broader integration remain pending. SC-145221 has independently verified immediate prototype warning coverage. SC-161256 remains simulated under fictional classroom rules. See [verification evidence](TESTING_LOG.md).
 
+Phase 5 implements the SC-145753 read-only prototype for Assignment 2 §§3.2.1–3.2.3. Operations visibility includes current gate, flight status and aggregate crew staffing. Seat Availability reads authoritative fictional cabin inventory through the legacy API. Connecting Flights combines Miami-scoped legacy itineraries with matching SkyConnect flight records and the server's fictional connection assessment. Automated and live AI verification are recorded in the testing log. Independent student review remains pending.
+
 ## Assignment 2 requirements
 
 The titled sections and normative requirement sentences below use the original wording. The workflow column records details from the use-case and sequence diagrams. Assignment 2 does not specify numeric latency, a crew-rule formula or a formal acceptance-test checklist. Proposed tests derive from the documented flows.
@@ -30,7 +32,7 @@ The titled sections and normative requirement sentences below use the original w
 | --- | --- | --- | --- |
 | SC-126913 · Real-Time Flight Status Update | The system shall provide real-time flight status updates. | **Partial**, P2/P4. Implement flight views, authorized updates, stale-state warnings, and asynchronous alerts. Simulate the external flight feed and passenger delivery. Source refresh on each passenger read is outside the proposal. | §§1.1–1.2.3. Check passenger, crew and operations views, inbound updates, delays/cancellations, gate information, last-saved fallback when the feed is unavailable, update confirmation and failed-alert retry. Confirm the command after commit and show delivery state separately under the approved asynchronous design. |
 | SC-145542 · Manage Crew Scheduling | The system shall automate crew scheduling and provide current schedule and crew availability. | **Partial**, Phase 4. Automatic and manual assignment, availability, issue reporting and review, and fictional rest warnings implemented. Interactive confirmations and asynchronous alert delivery remain pending. | §§2.1–2.2.3. See Phase 4 evidence in the testing log. |
-| SC-145753 · Gate Agent Management System | The system shall allow Gate agent visibility to operations. | **Partial**, P4. Implement operational visibility, gates, seat availability and connections through the simulated legacy API. Defer seat-upgrade writes and upgrade-pool, voucher and disruption-offer workflows. | §§3.1–3.2.3. Check flight/gate information, available seats, connecting flights including delay, role scoping and unavailable upstream data. The seating-chart update in §3.2.2 would require a legacy inventory API write if later approved. |
+| SC-145753 · Gate Agent Management System | The system shall allow Gate agent visibility to operations. | **Partial**, Phase 5. The three read-only views are implemented. Seat-upgrade writes, upgrade pools, vouchers and disruption offers remain deferred. | §§3.1–3.2.3. AI verification covers operational visibility, available and sold-out inventory, itinerary assessment, role scoping and dependency failure. Student review pending. |
 
 ## Assignment 3 crosswalk
 
@@ -40,13 +42,13 @@ The three shared IDs above map to AD-01/03 for flight and crew and AD-01/04 for 
 | --- | --- | --- | --- |
 | SC-126913 | Real-time flight status update | Partial. Phase 3 prototype coverage independently verified. Phase 6 delivery and alerts pending. | See Assignment 2 row and Phase 3 evidence above |
 | SC-145542 | Automated crew scheduling | Partial, Phase 4 prototype | See Assignment 2 row |
-| SC-145753 | Gate agent access to operations | Partial, P4 | See Assignment 2 row |
+| SC-145753 | Gate agent access to operations | Partial, Phase 5 read-only prototype | See Assignment 2 row |
 | SC-126881 | Passenger rebooking | Deferred. Reservation API owns writes | Competing requests for one seat, timeout and idempotent retry if approved |
 | SC-145221 | Crew-rest violation alerts | Fully planned for P3 against simulated rules | Alert on a simulated rest violation before assignment |
 | SC-161256 | FAA crew-rest compliance | Simulated in P3 with fictional rules. Regulatory implementation and verification deferred | Test simulated rest thresholds and record limitations |
 | SC-126688 | Passenger delay notifications | Simulated in P2 using a mock notification sink | Affected fixture recipients receive one delivery despite retries |
 | SC-126371 | Passenger gate assignment visibility | Fully planned for P4 | Gate change appears after the committed event |
-| SC-161845 | Integration with legacy systems | Simulated in P1/P4 using HTTP APIs | Exercise reservation, seat, ticketing, aircraft messaging and maintenance contracts |
+| SC-161845 | Integration with legacy systems | Phase 5 independently running simulated reservations, itinerary and seat inventory HTTP service | Verified simulated reservation and inventory calls. Ticketing, aircraft messaging and maintenance remain future work. |
 | SC-145454 | Offline and limited network operations | Fully planned for the documented limited P5 workflow | Disconnect, show stale data, reconnect and review a draft |
 | SC-145112 | System failover procedures | Simulated in P5 with local recovery. Infrastructure failover deferred | Restore a backup and validate state, including pending deliveries |
 | SC-133255 | Geographically redundant infrastructure | Deferred, AD-02 | Recover using separate-site infrastructure when available |

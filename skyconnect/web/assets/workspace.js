@@ -17,13 +17,14 @@ let lastRetrieved = null;
 let crewAssignments = new Map();
 let reportRequest = null;
 let reporting = false;
+let gateSigningOut = false;
 const crewDetails = document.querySelector("#crew-details");
 const crewReport = document.querySelector("#crew-report");
 const crewFeedback = document.querySelector("#crew-feedback");
 const routes = {
   passenger: "/api/v1/public/flights",
   crew: "/api/v1/crew/me/schedule",
-  gate: "/api/v1/gate/flights",
+  gate: "/api/v1/gate/operations",
 };
 const miamiTime = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York", month: "short", day: "numeric",
@@ -40,7 +41,7 @@ document.querySelector("#board-detail").textContent = "Times shown in Miami loca
 const placeholders = {
   passenger: "Flight information refreshes automatically. Passenger alerts are planned.",
   crew: "Rest warnings reflect fictional prototype policies.",
-  gate: "Seat availability, connections and gate changes are planned. This view shows existing assignments.",
+  gate: "Read-only workspace. Connection assessments use classroom demonstration policies.",
 };
 document.querySelector("#scope").append(" ", placeholders[role]);
 
@@ -106,13 +107,14 @@ function render(rows) {
 }
 
 async function load({ quietSignIn = false } = {}) {
-  if (loading) return;
+  if (loading || gateSigningOut) return;
   loading = true;
   refresh.disabled = true;
   logout.disabled = true;
   try {
     const payload = await request(routes[role]);
     render(isCrew ? payload.assignments : payload.flights);
+    if (role === "gate") window.gateWorkspace?.update(payload.flights);
     if (isCrew) renderCrew(payload);
     lastRetrieved = new Date();
     staffActive = isStaff;
@@ -127,6 +129,7 @@ async function load({ quietSignIn = false } = {}) {
     if (isStaff && [401, 403].includes(error.status)) {
       staffActive = false;
       lastRetrieved = null;
+      if (role === "gate") window.gateWorkspace?.clear(true);
       data.replaceChildren();
       crewDetails.hidden = true;
       board.hidden = true;
@@ -135,6 +138,7 @@ async function load({ quietSignIn = false } = {}) {
       if (!(quietSignIn && error.status === 401)) showNotice(error.message, true);
     } else {
       loginPanel.hidden = true;
+      if (role === "gate") window.gateWorkspace?.clear(false);
       if (isCrew) crewReport.querySelector("button").disabled = true;
       showNotice(lastRetrieved ? `${error.message} Showing last retrieved information.` : error.message, true);
     }
@@ -166,6 +170,16 @@ login.addEventListener("submit", async (event) => {
 });
 
 logout.addEventListener("click", async () => {
+  if (role === "gate") {
+    gateSigningOut = true;
+    logout.disabled = true;
+    refresh.disabled = true;
+    staffActive = false;
+    lastRetrieved = null;
+    window.gateWorkspace?.clear(true);
+    data.replaceChildren();
+    board.hidden = true;
+  }
   try {
     await request("/api/v1/auth/logout", { method: "POST" });
     staffActive = false;
@@ -179,7 +193,14 @@ logout.addEventListener("click", async () => {
     loginPanel.hidden = false;
     showNotice("Signed out.");
   } catch (error) {
+    if (role === "gate") loginPanel.hidden = false;
     showNotice(error.message, true);
+  } finally {
+    if (role === "gate") {
+      gateSigningOut = false;
+      logout.disabled = false;
+      refresh.disabled = false;
+    }
   }
 });
 refresh.addEventListener("click", () => load());

@@ -1,6 +1,6 @@
 # Project progress
 
-Phases 0–3 are complete. Phase 4 was independently verified and is ready for closure within the approved prototype scope under P4-STUDENT-VERIFY-001. Phase 5 approval is pending.
+Phases 0–3 are complete. Phase 4 was independently verified under P4-STUDENT-VERIFY-001. The owner approved the Phase 5 implementation scope under P5-IMPLEMENT-001. Phase 5 is implemented and awaits independent student review. Phase 6 has not started.
 
 | Phase | State | Deliverable |
 | --- | --- | --- |
@@ -9,6 +9,8 @@ Phases 0–3 are complete. Phase 4 was independently verified and is ready for c
 | 2 | Implemented and independently evaluated | Passenger, crew and gate web clients, Tkinter operations board, basic authentication, role permissions and an HTTP API boundary. Implementation commit `872b6b4fb8678a543587f47455b256d03fe122fe` |
 | 3 | Implemented and independently verified within prototype scope | Flight status commands, simulated feed, polling, atomic audit and pending outbox. Implementation commit `905efb96e80d993e00ae341d1e38c60cd29d9c9d` |
 | 4 | Independently verified and ready for prototype closure | Deterministic scheduling, manual reassignment, concern reporting and review, fictional rest warnings and pending crew events. Implementation commit `ecd96d38c5f6754c9a4b4998c3fa81a22a1b90e4` |
+| 5 | Implemented, independent student review pending | Gate operations, cabin availability, and connecting itinerary assessment via an independent reservation service |
+| Later | Planned | Event delivery, notification retries, historical reporting, offline recovery, monitoring and integration exercises |
 
 ### Phase 4 open issues and observations
 
@@ -25,13 +27,12 @@ Phases 0–3 are complete. Phase 4 was independently verified and is ready for c
 | P4-OBS-006 | Source review raised possible stale data visibility after failed browser logout. Student reproduction is unconfirmed. Review in Phase 8. |
 
 See [student verification evidence](TESTING_LOG.md) for the migration, authorization, staffing, outage, and test results.
-| Later | Planned | Automated crew scheduling, gate/legacy workflows, historical reporting, offline recovery, monitoring and the Miami disruption demo |
 
 ## Open items
 
 - Phase 3 publication requires separate approval.
 - Proposed P3-ISSUE-001, partially clipped Operations warning, is deferred. Exact propagation latency and internal polling intervals remain unmeasured by the student.
-- Track logout-failure display and audit hardening for Phase 8. Full event processing and notifications remain Phase 6 work. Crew scheduling, gate management, production deployment, persistent offline operation, and production failover remain future work.
+- Track the Phase 4 logout-failure observation and audit hardening for Phase 8. Full event processing and notifications remain Phase 6 work. Broader crew and gate workflows, production deployment, persistent offline operation and production failover remain future work.
 - Obtain authoritative definitions for SC-145476, SC-133254 and SC-133555 if needed. Neither supplied assignment defines them.
 - Confirm the course label before submission and document the gaps between simulated and production protection, availability and crew rules.
 

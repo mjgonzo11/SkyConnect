@@ -11,6 +11,7 @@ from skyconnect.data.database import HISTORICAL_SCHEMA_VERSION, OPERATIONAL_SCHE
 from skyconnect.private_api.auth import Sessions, auth_router
 from skyconnect.private_api.crew_scheduling import crew_router
 from skyconnect.private_api.flight_status import flight_status_router
+from skyconnect.private_api.gate import gate_router
 from skyconnect.private_api.views import views_router
 from skyconnect.web.screens import install_screens
 
@@ -23,11 +24,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(views_router(config, sessions))
     app.include_router(flight_status_router(config, sessions))
     app.include_router(crew_router(config, sessions))
+    app.include_router(gate_router(config, sessions))
     install_screens(app, ("crew", "gate"), config.refresh_seconds)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
         detail = "Invalid request data"
+        if request.url.path == "/api/v1/gate/itinerary":
+            return JSONResponse(
+                {"detail": "Invalid booking reference. Enter six letters or digits."},
+                status_code=422, headers={"Cache-Control": "no-store"},
+            )
         if request.url.path.endswith("/status"):
             messages = {
                 "flight_id": "Use a valid flight identifier.",

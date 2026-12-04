@@ -177,7 +177,7 @@ with connect(Settings.from_environment().operational_db, read_only=True) as db:
 - Operations uses `PATCH /api/v1/ops/flights/{flight_id}/status` with a signed-in Operations session. The simulator uses `POST /api/v1/integrations/flights/{flight_id}/status` with a bearer feed key. The public edge exposes neither command.
 - Both accept a request UUID, expected flight version, status, reason and optional estimated departure. The feed also supplies its observation time. Timestamps must use ISO 8601 with an explicit offset. The server normalizes them to UTC. Operations reads include the immutable flight ID and its current version. Committed writes and exact replays return HTTP 200 with a `flight` receipt and a `duplicate` flag. Unknown flights return 404, stale or conflicting requests return 409, and invalid data returns 422.
 - Prototype transitions are scheduled → delayed, cancelled or departed; delayed → scheduled, cancelled or departed; and departed → arrived. Arrived and cancelled are terminal. An existing delay may receive a revised estimate. Delay estimates must be later than scheduled departure. All other states clear the estimate, and every update requires a reason. These are fictional prototype rules.
-- A receipt is scoped to the source, authenticated actor and UUID. Exact replay returns the original receipt even after later writes. A changed payload under the same UUID is rejected. The expected version prevents either source from overwriting changes it did not observe. Feed observations must also be later than the latest accepted observation for the flight and no later than the server clock. Manual writes use the server clock as their observation time.
+- A receipt is scoped to the source, authenticated actor and UUID. Exact replay returns the original receipt even after later writes. A changed payload under the same UUID is rejected. The expected version prevents either source from overwriting changes it did not observe. Feed observations must also be later than the stored observation and no later than the server clock. Manual writes use the server clock without letting the stored observation move backwards. Same-clock manual updates are ordered by version.
 - All workspaces use HTTP polling, with a default of 5 seconds. Set `SKYCONNECT_REFRESH_SECONDS` to a value between 1 and 300 for all client-hosting processes. A change appears on the next successful poll, subject to request latency and browser timer throttling. Manual refresh remains available. Pending outbox events are prepared for Phase 6 delivery and retries. Phase 3 sends no alerts.
 
 ## Independently verify Phase 4 crew scheduling
@@ -270,3 +270,90 @@ with connect(settings.operational_db, read_only=True) as db:
 - `GET /api/v1/crew/me/schedule` includes self-scoped availability, warnings and issues. `POST /api/v1/crew/me/flights/{flight_id}/issues` accepts a request UUID, slot ID and reason. It derives crew identity from the server session.
 - Automatic scheduling can confirm a partial result. A no-change repeat can return the same staffing state without adding issues. Manual rejection returns 409 with a replayable receipt and no assignment changes. Exact request retries are safe. A changed payload under the same request ID, a stale revision or a closed flight returns 409. The backend rejects missing role authorization and the public edge forwards no scheduling paths.
 - Half-open UTC intervals make exact adjacency continuous duty. Any positive gap needs at least the configured rest. The preceding seven days of merged duty and assignment intervals determine workload. Candidate selection is greedy by workload and stable crew ID. The eligible flight statuses are scheduled and delayed. Defaults are 10 hours minimum rest and 12 hours maximum continuous duty, solely for the fictional prototype.
+
+## Independently verify Phase 5 Gate and legacy integration
+
+Run from the repository root. Apply the same environment in each PowerShell terminal. Choose a new study suffix if repeating the exercise. The operational and historical study databases are separate from the legacy database and from the earlier phase verification databases.
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\mjgon\OneDrive\Documents\ChatGPT\Final project ECE 612'
+$env:SKYCONNECT_DATA_DIR = Join-Path (Get-Location) 'var\phase5-study-01\skyconnect'
+$env:SKYCONNECT_LEGACY_DB = Join-Path (Get-Location) 'var\phase5-study-01\legacy\reservations.sqlite3'
+$env:SKYCONNECT_LEGACY_KEY_FILE = Join-Path $env:SKYCONNECT_DATA_DIR 'legacy.key'
+$env:SKYCONNECT_PRIVATE_PORT = '8010'
+$env:SKYCONNECT_LEGACY_PORT = '8012'
+$env:SKYCONNECT_LEGACY_TIMEOUT_SECONDS = '2'
+$env:SKYCONNECT_MINIMUM_CONNECTION_MINUTES = '45'
+```
+
+Initialize in the setup terminal. Note the fictional `gate.demo` password printed by account setup. The key command writes an ignored local file and does not print the key. Legacy `init` initializes an empty store. `seed` initializes and populates the fictional records.
+
+```powershell
+.\.venv\Scripts\python.exe -m skyconnect.data --seed
+.\.venv\Scripts\python.exe -m skyconnect.private_api.demo_accounts
+.\.venv\Scripts\python.exe -m skyconnect.legacy seed
+.\.venv\Scripts\python.exe -m skyconnect.legacy key
+```
+
+Start each command in its own terminal after applying the common environment:
+
+```powershell
+# Terminal 1 — legacy reservation service
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.legacy.main:app --host 127.0.0.1 --port 8012
+
+# Terminal 2 — SkyConnect private API
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.private_api.main:app --host 127.0.0.1 --port 8010
+
+# Terminal 3 — public passenger edge
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.web.public_edge:app --host 127.0.0.1 --port 8011
+```
+
+From the setup terminal:
+
+```powershell
+Invoke-RestMethod 'http://127.0.0.1:8012/api/v1/health/ready'
+Invoke-RestMethod 'http://127.0.0.1:8010/api/v1/health/ready'
+Start-Process 'http://127.0.0.1:8010/gate'
+Start-Process 'http://127.0.0.1:8011/'
+```
+
+Sign into Gate. **Operations** should show SC245 at D22 with 1/3 crew slots staffed and SC371 at D24 with 0/3. **Seat Availability** should show SC245 at **180 capacity, 144 reserved, 36 available**, including six available Business and 30 Economy seats. SC371 is sold out at **160 capacity, 160 reserved, zero available**. Reserved means consumed fixture inventory and does not indicate onboard occupancy.
+
+In **Connecting Flights**, use these fictional bookings. These expectations assume the Phase 5 seed and default 45-minute policy.
+
+| Reference | Expected result |
+| --- | --- |
+| `MIA001` | SC245 → SC501 at ATL, 45 minutes, appears sufficient |
+| `TIGHT1` | SC245 → SC502 at ATL, 25 minutes, requires review |
+| `MISSED` | SC245 → SC503 at ATL, onward departure precedes arrival by 25 minutes, potentially missed |
+| `NODATA` | SC245 → SC504 at ATL, missing onward departure, cannot assess |
+| `MIA002` | SC371 alone, no connecting flights |
+| `MIAGT1` | SC604 → SC371 at MIA, 110 minutes, onward SkyConnect status and gate D24 |
+| `ABSENT` or `AWAY01` | Booking not found. The latter exists outside Miami scope. |
+
+Change the selected flight or booking text and verify that the previous lookup disappears. Log out and confirm the booking clears. If you delay SC245 through the existing Operations command with a departure estimate but no arrival estimate, the SC245 inbound connection becomes **cannot assess**. The connection policy uses arrival and onward departure. It uses authoritative estimates where recorded and planned times where applicable, treats cancellation as potentially missed, and labels legacy-only segments as schedule data with unknown current status. It does not infer an arrival estimate or guarantee a connection.
+
+Stop Terminal 1 and check that **Operations** still works and the two legacy lookups show unavailable messages. Restart Terminal 1 and repeat both lookups. Stop Terminal 2 and verify legacy is independent with a direct authenticated inventory request. Do not paste the key into notes or browser tools:
+
+```powershell
+$phaseLegacyKey = (Get-Content -Raw -LiteralPath $env:SKYCONNECT_LEGACY_KEY_FILE).Trim()
+Invoke-RestMethod 'http://127.0.0.1:8012/api/v1/inventory/demo-245' -Headers @{ Authorization = "Bearer $phaseLegacyKey" }
+Remove-Variable phaseLegacyKey
+try { Invoke-RestMethod 'http://127.0.0.1:8012/api/v1/inventory/demo-245' } catch { [int]$_.Exception.Response.StatusCode } # 401
+try { Invoke-RestMethod 'http://127.0.0.1:8011/api/v1/gate/operations' } catch { [int]$_.Exception.Response.StatusCode } # 404
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+After restarting the private API, an anonymous request to its Gate endpoints should return 401 and the Crew and Operations roles should receive 403. Gate uses its own role and no-store responses. The browser sends booking references in POST bodies to the private API, keeps results in temporary page state and never receives the legacy credential.
+
+### Phase 5 HTTP contracts and storage
+
+| Service | Method and path | Contract |
+| --- | --- | --- |
+| Legacy | `GET /api/v1/health/live`, `GET /api/v1/health/ready` | Process liveness and readiness for the legacy database and key |
+| Legacy | `GET /api/v1/inventory/{flight_id}` | Bearer-authenticated cabin capacity and reserved counts, keyed by immutable cross-system ID |
+| Legacy | `POST /api/v1/itineraries/lookup` | Bearer-authenticated, read-only lookup by six-character reference in JSON. Returns ordered Miami-scoped segments. |
+| Private | `GET /api/v1/gate/operations` and `GET /api/v1/gate/flights/{flight_id}/inventory` | Gate role. Operational projection or typed legacy inventory and retrieval time. |
+| Private | `POST /api/v1/gate/itinerary` | Gate role. Read-only itinerary overlay and connection assessment. |
+
+Legacy owns its schema v1 with passengers, bookings, flight inventory, cabin inventory and ordered itinerary segments. SkyConnect's operational v3 and historical v1 schemas remain unchanged. The private adapter uses a fixed loopback host, configured port, bounded socket timeout, response-size cap and no retries. This is a loopback simulation with shared-key authentication. Existing databases, outboxes, and event delivery semantics are unchanged. Inventory mutations, upgrade and voucher workflows, rebooking, refunds, ticketing and payments remain outside Phase 5.
