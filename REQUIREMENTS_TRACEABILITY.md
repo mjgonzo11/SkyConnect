@@ -18,6 +18,8 @@ Independent student verification on 2026-12-03 confirmed the seeded operational 
 
 Phase 2 independent student verification (P2-STUDENT-VERIFY-001) confirmed the SC-126913 stored-flight views and passenger outage messaging, the SC-145542 scoped SC245 duty view, and the SC-145753 read-only gate board. It also confirmed direct API role enforcement and desktop in-memory retention during an outage. These are partial results and the three end-to-end workflows remain incomplete. Public gate display verifies the seeded assignment view, while gate-change propagation (SC-126371), legacy airline APIs (SC-161845) and historical export (SC-145932) remain future work. See [testing evidence](TESTING_LOG.md).
 
+Phase 3 advances SC-126913 with authorized manual and simulated feed updates, atomic state/audit/outbox persistence, replay and stale protection, and periodic refresh across role-appropriate workspaces. AI-assisted verification is recorded in TESTING_LOG.md. Independent Phase 3 student verification is pending. SC-126913 remains **partial** because event distribution and passenger alerts are pending in Phase 6. Crew and gate now receive flight status changes in their current projections. Scheduling automation and gate workflows remain pending. Phase 3 does not implement gate-change propagation.
+
 ## Assignment 2 requirements
 
 The titled sections and normative requirement sentences below use the original wording. The workflow column records details from the use-case and sequence diagrams. Assignment 2 does not specify numeric latency, a crew-rule formula or a formal acceptance-test checklist. Proposed tests derive from the documented flows.

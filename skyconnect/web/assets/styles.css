@@ -48,6 +48,7 @@ input { min-width: 0; padding: 10px; border: 1px solid #aebdca; border-radius: 6
 .table-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: 13px 22px; border-top: 1px solid var(--line); white-space: nowrap; }
+body[data-role="crew"] th, body[data-role="crew"] td { padding-inline: 8px; }
 th { background: #edf2f7; color: #354e67; font-size: .86rem; }
 td:first-child { font-weight: 700; }
 .status { display: inline-block; background: #eaf0f8; color: #244769; border-radius: 20px; padding: 3px 10px; }

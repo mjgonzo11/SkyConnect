@@ -5,6 +5,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime
 from tkinter import ttk
 from typing import Callable
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from skyconnect.config import Settings
@@ -19,13 +20,21 @@ COLUMNS = {
     "origin_code": "Origin",
     "destination_code": "Destination",
     "scheduled_departure_utc": "Scheduled departure",
+    "estimated_departure_utc": "Estimated departure",
     "gate": "Gate",
     "status": "Status",
+    "confirmed_at_utc": "Last confirmed update",
 }
 
 
+def display_time(value: str | None) -> str:
+    if not value:
+        return "—"
+    return datetime.fromisoformat(value).astimezone(MIAMI).strftime("%b %d %H:%M:%S %Z")
+
+
 class OperationsWindow:
-    def __init__(self, root: tk.Tk, api: OperationsApi):
+    def __init__(self, root: tk.Tk, api: OperationsApi, refresh_seconds: int = 5):
         self.root = root
         self.api = api
         self.executor = ThreadPoolExecutor(max_workers=1)
@@ -36,9 +45,13 @@ class OperationsWindow:
         self.status = tk.StringVar(root, "All statuses")
         self.message = tk.StringVar(root, "Sign in to load Miami flights.")
         self.totals = tk.StringVar(root)
+        self.retrieval = tk.StringVar(root)
+        self.pending = False
+        self.signed_in = False
+        self.refresh_ms = refresh_seconds * 1000
 
         root.title("SkyConnect | Miami Operations")
-        root.geometry("940x610")
+        root.geometry("1150x610")
         root.minsize(730, 475)
         root.configure(background=LIGHT)
         root.protocol("WM_DELETE_WINDOW", self.close)
@@ -55,7 +68,8 @@ class OperationsWindow:
         self.create_board(wrapper)
         self.message_label = ttk.Label(wrapper, textvariable=self.message, wraplength=670)
         self.message_label.pack(anchor="w", pady=8)
-        ttk.Label(wrapper, text="Flight edits, manual overrides and offline drafts are planned.").pack(anchor="w")
+        ttk.Label(wrapper, text="Gate changes, crew scheduling and offline drafts are planned.").pack(anchor="w")
+        root.after(self.refresh_ms, self.poll)
 
     def create_login(self, wrapper: ttk.Frame) -> None:
         self.login_frame = ttk.Frame(wrapper)
@@ -84,34 +98,41 @@ class OperationsWindow:
         ).pack(side="left", padx=(6, 12))
         self.refresh_button = ttk.Button(controls, text="Refresh", command=self.refresh)
         self.refresh_button.pack(side="left")
+        self.edit_button = ttk.Button(controls, text="Update selected flight", command=self.edit)
+        self.edit_button.pack(side="left", padx=6)
         self.logout_button = ttk.Button(controls, text="Sign out", command=self.logout)
         self.logout_button.pack(side="right")
         ttk.Label(self.board, textvariable=self.totals).pack(anchor="w", pady=(0, 8))
+        ttk.Label(self.board, textvariable=self.retrieval).pack(anchor="w", pady=(0, 8))
         table = ttk.Frame(self.board)
         table.pack(fill="both", expand=True)
-        self.tree = ttk.Treeview(table, columns=tuple(COLUMNS), show="headings", style="Board.Treeview")
+        self.tree = ttk.Treeview(table, columns=tuple(COLUMNS), show="headings", style="Board.Treeview", selectmode="browse")
         scrollbar = ttk.Scrollbar(table, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side="right", fill="y")
         self.tree.pack(fill="both", expand=True)
         for column, title in COLUMNS.items():
             self.tree.heading(column, text=title, command=lambda key=column: self.sort(key))
-            self.tree.column(column, width=175 if column == "scheduled_departure_utc" else 88)
+            self.tree.column(column, width=165 if column.endswith("_utc") else 81)
         for variable in (self.query, self.status):
             variable.trace_add("write", lambda *_: self.render())
 
-    def submit(self, operation: Callable, on_success: Callable) -> None:
-        for button in (self.sign_in, self.refresh_button, self.logout_button):
+    def submit(self, operation: Callable, on_success: Callable, on_error: Callable | None = None) -> None:
+        if self.pending:
+            return
+        self.pending = True
+        for button in (self.sign_in, self.refresh_button, self.logout_button, self.edit_button):
             button.state(["disabled"])
         self.message.set("Contacting SkyConnect…")
         future = self.executor.submit(operation)
-        self.root.after(40, self.finish, future, on_success)
+        self.root.after(40, self.finish, future, on_success, on_error)
 
-    def finish(self, future: Future, on_success: Callable) -> None:
+    def finish(self, future: Future, on_success: Callable, on_error: Callable | None) -> None:
         if not future.done():
-            self.root.after(40, self.finish, future, on_success)
+            self.root.after(40, self.finish, future, on_success, on_error)
             return
-        for button in (self.sign_in, self.refresh_button, self.logout_button):
+        self.pending = False
+        for button in (self.sign_in, self.refresh_button, self.logout_button, self.edit_button):
             button.state(["!disabled"])
         try:
             result = future.result()
@@ -120,6 +141,8 @@ class OperationsWindow:
                 self.show_login()
             suffix = " Showing last retrieved flights." if self.flights else ""
             self.message.set(f"{error}{suffix}")
+            if on_error:
+                on_error(error)
         else:
             on_success(result)
 
@@ -132,6 +155,7 @@ class OperationsWindow:
         self.submit(lambda: self.api.login(username, password), self.show_board)
 
     def show_board(self, _result: None) -> None:
+        self.signed_in = True
         self.login_frame.pack_forget()
         self.board.pack(fill="both", expand=True, before=self.message_label)
         self.refresh()
@@ -139,9 +163,15 @@ class OperationsWindow:
     def refresh(self) -> None:
         self.submit(self.api.flights, self.update_flights)
 
+    def poll(self) -> None:
+        if self.signed_in and self.root.grab_current() is None:
+            self.refresh()
+        self.root.after(self.refresh_ms, self.poll)
+
     def update_flights(self, flights: list[dict]) -> None:
         self.flights = flights
         self.render()
+        self.retrieval.set("Last retrieved " + display_time(datetime.now(MIAMI).isoformat()))
         self.message.set("Flight board refreshed.")
 
     def sort(self, key: str) -> None:
@@ -152,20 +182,96 @@ class OperationsWindow:
     def render(self) -> None:
         flights = visible_flights(self.flights, self.query.get(), self.status.get(), self.sort_key, self.descending)
         self.totals.set(summary(flights, len(self.flights)))
+        selected = self.tree.selection()
         self.tree.delete(*self.tree.get_children())
         for row in flights:
-            departure = datetime.fromisoformat(row["scheduled_departure_utc"]).astimezone(MIAMI)
-            self.tree.insert("", "end", values=(
+            self.tree.insert("", "end", iid=row["id"], values=(
                 row["flight_number"], row["origin_code"], row["destination_code"],
-                departure.strftime("%b %d %H:%M %Z"), row["gate"] or "—", row["status"],
+                display_time(row["scheduled_departure_utc"]), display_time(row["estimated_departure_utc"]),
+                row["gate"] or "—", row["status"], display_time(row["confirmed_at_utc"]),
             ))
+        if selected and self.tree.exists(selected[0]):
+            self.tree.selection_set(selected[0])
+
+    def edit(self) -> None:
+        selected = self.tree.selection()
+        if not selected:
+            self.message.set("Select a flight to update.")
+            return
+        flight = next(row for row in self.flights if row["id"] == selected[0])
+        dialog = tk.Toplevel(self.root)
+        dialog.title(f"Update {flight['flight_number']}")
+        dialog.transient(self.root)
+        dialog.grab_set()
+        form = ttk.Frame(dialog, padding=18)
+        form.pack(fill="both", expand=True)
+        ttk.Label(form, text=f"Confirmed status: {flight['status']} · version {flight['version']}").pack(anchor="w")
+        status = tk.StringVar(dialog, flight["status"])
+        ttk.Combobox(form, state="readonly", textvariable=status,
+                     values=("scheduled", "delayed", "cancelled", "departed", "arrived")).pack(fill="x", pady=6)
+        ttk.Label(form, text="Delayed departure (ISO 8601 with offset, e.g. 2026-12-10T15:30:00Z)").pack(anchor="w")
+        estimate = ttk.Entry(form)
+        estimate.insert(0, flight["estimated_departure_utc"] or "")
+        estimate.pack(fill="x", pady=6)
+        ttk.Label(form, text="Reason for update").pack(anchor="w")
+        reason = ttk.Entry(form)
+        reason.pack(fill="x", pady=6)
+        feedback = tk.StringVar(dialog)
+        ttk.Label(form, textvariable=feedback, wraplength=430).pack(anchor="w")
+        last_fields = None
+        request_id = None
+
+        def save() -> None:
+            nonlocal last_fields, request_id
+            fields = (status.get(), estimate.get().strip() if status.get() == "delayed" else "", reason.get().strip())
+            if fields != last_fields:
+                request_id, last_fields = str(uuid4()), fields
+            command = {
+                "request_id": request_id, "expected_version": flight["version"],
+                "status": fields[0], "estimated_departure_utc": fields[1] or None, "reason": fields[2],
+            }
+            if not fields[2] or (fields[0] == "delayed" and not fields[1]):
+                feedback.set("Enter a reason and, for a delay, a departure estimate.")
+                return
+            submit_button.state(["disabled"])
+            feedback.set("Waiting for server confirmation…")
+            dialog.protocol("WM_DELETE_WINDOW", lambda: None)
+
+            def failed(error: ApiError) -> None:
+                feedback.set(f"{error} No change is confirmed in this window.")
+                submit_button.state(["!disabled"])
+                dialog.protocol("WM_DELETE_WINDOW", dialog.destroy)
+
+            def confirmed(result: dict) -> None:
+                dialog.destroy()
+                confirmed_state = result["flight"]
+                notice = f"{flight['flight_number']} update confirmed (version {confirmed_state['version']})."
+                if not result["duplicate"]:
+                    flight.update(confirmed_state)
+                    self.render()
+
+                def refreshed(rows: list[dict]) -> None:
+                    self.update_flights(rows)
+                    self.message.set(notice)
+
+                self.submit(
+                    self.api.flights, refreshed,
+                    lambda error: self.message.set(f"{notice} Board refresh failed. {error}"),
+                )
+
+            self.submit(lambda: self.api.update_flight(flight["id"], command), confirmed, failed)
+
+        submit_button = ttk.Button(form, text="Submit update", command=save)
+        submit_button.pack(anchor="e", pady=(6, 0))
 
     def logout(self) -> None:
         self.show_login()
         self.submit(self.api.logout, lambda _: self.message.set("Signed out."))
 
     def show_login(self) -> None:
+        self.signed_in = False
         self.flights = []
+        self.retrieval.set("")
         self.render()
         self.board.pack_forget()
         self.login_frame.pack(fill="x", before=self.message_label)
@@ -177,7 +283,8 @@ class OperationsWindow:
 
 def main() -> None:
     root = tk.Tk()
-    OperationsWindow(root, OperationsApi(Settings.from_environment().private_api_url))
+    settings = Settings.from_environment()
+    OperationsWindow(root, OperationsApi(settings.private_api_url), settings.refresh_seconds)
     root.mainloop()
 
 

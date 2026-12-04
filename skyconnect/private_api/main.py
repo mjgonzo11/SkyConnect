@@ -7,8 +7,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from skyconnect.config import Settings
-from skyconnect.data.database import SCHEMA_VERSION, connect
+from skyconnect.data.database import HISTORICAL_SCHEMA_VERSION, OPERATIONAL_SCHEMA_VERSION, connect
 from skyconnect.private_api.auth import Sessions, auth_router
+from skyconnect.private_api.flight_status import flight_status_router
 from skyconnect.private_api.views import views_router
 from skyconnect.web.screens import install_screens
 
@@ -19,11 +20,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     sessions = Sessions(config.credentials_file)
     app.include_router(auth_router(sessions))
     app.include_router(views_router(config, sessions))
-    install_screens(app, ("crew", "gate"))
+    app.include_router(flight_status_router(config, sessions))
+    install_screens(app, ("crew", "gate"), config.refresh_seconds)
 
     @app.exception_handler(RequestValidationError)
-    async def invalid_request(_request: Request, _error: RequestValidationError) -> JSONResponse:
-        return JSONResponse({"detail": "Invalid request data"}, status_code=422)
+    async def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
+        detail = "Invalid request data"
+        if request.url.path.endswith("/status"):
+            messages = {
+                "flight_id": "Use a valid flight identifier.",
+                "status": "Choose scheduled, delayed, cancelled, departed or arrived.",
+                "estimated_departure_utc": "Enter a valid departure timestamp with an explicit UTC offset.",
+                "observed_at_utc": "Enter a valid observation timestamp with an explicit UTC offset.",
+                "reason": "Enter a reason between 1 and 300 characters.",
+                "expected_version": "Provide a positive integer flight version.",
+                "request_id": "Provide a valid request UUID.",
+            }
+            for item in error.errors():
+                field = item["loc"][-1]
+                if field in messages:
+                    detail = messages[field]
+                    break
+        return JSONResponse({"detail": detail}, status_code=422)
 
     @app.get("/api/v1/health/live")
     def liveness() -> dict[str, str]:
@@ -32,13 +50,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/v1/health/ready")
     def readiness() -> dict[str, str]:
         try:
-            for path, table in (
-                (config.operational_db, "flights"),
-                (config.historical_db, "historical_events"),
+            for path, table, expected_version in (
+                (config.operational_db, "flights", OPERATIONAL_SCHEMA_VERSION),
+                (config.historical_db, "historical_events", HISTORICAL_SCHEMA_VERSION),
             ):
                 with connect(path, read_only=True) as connection:
                     version = connection.execute("PRAGMA user_version").fetchone()[0]
-                    if version != SCHEMA_VERSION:
+                    if version != expected_version:
                         raise sqlite3.DatabaseError("Unexpected schema version")
                     connection.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone()
         except sqlite3.Error:

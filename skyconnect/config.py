@@ -9,12 +9,14 @@ from pathlib import Path
 class Settings:
     data_dir: Path
     private_port: int = 8000
+    refresh_seconds: int = 5
 
     @classmethod
     def from_environment(cls) -> "Settings":
         return cls(
             Path(os.environ.get("SKYCONNECT_DATA_DIR", "var")).resolve(),
             int(os.environ.get("SKYCONNECT_PRIVATE_PORT", "8000")),
+            max(1, min(300, int(os.environ.get("SKYCONNECT_REFRESH_SECONDS", "5")))),
         )
 
     @property
@@ -24,6 +26,10 @@ class Settings:
     @property
     def credentials_file(self) -> Path:
         return self.data_dir / "credentials.json"
+
+    @property
+    def feed_key_file(self) -> Path:
+        return self.data_dir / "feed.key"
 
     @property
     def operational_db(self) -> Path:

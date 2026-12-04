@@ -30,6 +30,14 @@ Demo account setup uses generated passwords with salted scrypt hashes in an igno
 
 The P2-STUDENT-VERIFY-001 review corroborated the existing client/API boundaries and observed passenger recovery after a manual backend restart and desktop retention in memory. Gate and Operations currently share the passenger flight projection. Richer role-specific fields remain future work. Desktop responsiveness during HTTP timeouts is a potential improvement, with no confirmed defect from the student review.
 
+### Phase 3 SC-126913 status management
+
+P3-FLIGHT-STATUS-001 authorizes manual and simulated feed commands, refresh and transactional event preparation. Operational v2 adds nullable confirmation and observation timestamps, an audit table with source-scoped request receipts, and a pending outbox. A single SQLite immediate transaction validates the current version and records the new state, audit and outbox together. Receipt lookup precedes stale checks so a retry after restart returns the original result. Cross-source ordering uses the shared flight version and a strictly increasing UTC observation timestamp. Historical v1 is unchanged. The CLI migrates in place under a write lock. Existing timestamps remain null until a confirmed Phase 3 command.
+
+Implementation choices were a source-scoped UUID receipt and optimistic concurrency instead of last-write-wins, and configurable HTTP polling instead of introducing an event consumer early. The public flight view exposes confirmation time alongside public status data. Only the operations projection includes the write identifier and version. The external simulator is a separate CLI process with a local bearer credential. It uses no database connection. Feed credential management and session storage remain classroom-grade. Full event delivery and notification retry remain Phase 6 work. Audit expansion remains Phase 8 work.
+
+The classroom transition set and exact timestamp, reason and delay rules are documented in the README. The latest API retrieval indicates client connectivity. Confirmation time indicates when a write committed. This phase cannot infer an external feed outage independently of API availability and does not measure or guarantee production freshness.
+
 ## 1. Proposed application architecture
 
 Use a modular FastAPI backend with server-owned operational rules. Simulate the three deployment environments on loopback using distinct HTTP processes. The private backend owns the databases and event bus. A public FastAPI edge serves the passenger pages and proxies only allowlisted passenger routes to the private backend. Crew and gate agents use thin, server-rendered web screens via the private entry point. The operations thick client is a small Python desktop app with local filtering, a timestamped SQLite snapshot, and an offline draft queue. Every draft requires server validation before it can change operational data.

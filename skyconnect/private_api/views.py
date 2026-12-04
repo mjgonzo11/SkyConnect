@@ -12,13 +12,16 @@ from skyconnect.private_api.auth import Sessions
 def views_router(settings: Settings, sessions: Sessions) -> APIRouter:
     router = APIRouter(prefix="/api/v1", tags=["Miami workspaces"])
 
-    @router.get("/public/flights")
-    def public_flights(response: Response) -> dict:
+    def flight_board(response: Response, *, operations: bool = False) -> dict:
         response.headers["Cache-Control"] = "no-store"
         try:
-            return {"hub": "MIA", "flights": miami_flights(settings.operational_db)}
+            return {"hub": "MIA", "flights": miami_flights(settings.operational_db, operations=operations)}
         except sqlite3.Error:
             raise HTTPException(503, "Flight information is temporarily unavailable") from None
+
+    @router.get("/public/flights")
+    def public_flights(response: Response) -> dict:
+        return flight_board(response)
 
     @router.get("/crew/me/schedule")
     def schedule(request: Request, response: Response) -> dict:
@@ -32,11 +35,11 @@ def views_router(settings: Settings, sessions: Sessions) -> APIRouter:
     @router.get("/gate/flights")
     def gate_flights(request: Request, response: Response) -> dict:
         sessions.require(request, "gate")
-        return public_flights(response)
+        return flight_board(response)
 
     @router.get("/ops/flights")
     def operations_flights(request: Request, response: Response) -> dict:
         sessions.require(request, "operations")
-        return public_flights(response)
+        return flight_board(response, operations=True)
 
     return router

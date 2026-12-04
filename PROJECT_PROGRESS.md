@@ -1,18 +1,18 @@
 # Project progress
 
-Phase 0 and Phase 1 are approved. Assignment 2 and 3 traceability is reconciled. The Phase 0 commit is f18c222844918e3427a1edf034af142221998d85. Phase 1 foundation was independently verified. The student completed Phase 2 independent verification on 2026-12-03, recorded under P2-STUDENT-VERIFY-001. Phase 3 approval is pending.
+Phases 0–2 are complete. The student completed Phase 2 independent verification on 2026-12-03 under P2-STUDENT-VERIFY-001. Phase 3 was authorized in P3-FLIGHT-STATUS-001. Independent Phase 3 student verification and Phase 4 approval are pending.
 
 | Phase | State | Deliverable |
 | --- | --- | --- |
 | 0 | Architecture accepted, documentation verified | Assignment review, architecture, five project logs and repository instructions |
 | 1 | Implemented and independently verified by the student on 2026-12-03 | FastAPI health, configuration, two SQLite stores, Miami fixtures and test suite. Implementation commit `6176f3f230fc49dd42f6411126d1c3242714e258` |
 | 2 | Implemented and independently evaluated | Passenger, crew and gate web clients, Tkinter operations board, basic authentication, role permissions and an HTTP API boundary. Implementation commit `872b6b4fb8678a543587f47455b256d03fe122fe` |
-| 3 | Proposed, awaiting approval | Flight status commands, durable events, simulated feed and notification handling |
+| 3 | Implemented, student verification pending | Flight status commands, simulated feed, polling, atomic audit and pending outbox |
 | Later | Planned | Automated crew scheduling, gate/legacy workflows, historical reporting, offline recovery, monitoring and the Miami disruption demo |
 
 ## Open items
 
-- The repository-specific author identity is configured. The verified private GitHub remote exists. Phase 2 is prepared as a local commit for the student's review.
+- Phase 3 publication requires separate approval.
 - Obtain authoritative definitions for SC-145476, SC-133254 and SC-133555 if needed. Neither supplied assignment defines them.
 - Confirm the course label before submission and document the gaps between simulated and production protection, availability and crew rules.
 
@@ -47,9 +47,9 @@ These checks reflect the initial plan. P1-FOUNDATION-001 narrowed the current in
 4. Liveness and readiness behave as documented when the private database is available or unavailable. The README provides reproducible startup, test and shutdown steps.
 5. The five project records capture the prompt, scope, affected files, actual executed checks, issues and follow-ups. Feature requirements remain marked unimplemented until their workflows are exercised in later phases.
 
-## Proposed Phase 3 scope and acceptance
+## Earlier Phase 3 proposal
 
-Proposed scope is SC-126913 flight status. Build on the Phase 2 API and interfaces with authorized controller writes, audit, a separate simulated flight source, a durable asynchronous event bus, connected view updates and a mock notification consumer. Keep crew scheduling and full gate agent management in later phases. The earlier phase proposal assigned flight status and events to Phase 2. P2-CLIENT-SERVER-001 instead approved the client-server and interface increment, and the numbered Phase 3 proposal requires owner approval.
+The proposal below predates the approved P3-FLIGHT-STATUS-001 boundary. The approved phase stops at transactional outbox preparation and uses HTTP polling. Full distribution and notification retry are assigned to Phase 6, and audit expansion may occur in Phase 8.
 
 1. Passenger, crew and authorized operations views show confirmed flight status, delays, cancellations and published gate information. When the simulated feed is unavailable, show the last confirmed status and a visible freshness warning.
 2. Authorized changes and simulated source updates validate and commit flight state, audit and outbox together. Tests cover unauthorized, stale, invalid and duplicate inputs and prove rollback preserves the previous state.

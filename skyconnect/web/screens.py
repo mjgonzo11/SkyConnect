@@ -14,7 +14,7 @@ SCREENS = {
 }
 
 
-def install_screens(app: FastAPI, roles: tuple[str, ...]) -> None:
+def install_screens(app: FastAPI, roles: tuple[str, ...], refresh_seconds: int) -> None:
     template = (WEB_ROOT / "index.html").read_text(encoding="utf-8")
     app.mount("/assets", StaticFiles(directory=WEB_ROOT / "assets"), name="assets")
     navigation = "".join(
@@ -23,6 +23,7 @@ def install_screens(app: FastAPI, roles: tuple[str, ...]) -> None:
     for role in roles:
         path, title, description = SCREENS[role]
         page = (template.replace("{{role}}", role)
+                .replace("{{refresh_seconds}}", str(refresh_seconds))
                 .replace("{{title}}", title)
                 .replace("{{description}}", description)
                 .replace("{{navigation}}", navigation))

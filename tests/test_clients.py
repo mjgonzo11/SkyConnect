@@ -116,7 +116,7 @@ async def test_staff_pages_and_public_projection(private_client):
     assert public.status_code == 200
     assert set(public.json()["flights"][0]) == {
         "flight_number", "origin_code", "destination_code", "scheduled_departure_utc",
-        "estimated_departure_utc", "gate", "status",
+        "estimated_departure_utc", "gate", "status", "confirmed_at_utc",
     }
     assert public.json()["flights"][0]["gate"] == "D22"
 

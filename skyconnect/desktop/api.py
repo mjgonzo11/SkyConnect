@@ -49,6 +49,9 @@ class OperationsApi:
     def flights(self) -> list[dict]:
         return self.request("/api/v1/ops/flights")["flights"]
 
+    def update_flight(self, flight_id: str, payload: dict) -> dict:
+        return self.request(f"/api/v1/ops/flights/{flight_id}/status", method="PATCH", payload=payload)
+
     def logout(self) -> None:
         try:
             self.request("/api/v1/auth/logout", method="POST")

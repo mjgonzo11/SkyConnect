@@ -872,3 +872,259 @@ Implementation commit on main: `872b6b4fb8678a543587f47455b256d03fe122fe` — Ph
 Record student verification for the Phase 2 implementation affecting SC-126913, SC-145542 and SC-145753, distinct from AI implementation checks. Updated AI_DEVELOPMENT_LOG.md, TESTING_LOG.md, PROJECT_PROGRESS.md, REQUIREMENTS_TRACEABILITY.md and ARCHITECTURE_DECISIONS.md. The student reported all four clients running, 22 automated tests passing in 7.40 s, direct HTTP enforcement of role permissions and outage checks for the passenger edge and desktop. Screenshots were provided during verification. See TESTING_LOG.md for the observed measurements, AI-assisted source review, P2-ISSUE-001 and the other reported issues. Manual graphical sorting and crew and gate outage behavior remain unconfirmed by the student.
 
 This prompt supplied the student evidence and is the recorded follow-up to Phase 2 implementation. No further corrective development prompt was received. No application source files were changed or application tests rerun for this documentation entry. Phase 3 awaits student approval.
+
+## P3-FLIGHT-STATUS-001 — Real-Time Flight Status Management, 2026-12-04
+
+### Original prompt
+
+> # P3-FLIGHT-STATUS-001 — Real-Time Flight Status Management
+>
+> ## Authorization
+>
+> The project owner approves the implementation of Phase 3 of the SkyConnect Smart Flight Operations Management System.
+>
+> Phases 0, 1, and 2 are complete. Independent Phase 2 student verification is documented under P2-STUDENT-VERIFY-001.
+>
+> The verified starting checkpoint is commit 9de7e7a4c7b7f6654130f58161d47282a08d6564 on main. The local and remote branches are synchronized, and the working tree is clean.
+>
+> Before making changes, inspect AGENTS.md, the existing implementation, README.md, and all five project documentation records. Confirm the starting repository state and preserve existing functionality.
+>
+> ## Primary Objective
+>
+> Implement the next functional portion of SC-126913, Real-Time Flight Status Updates.
+>
+> Enable authorized Operations personnel and a simulated external flight information source to update flight status information. Committed updates must become visible to the appropriate Passenger, Crew, Gate Agent, and Operations workspaces.
+>
+> ## Architectural Constraints
+>
+> Preserve the existing hybrid software architecture:
+>
+> - Client-server architecture.
+> - Event-driven architecture.
+> - API-based integration.
+> - Passenger, Crew, and Gate Agent thin clients.
+> - Operations thick desktop client.
+> - Separate public passenger edge and private API.
+> - Centralized server-side validation and authorization.
+> - Operational SQLite database.
+> - Separate historical Offline Data Store.
+> - Simulated hybrid cloud deployment.
+> - Miami pilot scope.
+>
+> Do not introduce named commercial cloud services or require paid external services.
+>
+> Clients must not directly access SQLite.
+>
+> Continue using the existing Python, FastAPI, JavaScript, HTML, CSS, and Tkinter implementation unless a justified architectural decision requires otherwise.
+>
+> ## Functional Requirements
+>
+> ### Flight Status Management
+>
+> Implement an authorized backend command for modifying an existing flight's status and estimated departure information.
+>
+> Support appropriate flight statuses based on the existing database schema and documented requirements.
+>
+> Review the existing status definitions before establishing transition rules.
+>
+> Document permitted transitions and validation rules. Identify any rules introduced specifically for the fictional prototype rather than presenting them as actual airline regulations.
+>
+> Validate flight identifiers, status values, timestamps, and required information on the server.
+>
+> Use UTC for stored timestamps and Miami local time for presentation.
+>
+> ### Operations Desktop
+>
+> Extend the existing Operations thick client to allow authorized personnel to:
+>
+> - Select an existing flight.
+> - Submit a flight status update.
+> - Modify estimated departure information when applicable.
+> - Provide a reason for the update.
+> - Receive confirmation or an understandable validation error.
+> - Refresh and display the confirmed flight state.
+>
+> Preserve existing local search, sorting, filtering, summary calculations, authentication, and disconnected data retention.
+>
+> Do not allow disconnected modifications to appear as confirmed updates.
+>
+> Avoid unnecessary redesign of the existing interface.
+>
+> ### Simulated External Flight Feed
+>
+> Implement a separate simulated external flight information source that communicates through a controlled backend API.
+>
+> Use fictional data only.
+>
+> Provide a repeatable demonstration mechanism for submitting valid, duplicate, stale, and invalid updates.
+>
+> Do not allow the simulated feed to directly access the operational database.
+>
+> Distinguish simulated feed updates from manual Operations updates.
+>
+> Protect the feed endpoint appropriately for the local prototype and document its limitations.
+>
+> ### Transactional Consistency
+>
+> A successful flight status update must atomically persist:
+>
+> - Updated operational flight state.
+> - An audit record describing the change.
+> - A durable transactional outbox event.
+>
+> Use a single database transaction.
+>
+> If any required write fails, roll back the entire transaction.
+>
+> Introduce a versioned database migration if necessary. Preserve existing data and support both fresh initialization and upgrading the Phase 2 database.
+>
+> Do not require deleting or recreating the existing operational database.
+>
+> ### Duplicate and Stale Update Handling
+>
+> Provide an appropriate mechanism for identifying duplicate update requests.
+>
+> Repeated delivery of the same update must not create additional state changes or duplicate logical events.
+>
+> Reject stale updates that would overwrite newer confirmed information.
+>
+> Document how update ordering and conflicting manual and simulated feed updates are handled.
+>
+> Do not silently overwrite confirmed state.
+>
+> ### Client Information Refresh
+>
+> Extend the existing workspaces so that committed flight changes become visible without requiring users to restart their applications.
+>
+> A lightweight periodic HTTP refresh mechanism is acceptable for this phase.
+>
+> Use a documented, configurable refresh interval.
+>
+> Preserve manual refresh functionality.
+>
+> Ensure the Crew workspace continues to display only the authenticated crew member's assignments.
+>
+> Ensure public passenger responses do not expose internal audit records, staff identities, or private operational information.
+>
+> Describe periodic polling accurately. Do not represent it as event-driven push delivery.
+>
+> ### Freshness and Failure Handling
+>
+> Distinguish the last successful retrieval time from the last confirmed flight update time where appropriate.
+>
+> Display understandable warnings when current information cannot be retrieved.
+>
+> Preserve confirmed state during rejected or failed updates.
+>
+> Maintain the existing Operations desktop last-retrieved-data behavior during backend unavailability.
+>
+> Verify recovery when the backend becomes available again.
+>
+> ## Phase Boundaries
+>
+> Phase 3 should establish transactional flight updates and durable event preparation.
+>
+> Do not implement the complete event bus, notification delivery system, historical analytics pipeline, automated crew scheduling, gate reassignment workflows, or production cloud infrastructure.
+>
+> The full event distribution and notification retry architecture remains assigned to Phase 6.
+>
+> Audit records introduced in Phase 3 may be expanded during Phase 8.
+>
+> If additional foundational work is necessary, explain why and document the architectural decision.
+>
+> ## Acceptance Criteria
+>
+> Demonstrate the following using fictional Miami flight data:
+>
+> 1. An authorized Operations user can update SC245 from scheduled to delayed and provide a revised estimated departure.
+> 2. The confirmed update is stored in the operational database.
+> 3. The update creates the corresponding audit record and outbox event.
+> 4. All appropriate connected workspaces display the updated flight information within the documented refresh interval.
+> 5. The assigned crew member sees the updated SC245 status without gaining access to unrelated assignments.
+> 6. Unauthorized users cannot modify flight information.
+> 7. Invalid status values and timestamps are rejected.
+> 8. Invalid transitions are rejected according to documented rules.
+> 9. Duplicate requests do not create duplicate logical changes.
+> 10. Stale requests do not overwrite newer confirmed state.
+> 11. An injected transactional failure rolls back all associated writes.
+> 12. Simulated external feed updates use the authorized API.
+> 13. Confirmed state and pending outbox events survive a backend restart.
+> 14. Clients display appropriate warnings during backend unavailability and recover afterward.
+> 15. Existing Phase 1 and Phase 2 automated tests continue to pass.
+> 16. Database migration preserves existing Phase 2 records.
+>
+> ## Testing
+>
+> Add automated tests for the new functionality.
+>
+> Cover authorization, validation, transactional rollback, migration, duplicate handling, stale updates, persistence, client refresh, and simulated feed behavior.
+>
+> Use isolated temporary databases for automated testing.
+>
+> Run the complete regression suite and report actual results, including test counts, failures, corrections, and execution time.
+>
+> Perform live verification of the new workflow using the existing clients where possible.
+>
+> Do not claim successful visual testing unless actually performed.
+>
+> Do not record AI-assisted verification as independent student verification.
+>
+> ## Documentation
+>
+> Update:
+>
+> - AI_DEVELOPMENT_LOG.md
+> - ARCHITECTURE_DECISIONS.md
+> - TESTING_LOG.md
+> - REQUIREMENTS_TRACEABILITY.md
+> - PROJECT_PROGRESS.md
+> - README.md
+>
+> Record this original prompt in full under P3-FLIGHT-STATUS-001.
+>
+> Document implementation decisions, affected files, database migrations, API endpoints, test results, errors, corrective actions, and remaining limitations.
+>
+> Maintain the distinction between conceptual architecture, implemented functionality, AI-assisted testing, and independent student verification.
+>
+> Do not mark SC-126913 fully satisfied if event delivery, alerts, or other documented requirement elements remain pending.
+>
+> ## Version Control
+>
+> Preserve existing Git history.
+>
+> Create a local implementation commit:
+>
+> Phase 3: Implement transactional flight status management
+>
+> Record the implementation commit in the project documentation and create a follow-up documentation commit if necessary.
+>
+> Do not push to GitHub without separate student approval.
+>
+> ## Completion Report
+>
+> Provide:
+>
+> - Summary of implemented functionality.
+> - New and modified files.
+> - Database schema and migration changes.
+> - API endpoint definitions.
+> - Architectural decisions.
+> - Actual automated and live testing results.
+> - Known issues and limitations.
+> - Exact PowerShell instructions for independent student verification.
+> - A repeatable demonstration scenario.
+> - Git commit hashes and working tree status.
+>
+> Stop after Phase 3 implementation and AI-assisted verification.
+>
+> Wait for independent student verification and explicit approval before beginning Phase 4.
+
+### Objective, implementation and affected files
+
+The owner approved SC-126913 status commands, polling and transactional event preparation. Verified a clean main and matching origin/main at 9de7e7a4c7b7f6654130f58161d47282a08d6564 before editing. Existing owner Git identity was verified. Recorded implementation choices and limitations in ARCHITECTURE_DECISIONS.md. The support code adds optimistic version checks, source-scoped receipt replay and UTC observation ordering. Pending outbox events leave dispatch to Phase 6.
+
+New files are skyconnect/data/sql/operational_v2.sql, skyconnect/data/flight_status.py, skyconnect/private_api/flight_status.py, skyconnect/simulators/__init__.py, skyconnect/simulators/flight_feed.py and tests/test_flight_status.py. Modified config.py, the database initializer, SQL read projections, private API routing, desktop HTTP and Tk UI, and the web shell, assets and passenger edge. The existing public projection test was extended to allow the new confirmation timestamp. Updated README.md and all five records.
+
+### Issues and corrective actions
+
+The browser screenshots revealed that the wider crew table clipped its confirmation column at the verification viewport. Reduced crew-only horizontal cell padding and repeated the live check. The bundled Tcl/Tk runtime used the already documented workspace script-path workaround. No corrective owner prompt was received. See TESTING_LOG.md for the AI-assisted results. Independent student verification is pending.

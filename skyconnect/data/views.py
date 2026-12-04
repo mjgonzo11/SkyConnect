@@ -5,12 +5,13 @@ from pathlib import Path
 from skyconnect.data.database import connect
 
 
-def miami_flights(path: Path) -> list[dict]:
+def miami_flights(path: Path, *, operations: bool = False) -> list[dict]:
+    private_columns = "f.id, f.version," if operations else ""
     with connect(path, read_only=True) as connection:
         rows = connection.execute(
-            """SELECT f.flight_number, f.origin_code, f.destination_code,
+            f"""SELECT {private_columns} f.flight_number, f.origin_code, f.destination_code,
                       f.scheduled_departure_utc, f.estimated_departure_utc,
-                      f.status, g.code AS gate
+                      f.status, f.confirmed_at_utc, g.code AS gate
                FROM flights f
                LEFT JOIN gate_assignments a ON a.flight_id = f.id AND a.active = 1
                LEFT JOIN gates g ON g.id = a.gate_id AND g.airport_code = 'MIA'
@@ -24,7 +25,8 @@ def crew_schedule(path: Path, crew_id: str | None) -> list[dict]:
     with connect(path, read_only=True) as connection:
         rows = connection.execute(
             """SELECT f.flight_number, f.origin_code, f.destination_code,
-                      a.starts_at_utc, a.ends_at_utc, s.crew_role, f.status
+                      a.starts_at_utc, a.ends_at_utc, s.crew_role, f.status,
+                      f.estimated_departure_utc, f.confirmed_at_utc
                FROM crew_assignments a
                JOIN crew_slots s ON s.id = a.slot_id
                JOIN flights f ON f.id = s.flight_id

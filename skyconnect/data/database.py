@@ -8,7 +8,8 @@ from typing import Iterator
 
 from skyconnect.config import Settings
 
-SCHEMA_VERSION = 1
+OPERATIONAL_SCHEMA_VERSION = 2
+HISTORICAL_SCHEMA_VERSION = 1
 
 
 @contextmanager
@@ -40,18 +41,24 @@ def transaction(connection: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
 
 def initialize(settings: Settings) -> None:
     settings.data_dir.mkdir(parents=True, exist_ok=True)
-    for path, schema in (
-        (settings.operational_db, "operational.sql"),
-        (settings.historical_db, "historical.sql"),
+    for path, migrations in (
+        (settings.operational_db, ("operational.sql", "operational_v2.sql")),
+        (settings.historical_db, ("historical.sql",)),
     ):
         with connect(path) as connection:
             connection.execute("PRAGMA journal_mode = WAL")
-            version = connection.execute("PRAGMA user_version").fetchone()[0]
-            if version == SCHEMA_VERSION:
-                continue
-            if version != 0:
-                raise RuntimeError(f"Unsupported database schema version: {version}")
-            ddl = files("skyconnect.data").joinpath("sql", schema).read_text(encoding="utf-8")
-            connection.executescript(
-                f"BEGIN IMMEDIATE;\n{ddl}\nPRAGMA user_version = {SCHEMA_VERSION};\nCOMMIT;"
-            )
+            with transaction(connection):
+                version = connection.execute("PRAGMA user_version").fetchone()[0]
+                if not 0 <= version <= len(migrations):
+                    raise RuntimeError(f"Unsupported database schema version: {version}")
+                for next_version, schema in enumerate(migrations[version:], version + 1):
+                    ddl = files("skyconnect.data").joinpath("sql", schema).read_text(encoding="utf-8")
+                    statement = ""
+                    for line in ddl.splitlines(keepends=True):
+                        statement += line
+                        if sqlite3.complete_statement(statement):
+                            connection.execute(statement)
+                            statement = ""
+                    if statement.strip():
+                        raise RuntimeError(f"Incomplete SQL migration: {schema}")
+                    connection.execute(f"PRAGMA user_version = {next_version}")

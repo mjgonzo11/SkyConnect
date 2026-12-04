@@ -104,3 +104,17 @@ Reviewed `skyconnect/desktop/model.py`, `skyconnect/desktop/api.py`, `skyconnect
 - The demo passwords were initially unavailable. Access was subsequently established. The recovery procedure was unspecified.
 - The edge was initially unavailable during the outage exercise. The student restarted the edge with the private API still stopped, then verified the unavailable message and manual recovery.
 - Some punctuation appeared incorrectly encoded in PowerShell. The source-file encoding was outside the student's verification.
+
+## Phase 3 — AI-assisted verification, 2026-12-04
+
+| Check | Procedure and expected outcome | Actual result |
+| --- | --- | --- |
+| Regression and command suite | Run `.\.venv\Scripts\python.exe -m pytest -q -W error` with isolated databases. | Phase 1 and 2 regression-only run passed 22 tests. Full retest passed **39 tests in 22.01 s** with 0 failures, including 17 new cases. Covered authentication, malformed inputs, invalid transitions, exact and conflicting replay, stale versions, observation ordering, terminal states, public-field allowlist, rollback, migration, restart and refresh configuration. |
+| Atomicity and migration | Inject a trigger that rejects the outbox insert. Upgrade a populated v1 operational copy and re-run initialization. | Failure returned 503 and rolled back the flight change and audit insert. Removing the trigger allowed the original request to succeed. Upgrade retained edited flight data, crew, gates and historical metrics. Operational schema moved to v2 and historical stayed v1. |
+| Connected clients | Use a Tk window and Chromium against separate loopback Uvicorn servers on 18130/18131 with a one-second interval. Submit SC245 from the Tk dialog. Inspect the rendered browser tables. | Operations confirmed the delay. Passenger, Crew and Gate showed the change through polling. Crew showed only SC245. Browser visual inspection checked the updated status, estimate and retrieval/confirmation time labels. Reduced crew table padding after the initial screenshot revealed horizontal clipping. |
+| Feed HTTP integration | Invoke the independent demonstration against SC371 using its local bearer key. | Valid 200, exact duplicate 200, stale 409 and invalid 422. The operations desktop displayed the feed change through polling. |
+| Availability and durability | Stop the private API while leaving the edge running. Observe all browsers and desktop. Attempt a disconnected desktop edit. Restart the private API and reauthenticate staff. | All four clients showed outage warnings with last-retrieved information. The disconnected update showed an error and left the confirmed row unchanged. Passenger recovered without sign-in. Staff recovered after sign-in. Two audit rows and two pending events persisted. |
+
+The live checks used disposable fictional data and the existing Tcl/Tk path workaround. Polling was exercised at a one-second configuration without a production latency benchmark. AI visual review used browser screenshots. The desktop check exercised an actual Tk window and inspected widget values.
+
+Phase 3 independent student verification is **pending**. See the Phase 3 exercise in [README.md](README.md).

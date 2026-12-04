@@ -13,7 +13,7 @@ from skyconnect.web.screens import install_screens
 def create_edge(settings: Settings | None = None) -> FastAPI:
     config = settings or Settings.from_environment()
     app = FastAPI(title="SkyConnect Passenger", docs_url=None, redoc_url=None, openapi_url=None)
-    install_screens(app, ("passenger",))
+    install_screens(app, ("passenger",), config.refresh_seconds)
 
     @app.get("/api/v1/public/flights")
     def flights() -> JSONResponse:
