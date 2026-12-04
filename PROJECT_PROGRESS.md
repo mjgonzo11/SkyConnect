@@ -7,7 +7,7 @@ Phases 0–2 are complete. The student completed Phase 2 independent verificatio
 | 0 | Architecture accepted, documentation verified | Assignment review, architecture, five project logs and repository instructions |
 | 1 | Implemented and independently verified by the student on 2026-12-03 | FastAPI health, configuration, two SQLite stores, Miami fixtures and test suite. Implementation commit `6176f3f230fc49dd42f6411126d1c3242714e258` |
 | 2 | Implemented and independently evaluated | Passenger, crew and gate web clients, Tkinter operations board, basic authentication, role permissions and an HTTP API boundary. Implementation commit `872b6b4fb8678a543587f47455b256d03fe122fe` |
-| 3 | Implemented, student verification pending | Flight status commands, simulated feed, polling, atomic audit and pending outbox |
+| 3 | Implemented, student verification pending | Flight status commands, simulated feed, polling, atomic audit and pending outbox. Implementation commit `905efb96e80d993e00ae341d1e38c60cd29d9c9d` |
 | Later | Planned | Automated crew scheduling, gate/legacy workflows, historical reporting, offline recovery, monitoring and the Miami disruption demo |
 
 ## Open items
