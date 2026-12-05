@@ -6263,3 +6263,5 @@ Files affected: private API auth, gate, main and new protection module, legacy A
 Strict Pytest passed 101 tests in 81.50 seconds with loopback access enabled. Initial sandboxed attempts were interrupted without a result. Four Node browser-script checks passed in 203.39 ms after fixing incomplete table and FormData stubs. The bundled Tcl runtime needed the existing local script path workaround. The real Tk and loopback API drill then passed with an injected interruption, explicit draft confirmation, one audit/outbox entry and local sign-out. The three-store restore preserved two facts at watermark 2 and recovered one pending delivery without duplicate notices. See TESTING_LOG.md for commands and expected/actual outcomes.
 
 No corrective owner prompt was received. The paper fallback was documented. Real browser and independent student verification remain pending. Phase 9 was not started.
+
+Phase 8 implementation commit: 883778143190feec200294b1ce41b79bdca14666. Independent student verification is pending.

@@ -85,3 +85,5 @@ The proposal below predates the approved P3-FLIGHT-STATUS-001 boundary. The appr
 ## Phase 8 implementation
 
 P8-IMPLEMENT-001 approved P8-D1 through P8-D4. Browser sign-out and API response handling, local diagnostics, a reviewable in-memory crew draft, and the disposable restore drill are implemented. Codex verification passed 101 strict Python tests and four Node browser-script tests, and exercised the real Tk Operations window against a loopback API. Operational v5, historical v2 and legacy v1 are unchanged. See TESTING_LOG.md for fault injection and the verified recovery results. Independent student verification remains pending. Phase 9 requires owner approval.
+
+Phase 8 implementation commit: 883778143190feec200294b1ce41b79bdca14666. Independent student verification is pending.
