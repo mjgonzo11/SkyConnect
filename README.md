@@ -2,6 +2,8 @@
 
 SkyConnect provides three browser workspaces and an operations desktop client backed by a shared FastAPI API and fictional Miami data. Booking, ticketing, passenger records and seat inventory belong to the legacy systems.
 
+For a current full-system rehearsal, use the [final demonstration runbook](#current-final-demonstration-runbook). Earlier phase procedures are preserved for historical verification.
+
 ## Student verification setup
 
 Use Python 3.11 or newer with Tkinter. Open PowerShell in the repository root. On this workstation:
@@ -99,7 +101,7 @@ Invoke-RestMethod http://127.0.0.1:8010/api/v1/auth/logout -Method Post -WebSess
 
 5. With the browser pages loaded and desktop signed in, stop Terminal 1 using Ctrl+C. Click **Refresh** on each web workspace and in the desktop. Expect an unavailable-service message. If the desktop already fetched rows, they remain visible in the window with a last-retrieved warning. Restart Terminal 1 and sign in again as needed. Close the desktop and use Ctrl+C to stop both Uvicorn processes when finished.
 
-Readiness returns HTTP 503 when either store is missing, unreadable, or at the wrong schema version. Rerun the seed command to fill missing fixture rows. Existing rows are preserved. Omit `--seed` to initialize empty stores. The historical store remains empty until export functionality is added.
+Readiness returns HTTP 503 when either store is missing, unreadable, or at the wrong schema version. Rerun the seed command to fill missing fixture rows. Existing rows are preserved. Omit `--seed` to initialize empty stores. In a fresh study, historical reporting remains empty until published events are exported.
 
 ## Run tests
 
@@ -107,7 +109,7 @@ Readiness returns HTTP 503 when either store is missing, unreadable, or at the w
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-Tests use temporary databases. Timestamp fields use fixed-width UTC text by application convention. The current schema enforces references, valid status values, positive versions, interval ordering, and one active gate per flight and one active crew assignment per slot. Cross-row scheduling and gate conflicts will be enforced by later operations services within write transactions.
+Tests use temporary databases. Timestamp fields use fixed-width UTC text by application convention. The current schema enforces references, valid status values, positive versions, interval ordering, and one active gate per flight and one active crew assignment per slot. Crew scheduling checks cross-row eligibility within write transactions. Gate reassignment is outside the implemented workflow.
 
 ## Independently verify Phase 3
 
@@ -650,7 +652,7 @@ See the earlier Tcl/Tk workaround if the desktop reports missing `init.tcl`.
 1. Sign into Operations. Delay SC245 to `2026-12-10T15:30:00Z` with a fictional reason, then auto-schedule SC245 in **Crew scheduling**. Wait for the dispatcher to publish. The new store should show awaiting export until the first ETL run.
 2. In the setup terminal run `export` twice, and open **Analytics** in the desktop. Select the Miami date on which you ran the events. Expect four facts from one delay, two assignments and one rest warning. The second run adds zero facts. **Save displayed CSV** uses the displayed snapshot and date range. Select your own local destination, such as Downloads. It writes UTF-8 with BOM and the same daily columns as the API.
 3. Leave the ETL worker stopped. Delay SC371 to `2026-12-10T16:20:00Z` and wait for its notification. The historical metrics stay unchanged, with one event awaiting export. Run the nightly check once, then repeat. With a fresh study and no prior successful nightly check, the first catches up and the second reports `already_exported`. Refresh Analytics and expect two distinct delayed flights.
-4. Check anonymous and edge denial. Signed-in Crew and Gate get 403 on private reports. To exercise historical outage safely, stop the private API on a disposable study and change the historical database location only by moving the closed database aside together with any WAL/SHM companions, or use the outage test below. Ordinary work uses the operational store. The combined `/health/ready` remains compatible with earlier phases and checks both stores. `/health/operations-ready` checks operational readiness independently.
+4. Check anonymous and edge denial. Signed-in Crew and Gate get 403 on private reports. To exercise historical outage safely, stop the private API on a disposable study and change the historical database location only by moving the closed database aside together with any WAL/SHM companions, or use the outage test below. Ordinary work uses the operational store. The combined `/api/v1/health/ready` remains compatible with earlier phases and checks both stores. `/api/v1/health/operations-ready` checks operational readiness independently.
 
 ```powershell
 .\.venv\Scripts\python.exe -m skyconnect.reporting export
@@ -748,3 +750,66 @@ Use the existing `var/phase9-demo-01` settings and credentials. Restart the priv
 .\.venv\Scripts\python.exe -m pytest -v -W error tests/test_crew_scheduling.py -k 'delayed_duty_warns or revised_duty_reuses'
 node --test .\tests\phase8_browser.test.mjs
 ```
+
+
+## Current final demonstration runbook
+
+Use Python 3.11 or newer with Tkinter, PowerShell, and Node.js for the JavaScript test. Standalone Python 3.12.10 with native Tkinter 8.6.15 was independently verified. If the existing environment points to a missing executable, stop its processes, preserve it under an unused backup name such as `.venv_backup`, and create a new environment using a working standalone interpreter. Keep backups out of Git. Run from the repository root:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e '.[test]'
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -c "import tkinter; root = tkinter.Tk(); print(root.tk.call('info', 'patchlevel')); root.destroy()"
+```
+
+Use the environment-creation command only for a fresh or replaced venv. The native Tk verification did not need the earlier Tcl/Tk overrides. Preserve `var/phase9-demo-01`. For a new rehearsal, choose a fresh unused directory such as the one below. Set the same values in **every** service and diagnostic terminal. Run the setup block once, against the fresh study only.
+
+```powershell
+$skyDemo = Join-Path (Get-Location) 'var\final-demo-01'
+$env:SKYCONNECT_DATA_DIR = Join-Path $skyDemo 'skyconnect'
+$env:SKYCONNECT_LEGACY_DB = Join-Path $skyDemo 'legacy\reservations.sqlite3'
+$env:SKYCONNECT_LEGACY_KEY_FILE = Join-Path $env:SKYCONNECT_DATA_DIR 'legacy.key'
+$env:SKYCONNECT_PRIVATE_PORT = '8010'
+$env:SKYCONNECT_LEGACY_PORT = '8012'
+$env:SKYCONNECT_REFRESH_SECONDS = '5'
+```
+
+```powershell
+if (Test-Path -LiteralPath $skyDemo) { throw 'Use a new unused demonstration directory.' }
+.\.venv\Scripts\python.exe -m skyconnect.data.crew_demo
+.\.venv\Scripts\python.exe -m skyconnect.private_api.demo_accounts --prompt
+.\.venv\Scripts\python.exe -m skyconnect.legacy seed
+.\.venv\Scripts\python.exe -m skyconnect.legacy key
+```
+
+Use fictional credentials for `crew.demo`, `gate.demo` and `ops.demo`. If masked input is unavailable during fresh setup, use the same demo-accounts command without `--prompt` and keep its generated output private. Passenger is anonymous. Keep credential files and service keys out of the submission.
+
+Run each command in its own terminal with the environment above:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.legacy.main:app --host 127.0.0.1 --port 8012 --no-access-log
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.private_api.main:app --host 127.0.0.1 --port 8010 --no-access-log
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.web.public_edge:app --host 127.0.0.1 --port 8011
+.\.venv\Scripts\python.exe -m skyconnect.events run
+.\.venv\Scripts\python.exe -m skyconnect.desktop
+```
+
+Passenger opens `http://127.0.0.1:8011/`. Crew and Gate open `http://127.0.0.1:8010/crew` and `http://127.0.0.1:8010/gate`. Use separate browser profiles for staff roles. Check private health at port 8010 with `/api/v1/health/live`, `/api/v1/health/ready` and `/api/v1/health/operations-ready`. Legacy health at 8012 provides `/api/v1/health/live` and `/api/v1/health/ready`.
+
+1. Confirm SC245 and SC371 are seeded, with Rowan assigned to SC245. Auto-schedule SC245, observe the fictional rest warning, replace Rowan with eligible Vale, and record issue resolution separately. Show the audit and outbox evidence and Rowan's scoped schedule.
+2. Delay SC245 to `2026-12-10T19:30:00Z`. Refresh the Operations crew board and compare confirmed duty 13:30–16:45 UTC with proposed duty 18:30–21:45 UTC. Revise the estimate to `2026-12-10T18:30:00Z` and observe the dynamic warnings clear with confirmed duty preserved.
+3. In Gate, show status, gate and staffing, SC245 inventory 180/144/36 and MIAGT1 connection information. Demonstrate read-only legacy access. Gate reassignment, fulfillment and payment mutations are outside the prototype. A delayed itinerary with unavailable arrival information can report an insufficient-information result.
+4. Stop only the dispatcher, commit a fictional SC371 delay, and show the updated board with no new notice yet. Restart the dispatcher, inspect delivery status and perform one manual historical export. Show the dashboard/CSV for the Miami date of event occurrence, which can differ from the flight date. Demonstrate rejection and failure through the existing isolated tests or a safe service outage.
+5. Stop the study processes when finished. To repeat, assign a new unused study directory and seed it independently. Preserve previous studies.
+
+```powershell
+.\.venv\Scripts\python.exe -m skyconnect.events status
+.\.venv\Scripts\python.exe -m skyconnect.events failed
+.\.venv\Scripts\python.exe -m skyconnect.reporting export
+.\.venv\Scripts\python.exe -m skyconnect.reporting status
+.\.venv\Scripts\python.exe -m pytest -v -W error
+node --test .\tests\phase8_browser.test.mjs
+```
+
+This sequence combines independently verified workflows and the latest Passenger polling observation. It is a reproducible rehearsal plan and was not observed as a single uninterrupted run. The service layout, synthetic data and timing results describe a local prototype. Confirmed crew duty is preserved until authorized reconciliation, offline drafts are session-scoped, the legacy API is read-only and the analytics are descriptive and bounded. Production deployment, airport integration, regulatory compliance, geographic failover, payment processing and throughput remain outside the verified scope.

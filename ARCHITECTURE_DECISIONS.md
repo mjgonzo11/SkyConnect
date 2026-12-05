@@ -228,7 +228,7 @@ Use SQLite foreign keys, short write transactions, WAL, UTC timestamps and expli
 | Event bus and notifications | Deliver asynchronously, isolate consumer failures, and simulate passenger notifications. Monitor delivery attempts and escalate terminal failures to operations. |
 | Reporting, monitoring and audit | Export history, expose report freshness, and show readiness, integration failures, event backlog and oldest pending event. Store correlated, sanitized audit records with no ordinary update/delete API. |
 
-## 5. Proposed API endpoints
+## 5. Proposed API endpoints (historical Phase 0 design)
 
 Paths below use the `/api/v1` prefix. Mutations carry expected versions where applicable and return 409 on conflict. Requests retried by service clients carry idempotency keys. Protected reads require authorization at both route and record level.
 
@@ -271,7 +271,7 @@ Each phase starts with an AI prompt and requirement IDs. Record the proposed app
 | 1 | Private API, local environment boundaries, schema, fictional seed, sessions, roles and audit | Migration, authentication, permission and audit tests |
 | 2 | Flight status, public client, outbox/event bus, notifications | Status-to-browser flow, rollback, reconnect, duplicate delivery and restart tests |
 | 3 | Crew scheduling, crew views and manual assignments | Availability, qualification, rest and overlap rules, unfilled slots and concurrent-write tests |
-| 4 | Gate agent workflow and legacy/external API contracts | Role and record scope, seat and connection reads, gate changes, adapter timeouts and degraded views |
+| 4 | Gate agent workflow and legacy/external API contracts | Role and record scope, seat and connection reads, adapter timeouts and degraded views. Gate changes remained a proposal and are outside the implemented scope. |
 | 5 | Thick client, historical reporting, monitoring and recovery | Offline/reconnect demo, replay, repeatable export, backup/restore and stale draft tests |
 | 6 | Integrated Miami weather-disruption demo and course handoff | End-to-end acceptance, traceability review and repeatable setup instructions |
 
@@ -372,3 +372,12 @@ Confirmed duty requires explicit reconciliation. Dynamic warnings create no pers
 P9-STUDENT-VERIFY-002 verified the read-only Gate workflow and the runtime separation of the legacy simulator. The student confirmed that Gate operations remained available during a legacy outage and that inventory and connection reads recovered without restarting the private API. The exercise demonstrates local fault isolation. Staffing counts indicate assignment completeness.
 
 **P9-OBS-007 · Accepted prototype limitation.** The fictional 45-minute connection policy reports insufficient information when applicable arrival information is unavailable. This remains true when the delayed departure estimate is later than the onward flight's scheduled departure. The workflow uses the revised departure estimate and leaves unavailable arrival information unspecified. Earlier sufficient, tight and missed classifications from the Phase 5 scheduled-flight exercise remain distinct from checkpoint 6 evidence. No correction was approved.
+
+
+## Phase 9 verified prototype and classroom update criterion
+
+The implemented architecture remains Client-Server, Event-Driven and API-Based Integration. In the local hybrid simulation, the Passenger edge, private API and legacy reservation simulator are loopback processes. Three thin browser workspaces and a Tk Operations desktop use these HTTP boundaries. The private API validates and commits operational changes and outbox rows synchronously. The dispatcher publishes and routes notices asynchronously. Clients poll. Reporting exports published events separately into the historical Offline Data Store. Operational OLTP, history and legacy are separate SQLite stores, versions 5/2/1. Gate uses read-only legacy HTTP APIs, and legacy retains ownership of booking and inventory.
+
+**SC-126913 classroom criterion revision.** The original two-second proposal remains in the Phase 0 testing strategy. P9-STUDENT-VERIFY-003 records the student's approved six-second browser visibility target for a five-second default poll plus processing overhead. Source configuration allows 1–300 seconds and applies configurable refresh in the workspaces and notifications. One manually timed Passenger update was approximately 4.3 seconds and met the revised classroom target. Assignment 2 gives no numeric requirement. The 500 ms sequential HTTP P95 reference and the browser target describe different measurements. No polling setting or implementation changed, and the measurement does not support a production guarantee.
+
+**Phase 10 diagram scope approved in P9-CLOSURE-001.** Keep the original `SkyConnect_System_Architecture.drawio`, `SkyConnect_System_Architecture.pdf` and `SkyConnect_Cloud_Architecture (1).pdf` as submitted design artifacts. The system diagram depicts a generalized API gateway, operational gate-change events, booking/ticketing exchange and external payment, weather and airport systems. The cloud diagram depicts autoscaling, load balancers and application instances. A separate editable final-project diagram should label those production elements conceptual or deferred, show actual loopback processes and HTTP paths, distinguish committed outbox from asynchronous publication and polling, and depict sequence-based ETL to the separate historical store plus the separate legacy SQLite owner. In the prototype, gate assignments are displayed from seeded/current records and have no supported mutation workflow. No original diagram was changed and no new diagram was created.

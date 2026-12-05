@@ -7796,3 +7796,506 @@ Wait for the student before proceeding.
 ### Documentation outcome
 
 The student independently passed all eight checkpoint 6 acceptance steps in the existing Phase 9 study. The testing log separates screenshot-reviewed outage evidence from student-confirmed recovery and preserves the database baseline for checkpoint 7. Gate and legacy requirements retain partial stakeholder coverage. P9-OBS-007 records the accepted conservative connection-assessment limitation. Updated the five project records. No application correction, new regression execution, study data changes or follow-up prompt occurred. Checkpoint 7 awaits student direction.
+
+## P9-STUDENT-VERIFY-003 — Consolidated student verification and documentation reconciliation
+
+### Original prompt
+
+```text
+# P9-STUDENT-VERIFY-003 — Consolidated Student Verification and Documentation Reconciliation
+
+Phase 9 Checkpoints 7, 8 and 9 have been independently completed by the student. Proceed with documentation reconciliation only.
+
+## 1. Scope and restrictions
+
+- Read AGENTS.md and all existing project documentation before making changes.
+- Preserve the approved software architecture and implementation.
+- Do not modify application source code, automated tests, database schemas, dependencies or runtime configuration.
+- Preserve the existing demonstration databases under `var/phase9-demo-01`.
+- Do not reset, reseed or modify demonstration data.
+- Do not expose credentials, passwords, API keys or session tokens.
+- Record this prompt verbatim in AI_DEVELOPMENT_LOG.md.
+- Distinguish student verification, AI-assisted implementation, automated testing and manually observed results.
+- Do not fabricate test results or claim verification beyond the supplied evidence.
+
+Current repository baseline:
+
+- HEAD: `75a1ed254ac7ca045fa289287c19e3a58983e5f9`
+- Branch: main
+- Local branch is four commits ahead of origin/main.
+- Working tree is clean.
+- Git diff whitespace check returned no errors.
+
+## 2. Checkpoint 7 — Event-driven integration and historical reporting
+
+Record the following independent student verification results.
+
+### Python environment recovery
+
+P9-ISSUE-001:
+
+The existing virtual environment stopped working because its base Python executable referenced an unavailable Codex-managed WindowsApps runtime.
+
+The student independently:
+
+- Inspected pyvenv.cfg and confirmed the referenced executable was unavailable.
+- Installed standalone Python 3.12.10 using winget.
+- Preserved the previous virtual environment as `.venv_backup`.
+- Recreated `.venv` using the standalone Python installation.
+- Installed the project and test dependencies from pyproject.toml.
+- Confirmed pip check reported no broken requirements.
+- Verified native Tkinter 8.6.15 functionality without the previous Tcl/Tk environment overrides.
+- Restarted the existing services without reseeding demonstration databases.
+- Regenerated demonstration credentials after forgetting the previous credentials.
+
+Do not claim that a Codex update definitively caused the missing runtime. The unavailable executable was verified, but its underlying cause was not independently established.
+
+The environment recovery regression results were:
+
+- Python: 103 passed in 43.36 seconds.
+- JavaScript: 5 passed, zero failures, 192.8383 milliseconds.
+
+No tracked application changes were required.
+
+### Event processing
+
+Initial event delivery status:
+
+- Pending: 0
+- Retry: 0
+- Completed: 8
+- Dead: 0
+- Failed event list: empty
+
+Student database inspection verified:
+
+- Six crew events and two flight events.
+- Eight completed consumer deliveries.
+- Each delivery completed with one attempt and zero replays.
+- Twenty-five notifications: thirteen Crew, eight Operations, two Gate and two Passenger.
+- Flight event recipients reflected event-time crew assignments.
+- Removed Captain Rowan did not receive the subsequent flight delay notifications.
+
+The student stopped only the event dispatcher and changed SC371 to delayed with an estimated departure of 2026-12-10T16:20:00Z.
+
+While the dispatcher was stopped:
+
+- Passenger and Gate Agent flight boards displayed the committed flight status.
+- Flight audit and flight outbox counts increased to three.
+- Bus events and completed deliveries remained at eight.
+- Notifications remained at twenty-five.
+- No SC371 notification had yet been generated.
+
+After restarting the dispatcher:
+
+- Completed deliveries increased to nine.
+- Pending, retry and dead counts were zero.
+- The failed event list was empty.
+- The student confirmed that Passenger and Gate Agent received the new notification.
+
+Do not claim independent inspection of every individual post-recovery notification recipient.
+
+### Historical reporting
+
+Before export:
+
+- Export sequence count: 9
+- Historical events: 0
+- Historical rejections: 0
+- Daily metrics: 0
+- Export runs: 0
+
+The first manual export succeeded:
+
+- Accepted: 9
+- Rejected: 0
+- Watermark: 9
+- Awaiting export: 0
+- Awaiting publication: 0
+
+The student verified the Operations analytics dashboard for December 5, 2026, Miami local date, and independently inspected the exported CSV.
+
+Verified metric values:
+
+| Metric | Value |
+|---|---:|
+| Flight status updates | 3 |
+| Delay events | 3 |
+| Distinct delayed flights | 2 |
+| Cancellation events | 0 |
+| Crew assignment creations | 2 |
+| Crew reassignments | 1 |
+| Staffing shortage events | 0 |
+| Crew rest warnings | 1 |
+| Crew concerns reported | 0 |
+| Scheduling issues resolved | 1 |
+
+The CSV contained one date row and eleven fields, including the date.
+
+Repeat processing verified:
+
+- Event dispatcher once: zero new publications and zero delivery attempts.
+- Repeat historical export: accepted 0, rejected 0, watermark 9.
+- Nine historical events.
+- Ten normalized daily metric records.
+- Two export runs.
+- Twenty-eight operational notifications.
+- No duplicate notification identity groups.
+- No duplicate historical source sequences.
+- SQLite integrity checks returned ok.
+- Foreign key checks returned no violations.
+
+Record Checkpoint 7 as independently completed.
+
+## 3. Checkpoint 8 — Negative testing and recovery
+
+Record the following verification evidence:
+
+- Unauthenticated private reporting endpoint returned HTTP 401.
+- The corresponding unsupported public edge route returned HTTP 404.
+- Student confirmed HTTP 403 when authenticated Crew and Gate Agent sessions attempted to access Operations reporting.
+- Role-based HTTP 403 results were student-confirmed, not independently captured in supplied command output.
+
+The student independently ran:
+
+`tests/test_crew_scheduling.py::test_reviewed_offline_draft_uses_revision_and_exact_receipt`
+
+Result: 1 passed in 0.91 seconds.
+
+`tests/test_flight_status.py::test_unknown_flight_and_transition_progression`
+
+Result: 1 passed in 0.91 seconds.
+
+These were isolated automated tests rather than additional live invalid mutations against the demonstration database.
+
+The student stopped the Private API while retaining the other application processes.
+
+- Passenger displayed that flight information was temporarily unavailable.
+- The student confirmed similar unavailable behavior in the other interfaces.
+- Do not claim that every desktop cache behavior was independently reverified during this particular interruption.
+- The Private API was restarted.
+- Protected applications required renewed authentication where sessions were invalidated.
+- The student confirmed recovery of all four applications.
+
+Verified health endpoints:
+
+- `/api/v1/health/live`: ok
+- `/api/v1/health/ready`: ready
+- `/api/v1/health/operations-ready`: ready
+
+Event processing and historical reporting remained at nine completed deliveries and nine historical facts following recovery.
+
+P9-OBS-008:
+
+The README contains readiness endpoint references without the required `/api/v1` prefix. An attempted request to `/health/ready` returned HTTP 404. Inspection of the actual OpenAPI routes established the correct paths.
+
+Correct inaccurate current README endpoint references after verifying them against the source. Preserve historical evidence of the incorrect request. This was a documentation discrepancy, not an application defect.
+
+Record Checkpoint 8 as independently completed.
+
+## 4. Checkpoint 9 — Nonfunctional testing and demonstration rehearsal
+
+Assignment 2 does not establish a numerical latency requirement.
+
+The architecture document previously proposed a classroom target of two seconds for committed flight changes to become visible in a connected browser.
+
+Source inspection established:
+
+- Default refresh interval: five seconds.
+- Configurable interval: one to three hundred seconds.
+- Passenger, Crew, Gate Agent, Operations Desktop and notifications use configurable refresh behavior.
+- Live Passenger HTML confirmed `data-refresh-seconds="5"`.
+
+The student approved revising the proposed classroom browser update target to six seconds to accommodate the existing polling interval and processing overhead.
+
+Preserve the original two-second proposal in the decision history. Record the revised target as an approved classroom evaluation criterion, not an original stakeholder requirement or production guarantee.
+
+### Local HTTP performance benchmarks
+
+The student performed fifty sequential requests to the Passenger HTML page, fifty sequential requests to the public flight-data API, and twenty flight-data requests using a Python ThreadPoolExecutor with twenty workers.
+
+The API endpoint was:
+
+`http://127.0.0.1:8011/api/v1/public/flights`
+
+Verified results:
+
+| Measurement | HTML sequential | API sequential | API concurrent |
+|---|---:|---:|---:|
+| Requests | 50 | 50 | 20 |
+| Successful | 50 | 50 | 20 |
+| Failed | 0 | 0 | 0 |
+| Minimum ms | 7.67 | 14.36 | 43.50 |
+| Average ms | 13.13 | 27.54 | 79.90 |
+| P95 ms | 25.47 | 33.26 | 113.45 |
+| Maximum ms | 49.86 | 35.09 | 135.49 |
+
+Concurrent batch duration: 150.21 milliseconds.
+
+The concurrent test validated HTTP success, Miami hub identification and two returned flight records.
+
+All 120 benchmark requests succeeded.
+
+The measured sequential P95 values were below the proposed local classroom reference threshold of 500 milliseconds.
+
+Document the distinction between HTML retrieval, flight-data API retrieval and browser update latency.
+
+These measurements used localhost, fictional data, a small database and a limited read workload. They do not establish sustained throughput, production scalability, geographic availability or concurrent write performance.
+
+### Browser update observation
+
+The student revised SC371's estimated departure to 2026-12-10T16:45:00Z.
+
+The Passenger application displayed the revised departure estimate through automatic polling.
+
+The final corrected student-reported observation was approximately **4.3 seconds**.
+
+Important: use 4.3 seconds, not the initially reported six seconds.
+
+- Original proposed target: 2 seconds.
+- Approved revised target: 6 seconds.
+- Configured polling interval: 5 seconds.
+- Observed update latency: approximately 4.3 seconds.
+
+The observation met the revised target.
+
+This was a single manually timed observation, not instrumented commit-to-render measurement or a statistically established maximum.
+
+No polling implementation or configuration changes were made.
+
+### Final regression testing
+
+The student independently ran:
+
+`.\.venv\Scripts\python.exe -m pytest -v -W error`
+
+Result: 103 passed in 41.47 seconds.
+
+`node --test .\tests\phase8_browser.test.mjs`
+
+Result: 5 passed, zero failures, duration 189.0589 milliseconds.
+
+Total: 108 automated tests passed.
+
+### Final environment verification
+
+The final event status was:
+
+- Pending: 0
+- Retry: 0
+- Completed: 10
+- Dead: 0
+- Failed list: empty
+
+Final manual historical export:
+
+- Status: succeeded
+- Accepted: 1
+- Rejected: 0
+- Watermark: 10
+
+Final reporting status:
+
+- Historical events: 10
+- Rejected events: 0
+- Legacy events excluded: 0
+- Awaiting export: 0
+- Awaiting publication: 0
+- Last successful export: 2026-12-05T20:07:05.689333Z
+
+Git status confirmed a clean working tree with four local commits ahead of origin/main. Git diff whitespace check returned no errors.
+
+Record Checkpoint 9 as independently completed.
+
+## 5. Requirements reconciliation
+
+Review the original available assignment materials and reconcile REQUIREMENTS_TRACEABILITY.md with the final implemented prototype.
+
+Preserve original requirement identifiers, wording and source provenance.
+
+Distinguish:
+
+- Independently verified implementation.
+- Partial prototype coverage.
+- Simulated external systems.
+- Deferred functionality.
+- Conceptual production architecture.
+- Unsupported or unverified requirements.
+
+Do not mark a requirement fully satisfied merely because related functionality exists.
+
+Pay particular attention to SC-126913, SC-145542, SC-145753, SC-145932 and SC-145221, including the Phase 9 crew duty eligibility correction.
+
+Correct outdated Phase 7 verification and GitHub synchronization references using the recorded historical commits.
+
+Preserve the limitations concerning payment processing, regulatory compliance, geographic failover, production infrastructure, legacy-owned booking functions and unsupported analytics.
+
+Provide a final requirement coverage summary and identify any unresolved assignment deliverables.
+
+## 6. Architecture documentation and diagrams
+
+Review ARCHITECTURE_DECISIONS.md and the available architecture diagrams.
+
+Maintain the approved architecture:
+
+- Client-Server.
+- Event-Driven.
+- API-Based Integration.
+- Conceptual Hybrid Cloud and PaaS deployment.
+- Local process-based deployment simulation.
+- Separate operational OLTP and historical Offline Data Store.
+- Separate simulated legacy reservation system.
+- Thin browser clients and Operations thick desktop client.
+- Synchronous validation and transaction commit followed by asynchronous event distribution.
+
+Clearly distinguish the conceptual production architecture from the implemented local prototype.
+
+Reconcile inaccurate current-state descriptions, including any demonstration steps implying unsupported gate mutations or other unimplemented functionality.
+
+Do not alter original submitted assignment artifacts. If a diagram requires correction, identify the exact discrepancy and propose a separate revised final-project diagram. Do not silently overwrite the original.
+
+Record the approved browser latency target revision and measured result.
+
+## 7. Project documentation
+
+Update the following as appropriate:
+
+- AI_DEVELOPMENT_LOG.md
+- ARCHITECTURE_DECISIONS.md
+- TESTING_LOG.md
+- REQUIREMENTS_TRACEABILITY.md
+- PROJECT_PROGRESS.md
+- README.md
+
+Preserve historical records rather than rewriting previous observations as though they never occurred.
+
+Ensure the README provides accurate startup instructions, environment requirements, service ports, health endpoints, demonstration credentials setup instructions, testing commands and known limitations.
+
+Document the standalone Python environment recovery and native Tkinter verification.
+
+Prepare a reproducible demonstration sequence using a fresh isolated demonstration directory when needed. Do not execute the reset or modify the current demonstration data.
+
+Clarify that the rehearsal combines previously independently verified workflows and the latest browser update observation, rather than claiming a newly completed uninterrupted end-to-end rehearsal.
+
+## 8. Final verification and approval
+
+After completing the documentation updates:
+
+1. Provide a summary of all changed files.
+2. Provide the final requirement coverage summary.
+3. Identify documentation discrepancies corrected.
+4. Identify remaining limitations and unresolved deliverables.
+5. Confirm whether any architecture diagrams require separate student approval.
+6. Confirm that application source code, tests, schemas, dependencies and demonstration data were not modified.
+7. Run git diff --check and report the result.
+8. Report the current Git status.
+9. Provide the exact available final assignment deliverables checklist, distinguishing confirmed source requirements from proposed additions.
+
+Do not claim that unavailable source materials were reviewed.
+
+Do not create the final project report or presentation yet. Those belong to Phase 10.
+
+Do not commit or push any changes until the student independently reviews and approves the documentation reconciliation.
+
+Mark Phase 9 Checkpoints 7, 8 and 9 complete. Keep Checkpoint 10 and Phase 9 final closure pending student review and GitHub synchronization.
+```
+
+### Reconciliation outcome
+
+P9-STUDENT-VERIFY-003 supplies independent completion of checkpoints 7–9. The testing log records environment recovery, dispatcher interruption and catch-up, first and repeat exports, negative and recovery evidence, timings and 108 passing final regressions. P9-ISSUE-001 records the verified missing Python executable without assigning a cause. P9-OBS-008 records the original 404 and corrected README routes. The approved classroom target is six seconds and the corrected student observation was approximately 4.3 seconds. No acceptance or regression tests were rerun for this documentation change.
+
+Reviewed AGENTS.md, the six project documents, source health and configuration paths, original final handout and completed SkyConnect Assignments 1–3, and the system and cloud architecture PDFs and editable system diagram. Instructor feedback and standalone Assignment 1/2 instructions remain unavailable. Updated the development, architecture, testing, traceability and progress records and the README. Preserved original prompts, diagram artifacts, and demonstration data. Kept earlier phase evidence distinct from current coverage and proposed a separately approved final diagram. No corrective owner prompt followed. Checkpoint 10, GitHub synchronization, and Phase 10 packaging are pending.
+
+
+## P9-CLOSURE-001 — Student documentation approval
+
+### Original prompt
+
+```text
+P9-CLOSURE-001 — Student documentation approval
+
+
+
+The student has independently reviewed the documentation reconciliation under P9-STUDENT-VERIFY-003.
+
+
+
+Student verification confirmed:
+
+- Exactly six documentation files were modified.
+- 582 insertions and 15 deletions before this closure update.
+- No tracked application source code, tests, schemas or dependencies were modified.
+- Git diff --check returned no whitespace errors.
+- Windows LF/CRLF conversion warnings are informational.
+- Requirements traceability accurately distinguishes verified, partial, simulated, deferred and conceptual coverage.
+- Architecture documentation accurately records the implemented local prototype.
+- The approved six-second classroom target and approximately 4.3-second manually observed latency are correct.
+- README startup instructions, health endpoints and demonstration runbook are accepted.
+- Testing results accurately reflect independent student verification.
+
+The student approves preserving the original assignment diagrams and preparing a separate editable implementation architecture diagram during Phase 10.
+
+
+
+Record this prompt verbatim in AI_DEVELOPMENT_LOG.md.
+
+
+
+Update the relevant documentation to reflect completed independent documentation review. Keep final Phase 9 closure pending GitHub synchronization.
+
+
+
+Preserve all remaining submission deliverables for Phase 10, including the portfolio, revised diagrams, planning artifacts, selected AI evidence, AI declaration, presentation, individual evaluation and Teams backup.
+
+
+
+Do not claim that unavailable instructor feedback or original assignment materials were independently reviewed.
+
+
+
+Do not modify application code, tests, dependencies, schemas, runtime configuration or demonstration data.
+
+
+
+Do not begin Phase 10 yet.
+
+
+
+Run git diff --check and commit the approved documentation changes locally on main with the commit message:
+
+
+
+Phase 9: Record consolidated acceptance and documentation reconciliation
+
+
+
+Report the commit hash, changed files, Git status and any remaining issues.
+
+
+
+Do not push to GitHub. The student will independently verify the commit and perform synchronization.
+
+
+
+The student will independently prepare and write the final academic report and submission portfolio.
+
+
+
+Do not generate, draft or assemble the final academic report, portfolio narrative, individual evaluation or personal reflections.
+
+
+
+AI assistance is restricted to software development, technical documentation, verification records and retrieval of existing technical evidence when explicitly requested.
+
+
+
+Update the Phase 10 scope in PROJECT_PROGRESS.md to reflect this boundary. Preserve all existing development documentation as supporting evidence for the student's independent report.
+
+
+
+Proceed with Phase 9 closure only.
+```
+
+### Outcome
+
+The student independently approved the Phase 9 reconciliation and its six-file scope. The pre-closure diff matched the reported 582 insertions and 15 deletions. This update records approval in the development, architecture, testing, progress and traceability records, and includes the previously approved README edits in the local commit. No tests were rerun and no application, test, schema, dependency, runtime configuration or study data was modified. Instructor feedback and unavailable original materials remain unverified. No follow-up prompt was received. Final Phase 9 closure awaits student commit verification and GitHub synchronization. Phase 10 has not started.

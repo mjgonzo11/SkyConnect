@@ -1,6 +1,6 @@
 # Project progress
 
-Phases 0–6 are complete within the agreed prototype scope. P7-STUDENT-VERIFY-001 records completed independent technical verification for Phase 7 (checkpoints 1–15). The student verified the original documentation commit. P7-DOC-CORRECTION-001 restored observations P7-OBS-007 through P7-OBS-010. P8-IMPLEMENT-001 confirms that Phase 7 independent verification and synchronization are complete. Phase 8 implementation, Codex verification and independent functional verification are complete. Nine of ten student checkpoints are complete. Final student documentation review and GitHub synchronization remain pending. Phases 9–10 remain pending.
+Phases 0–6 are complete within the agreed prototype scope. P7-STUDENT-VERIFY-001 records completed independent technical verification for Phase 7 (checkpoints 1–15). The student verified the original documentation commit. P7-DOC-CORRECTION-001 restored observations P7-OBS-007 through P7-OBS-010. P8-IMPLEMENT-001 confirms that Phase 7 independent verification and synchronization are complete. Phase 8 implementation, Codex verification and independent functional verification are complete. P9-ASSESSMENT-001 confirms the Phase 8 verified and synchronized baseline at 432f59b. Phase 9 is at 9 of 10 checkpoints. Phase 10 remains pending.
 
 | Phase | State | Deliverable |
 | --- | --- | --- |
@@ -11,8 +11,10 @@ Phases 0–6 are complete within the agreed prototype scope. P7-STUDENT-VERIFY-0
 | 4 | Independently verified and ready for prototype closure | Deterministic scheduling, manual reassignment, concern reporting and review, fictional rest warnings and pending crew events. Implementation commit `ecd96d38c5f6754c9a4b4998c3fa81a22a1b90e4` |
 | 5 | Independently verified and accepted within prototype scope | Gate operations, cabin availability and connecting itineraries. Implementation commit `cdda3d7c33fbec953927fd9b5093d0d07095c47f` |
 | 6 | Independently verified and closed within prototype scope | Persistent outbox publication, separate dispatcher, role-specific in-app notifications, retries, dead letters and replay. Implementation commit `a413c6abb7138edc1385789636b4c6a78c17834e` |
-| 7 | Independent technical verification complete, final student checkpoint pending | Stable bus export sequence, historical ETL, Miami Operations analytics and CSV. Implementation commit `8a85f0746178a53b0127d0bfc1f57e1641eb7be9` |
-| 8–10 | Pending | Later implementation and integration work |
+| 7 | Independently verified and synchronized per P8-IMPLEMENT-001 | Stable bus export sequence, historical ETL, Miami Operations analytics and CSV. Implementation commit `8a85f0746178a53b0127d0bfc1f57e1641eb7be9` |
+| 8 | Independently verified and synchronized | Security and operational resilience at 432f59b |
+| 9 | Checkpoints 1–9 complete | Student documentation review complete. Local commit verification and GitHub synchronization pending |
+| 10 | Pending | Final portfolio and presentation |
 
 ### Phase 4 open issues and observations
 
@@ -37,7 +39,7 @@ Phase 5 student verification recorded 67 passing tests in 58.71 seconds, all thr
 - Phase 3 publication requires separate approval.
 - Proposed P3-ISSUE-001, partially clipped Operations warning, is deferred. Exact propagation latency and internal polling intervals remain unmeasured by the student.
 - Phase 8 addressed the Phase 4 logout-failure observation and added sanitized diagnostics and aggregate delivery counts. A separate operational health dashboard remains outside the approved scope. Preserve the crew duty interval interaction for Phase 9. Broader crew and gate workflows, production deployment, persistent offline operation and production failover remain future work.
-- Obtain authoritative definitions for SC-145476, SC-133254 and SC-133555 if needed. Neither supplied assignment defines them.
+- Use the original definitions for SC-145476, SC-133254 and SC-133555 recovered from Assignment 1 in Phase 8.
 - Confirm the course label before submission and document the gaps between simulated and production protection, availability and crew rules.
 
 See [architecture decisions](ARCHITECTURE_DECISIONS.md) and [traceability](REQUIREMENTS_TRACEABILITY.md) for details. Ten automated tests passed and both HTTP health endpoints were verified.
@@ -86,7 +88,7 @@ The proposal below predates the approved P3-FLIGHT-STATUS-001 boundary. The appr
 
 P8-IMPLEMENT-001 approved P8-D1 through P8-D4. Browser sign-out and API response handling, local diagnostics, a reviewable in-memory crew draft, and the disposable restore drill are implemented. Codex verification passed 101 strict Python tests and four Node browser-script tests, and exercised the real Tk Operations window against a loopback API. Operational v5, historical v2 and legacy v1 are unchanged. See TESTING_LOG.md for fault injection and the verified recovery results. P8-STUDENT-VERIFY-001 completed independent functional verification. Phase 9 requires owner approval.
 
-Phase 8 implementation commit: 883778143190feec200294b1ce41b79bdca14666. Student documentation review and GitHub synchronization remain pending.
+Phase 8 implementation commit: 883778143190feec200294b1ce41b79bdca14666. Independent verification and synchronization were later confirmed in P9-ASSESSMENT-001.
 
 
 ## Phase 9 correction status
@@ -100,6 +102,20 @@ The student confirmed checkpoints 1–4 and identified P9-OBS-002 in checkpoint 
 Phase 9 correction implementation commit: 4f98431c08db0b571e8d7cd28fb4047c87117e88. Checkpoint 5 was accepted under P9-STUDENT-VERIFY-001.
 
 
-Phase 9 progress is **6 of 10 checkpoints (60%)**. Overall progress by completed phase count is **9 of 11 phases (81.82%)**. Phase 9 remains in progress and checkpoint 7 awaits student direction.
+At checkpoint 6 acceptance, Phase 9 reached 6 of 10 checkpoints (60%).
 
 P9-STUDENT-VERIFY-002 accepted all eight Gate Agent and legacy steps. P9-OBS-007 is accepted within the read-only pilot. The testing log preserves the checkpoint 7 database baseline. The existing regression baseline is unchanged.
+
+
+## Phase 9 consolidated checkpoint status
+
+P9-STUDENT-VERIFY-003 independently completed checkpoint 7 (event delivery and history), checkpoint 8 (negative and recovery checks), and checkpoint 9 (local performance and rehearsal evidence). Final student regression passed 103 Python and five JavaScript tests. The final study had ten completed deliveries and ten exported historical facts at watermark ten. P9-ISSUE-001 was resolved with standalone Python, and P9-OBS-008 was resolved by documenting the correct health prefix.
+
+**Phase 9 progress is 9 of 10 checkpoints (90%).** Overall completed phase count remains 9 of 11 (81.82%). P9-CLOSURE-001 completes the independent documentation review portion of checkpoint 10. Final Phase 9 closure awaits the student's verification of the local commit and GitHub synchronization.
+
+
+## Phase 10 scope and authorship boundary
+
+Phase 10 has not started. Remaining submission items include the final academic report and portfolio, separately revised editable implementation diagrams, planning artifacts, selected AI evidence, AI declaration, presentation, individual evaluation and Teams backup. Instructor feedback and unavailable original materials remain unverified.
+
+The student will independently prepare and write the final academic report and submission portfolio. AI assistance is restricted to software development, technical documentation, verification records and retrieval of existing technical evidence when explicitly requested. The final report, portfolio narrative, individual evaluation and personal reflections are outside AI drafting and assembly scope. Preserve existing development documentation as supporting evidence for the student's independent work. The student approved preserving the original assignment diagrams and preparing a separate editable implementation architecture diagram during Phase 10.

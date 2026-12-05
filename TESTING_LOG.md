@@ -400,3 +400,59 @@ All three stores reported integrity ok and no foreign key violations, with schem
 | Legacy | bookings 7, cabin_inventory 4, flight_inventory 7, itinerary_segments 12, passengers 1. |
 
 Delivery counts establish record presence. Delivery states require separate inspection. Integrity and aggregate counts do not establish complete row-level equality.
+
+
+## Phase 9 checkpoints 7–9 independent verification
+
+Source: P9-STUDENT-VERIFY-003. All tests, live observations and database inspections below were performed or reported by the student. Codex reconciled the documentation and checked Git whitespace.
+
+### Checkpoint 7 · Event delivery and history
+
+**P9-ISSUE-001 resolved.** The student inspected pyvenv.cfg and confirmed that its base executable pointed to an unavailable Codex-managed WindowsApps runtime. The cause of its disappearance is unknown. The student installed standalone Python 3.12.10 with winget, preserved the old environment as `.venv_backup`, recreated `.venv`, and installed the project and test extras from pyproject.toml. Pip check reported no broken requirements. Native Tkinter 8.6.15 worked without prior Tcl/Tk overrides. The student restarted services without reseeding and regenerated forgotten demo credentials. No tracked application changes were needed. Recovery regressions passed 103 Python tests in 43.36 s and five JavaScript tests in 192.8383 ms with zero JavaScript failures.
+
+| Step | Student evidence |
+| --- | --- |
+| Initial publication | Six crew and two flight events, eight completed deliveries, zero pending/retry/dead, empty failed list, one attempt and zero replays per delivery. The 25 notifications comprised 13 Crew, 8 Operations, 2 Gate and 2 Passenger. Event-time crew routing excluded Rowan from later flight delay notices after his removal. |
+| Dispatcher stopped | SC371 committed delayed with estimate 2026-12-10T16:20:00Z. Passenger and Gate boards displayed the status. Flight audit/outbox counts rose to three each. Bus and completed deliveries stayed at eight, notices at 25, and no SC371 notice existed yet. |
+| Dispatcher restarted | Completed rose to nine with zero pending/retry/dead and an empty failed list. Student confirmed the new Passenger and Gate notices. Other individual post-recovery recipients were not independently inspected. |
+| First export | Nine source sequences and an empty historical store before export. Accepted nine, rejected zero, watermark nine and zero awaiting export or publication. Student inspected the Operations dashboard and CSV for Miami local date 2026-12-05. CSV contained one date row with eleven fields. |
+| Repeat and integrity | Dispatcher once produced zero publications and attempts. Repeat export accepted/rejected zero and kept watermark nine. Nine historical facts, ten normalized daily metric rows, two export runs and 28 operational notifications. No duplicate notification identities or historical source sequences. SQLite integrity ok and no FK violations. |
+
+| December 5 Miami metric | Value |
+| --- | ---: |
+| Flight status updates | 3 |
+| Delay events | 3 |
+| Distinct delayed flights | 2 |
+| Cancellation events | 0 |
+| Crew assignment creations | 2 |
+| Crew reassignments | 1 |
+| Staffing shortage events | 0 |
+| Crew rest warnings | 1 |
+| Crew concerns reported | 0 |
+| Scheduling issues resolved | 1 |
+
+### Checkpoint 8 · Negative testing and recovery
+
+Unauthenticated private reporting returned 401 and the unsupported public edge route returned 404. The student confirmed authenticated Crew and Gate responses of 403, with no supplied command capture for those two checks. The student ran the isolated tests `tests/test_crew_scheduling.py::test_reviewed_offline_draft_uses_revision_and_exact_receipt` and `tests/test_flight_status.py::test_unknown_flight_and_transition_progression`. Each passed in 0.91 s. Stale revision and invalid transition checks used fixtures rather than additional invalid live commands against the study.
+
+When the student stopped the private API, Passenger displayed flight information unavailable. The student confirmed similar behavior in the other clients and recovery of all four after restart and renewed authentication where needed. The interruption did not establish each desktop cache behavior anew. All three private health endpoints responded after restart: `/api/v1/health/live` returned ok and `/api/v1/health/ready` and `/api/v1/health/operations-ready` returned ready. Nine completed deliveries and nine historical facts were retained.
+
+**P9-OBS-008 resolved in documentation.** The student tried `/health/ready` and received 404. OpenAPI and the private API source confirm the `/api/v1` prefix. Corrected the README's current readiness references and preserved the failed request in this record.
+
+### Checkpoint 9 · Local performance and rehearsal
+
+Live Passenger HTML reported a five-second refresh interval. The student measured HTTP response times on localhost against Passenger HTML and `http://127.0.0.1:8011/api/v1/public/flights`. All 120 requests succeeded. The 20-worker concurrent batch took 150.21 ms and checked the Miami hub and two returned flights.
+
+| Measurement | HTML sequential | API sequential | API concurrent |
+| --- | ---: | ---: | ---: |
+| Requests / successful / failed | 50 / 50 / 0 | 50 / 50 / 0 | 20 / 20 / 0 |
+| Minimum ms | 7.67 | 14.36 | 43.50 |
+| Average ms | 13.13 | 27.54 | 79.90 |
+| P95 ms | 25.47 | 33.26 | 113.45 |
+| Maximum ms | 49.86 | 35.09 | 135.49 |
+
+Sequential P95 results were below the proposed 500 ms classroom reference. HTTP retrieval timings measure individual responses. The separate Passenger update observation was approximately **4.3 seconds** after the SC371 revision to **2026-12-10T16:45:00Z**, meeting the approved **six-second** classroom target. This is one corrected, manually timed observation, with no instrumented commit-to-render boundary or statistical maximum. The small fictional read workload provides no sustained, production or concurrent-write result. Rehearsal evidence combines earlier independently verified workflows and this latest browser observation. No uninterrupted full rehearsal was reported.
+
+Final student regression: `./.venv/Scripts/python.exe -m pytest -v -W error` returned **103 passed in 41.47 s**. `node --test ./tests/phase8_browser.test.mjs` returned **5 passed, 0 failed in 189.0589 ms**. Total **108 passed**. Final event state: ten completed, zero pending/retry/dead, empty failed list. Final export succeeded with one accepted, zero rejected, watermark ten. Reporting showed ten facts, zero rejected or legacy-excluded, zero waiting for export/publication, and last success 2026-12-05T20:07:05.689333Z. Student Git check found main clean, four commits ahead, and no whitespace errors.
+
+Checkpoints 7–9 are independently complete. Under P9-CLOSURE-001, the student independently reviewed and approved the six-file reconciliation (582 insertions and 15 deletions before the closure update). The student reported passing Git whitespace checks and confirmed the README, architecture, traceability and evidence boundaries. Checkpoint 10 remains pending student verification of the local commit and GitHub synchronization. No tests were rerun for the documentation approval.
