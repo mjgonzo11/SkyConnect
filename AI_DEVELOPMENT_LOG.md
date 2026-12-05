@@ -7582,3 +7582,217 @@ Wait for the student before proceeding.
 The student independently accepted P9-CORRECTION-001 within the approved local scope. All eight live Operations criteria passed, live Rowan verification showed no other crew member's warning, and affected-user positive evidence came from automated mappings and simulated browser responses. The student verified unchanged assignment rows and inspected counts after refresh. A subsequent compatible estimate cleared revised warnings and advanced only the expected flight audit and outbox counts among the inspected tables. Python passed 103 in 53.63 s and JavaScript passed five in 176.1569 ms, for 108 total and zero failures. Codex did not rerun those tests.
 
 Updated the five project records to mark checkpoint 5 complete. P9-OBS-002 is closed and P9-OBS-003 remains resolved, with a live stale request planned for checkpoint 8. SC-145542 remains partial and the existing fictional SC-145221 warning coverage stays within prototype scope. This documentation update did not touch application, test, dependency, schema or demonstration files. No corrective owner prompt was received. Checkpoint 6 awaits student direction.
+
+
+## P9-STUDENT-VERIFY-002 — Gate Agent and Legacy Integration Acceptance
+
+### Original prompt
+
+```text
+# P9-STUDENT-VERIFY-002 — Gate Agent and Legacy Integration Acceptance
+
+The student has independently completed Phase 9 Checkpoint 6. All eight acceptance steps passed.
+
+Update project documentation only. Do not modify application code, tests, database schemas, dependencies or demonstration data.
+
+## 1. Previous acceptance commit
+
+The student independently verified:
+
+- Checkpoint 5 acceptance commit: 160912f.
+- Working tree clean.
+- Three local commits ahead of origin/main.
+- Only the five project documentation files changed in the acceptance commit.
+- Git diff check passed.
+
+## 2. Gate Agent operational verification
+
+Using the existing var/phase9-demo-01 environment, the student verified the Gate Agent workspace.
+
+SC245 displayed:
+
+- Route MIA to ATL.
+- Delayed status.
+- Gate D22.
+- Scheduled departure 9:30 AM EST.
+- Estimated departure 1:30 PM EST.
+- Crew staffing 3/3.
+- Correct revised delay reason.
+
+SC371 remained scheduled at gate D24.
+
+## 3. Legacy inventory verification
+
+The student independently verified the following live inventory results.
+
+SC245:
+- Capacity 180.
+- Reserved 144.
+- Available 36.
+- Business cabin: 20 capacity, 14 reserved, 6 available.
+- Economy cabin: 160 capacity, 130 reserved, 30 available.
+
+SC371:
+- Capacity 160.
+- Reserved 160.
+- Available 0.
+- Business cabin: 16 capacity, 16 reserved.
+- Economy cabin: 144 capacity, 144 reserved.
+- Explicit sold-out message displayed.
+
+Both interfaces identified Legacy Reservations as the inventory source. Cabin totals reconciled with flight totals.
+
+## 4. Connection assessment verification
+
+The student independently tested seven booking references.
+
+- MIA001: Insufficient information due to unavailable applicable arrival information following the SC245 delay.
+- TIGHT1: Insufficient information under the current delay.
+- MISSED: Insufficient information under the current delay.
+- MIAGT1: Sufficient connection, 110 minutes.
+- NODATA: Insufficient information.
+- MIA002: No connecting flights.
+- ABSENT: Booking not found.
+
+The current SC245 estimated departure was correctly integrated into the retrieved itineraries.
+
+The system did not invent an estimated arrival or use the original scheduled arrival as a confirmed delayed arrival.
+
+Airport-specific EST and AST time presentation was independently observed.
+
+The sufficient, tight and missed classifications under the original scheduled SC245 state were previously verified in Phase 5. Do not claim all three classifications were reproduced in Checkpoint 6.
+
+## 5. Legacy outage and recovery
+
+The student stopped the independent Legacy API while retaining the other services.
+
+Screenshot-reviewed evidence:
+
+- SC371 seat lookup displayed legacy inventory unavailable.
+- Previous seat inventory was cleared.
+- MIAGT1 lookup displayed legacy itinerary service unavailable.
+- Previous itinerary information was cleared.
+- Gate Agent workspace and notifications remained accessible.
+
+The student subsequently confirmed that all remaining operational continuity and recovery tests passed.
+
+These included:
+
+- Operational flight status, gate and staffing remained accessible.
+- SC245 inventory recovered.
+- SC371 inventory recovered.
+- MIAGT1 connection assessment recovered.
+- Recovery did not require restarting the Private API.
+
+Distinguish student-confirmed results from screenshot-reviewed evidence.
+
+## 6. Final database verification
+
+All three databases returned integrity ok and no foreign key violations.
+
+Schema versions remained:
+
+- Operational: 5.
+- Historical: 2.
+- Legacy: 1.
+
+Operational counts:
+
+- airports: 3
+- bus_events: 8
+- crew_assignments: 4
+- crew_availability: 8
+- crew_duty_blocks: 3
+- crew_members: 8
+- crew_outbox_events: 6
+- crew_qualifications: 7
+- crew_scheduling_audit: 6
+- crew_scheduling_issues: 1
+- crew_scheduling_receipts: 4
+- crew_slots: 7
+- event_deliveries: 8
+- event_export_sequence: 8
+- flight_event_crew: 6
+- flight_status_audit: 2
+- flights: 2
+- gate_assignments: 2
+- gates: 2
+- notification_reads: 0
+- notifications: 25
+- outbox_events: 2
+
+Flight states:
+
+SC245: delayed, version 3, scheduling revision 7, estimated departure 2026-12-10T18:30:00.000000Z.
+
+SC371: scheduled, version 1, scheduling revision 1, no estimated departure.
+
+Historical counts:
+
+- daily_metrics: 0
+- export_runs: 0
+- historical_events: 0
+- historical_rejections: 0
+
+Legacy counts:
+
+- bookings: 7
+- cabin_inventory: 4
+- flight_inventory: 7
+- itinerary_segments: 12
+- passengers: 1
+
+Preserve these results as the baseline for Checkpoint 7.
+
+Do not infer successful delivery states solely from event delivery record counts.
+
+## 7. Observations and limitations
+
+Record P9-OBS-007 as an accepted prototype limitation.
+
+The conservative connection assessment reports insufficient information when applicable arrival information is unavailable, even when the delayed estimated departure is later than a connecting flight's scheduled departure.
+
+No additional implementation correction is approved.
+
+Retain the fictional 45-minute connection policy.
+
+Legacy integration remains read-only.
+
+The Gate Agent staffing indicator represents assignment completeness, not regulatory compliance.
+
+The outage exercise demonstrates local fault isolation and graceful degradation, not production high availability.
+
+Database counts and integrity checks do not establish complete row-level equality.
+
+Retain existing stakeholder requirement coverage classifications.
+
+## 8. Documentation and completion
+
+Record this prompt verbatim as P9-STUDENT-VERIFY-002 in AI_DEVELOPMENT_LOG.md.
+
+Update the five existing project records.
+
+Mark Checkpoint 6 complete.
+
+Phase 9 progress: 6 of 10 checkpoints, 60%.
+
+Overall project progress by completed phase count: 9 of 11 phases, 81.82%.
+
+The existing regression baseline remains 103 Python tests and 5 JavaScript tests passed. Do not represent these as newly executed tests.
+
+Create a local documentation-only commit:
+
+Phase 9: Record independent gate and legacy integration acceptance
+
+Do not push to GitHub.
+
+Do not begin Checkpoint 7.
+
+Return modified documentation files, observation dispositions, commit hash and Git status.
+
+Wait for the student before proceeding.
+```
+
+### Documentation outcome
+
+The student independently passed all eight checkpoint 6 acceptance steps in the existing Phase 9 study. The testing log separates screenshot-reviewed outage evidence from student-confirmed recovery and preserves the database baseline for checkpoint 7. Gate and legacy requirements retain partial stakeholder coverage. P9-OBS-007 records the accepted conservative connection-assessment limitation. Updated the five project records. No application correction, new regression execution, study data changes or follow-up prompt occurred. Checkpoint 7 awaits student direction.

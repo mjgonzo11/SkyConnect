@@ -374,3 +374,29 @@ Source: P9-STUDENT-VERIFY-001. These are student-reported test results and live 
 | Final database inspection | Delayed, flight version 3, scheduling revision 7, estimate 2026-12-10T18:30:00.000000Z. All four assignment rows matched the earlier inspection. Crew counts remained unchanged. Flight audit and outbox increased to 2 each. Integrity ok and no FK violations. |
 
 Checkpoint 5 is complete. Independent stale scheduling request verification remains planned for checkpoint 8.
+
+
+## Phase 9 checkpoint 6 independent Gate and legacy acceptance
+
+Source: P9-STUDENT-VERIFY-002. All eight student acceptance steps passed in `var/phase9-demo-01`. The student checked that commit 160912f changed only the five approved documentation files, Git diff check passed, and main was clean and three commits ahead of origin/main. The existing 103 Python and 5 JavaScript passes are carried forward. No new regression results were supplied or run for this checkpoint.
+
+| Check | Student evidence |
+| --- | --- |
+| Gate operations | SC245 MIA–ATL was delayed at D22, scheduled 9:30 AM EST and estimated 1:30 PM EST, with staffing 3/3 and the revised delay reason. SC371 remained scheduled at D24. |
+| SC245 inventory | Legacy Reservations showed 180 capacity, 144 reserved and 36 available. Business 20/14/6 and Economy 160/130/30 reconciled with the totals. |
+| SC371 inventory | Legacy Reservations showed 160 capacity, 160 reserved and zero available. Business 16/16 and Economy 144/144 reconciled with totals. Sold-out message was explicit. |
+| Connections | MIA001, TIGHT1 and MISSED showed insufficient information under the current delay. MIAGT1 was sufficient at 110 minutes. NODATA was insufficient, MIA002 had no connecting flights, and ABSENT was not found. The itineraries incorporated the revised departure and did not substitute scheduled arrival for unavailable applicable arrival information. Airport-local EST and AST were observed. Earlier scheduled-state tight and missed outcomes remain Phase 5 evidence. |
+| Legacy outage, screenshot-reviewed | SC371 seat lookup and MIAGT1 lookup showed their respective unavailable messages and cleared previous results. Gate workspace and notifications remained accessible. |
+| Legacy outage and recovery, student-confirmed | Flight status, gates and staffing remained accessible. SC245 and SC371 inventory and MIAGT1 connection assessment recovered without restarting the private API. |
+
+### Checkpoint 7 starting baseline
+
+All three stores reported integrity ok and no foreign key violations, with schemas operational v5, historical v2 and legacy v1. SC245 remained delayed, flight version 3, scheduling revision 7, estimated departure 2026-12-10T18:30:00.000000Z. SC371 remained scheduled, flight version 1, scheduling revision 1, with no estimate.
+
+| Store | Student-verified record counts |
+| --- | --- |
+| Operational | airports 3, bus_events 8, crew_assignments 4, crew_availability 8, crew_duty_blocks 3, crew_members 8, crew_outbox_events 6, crew_qualifications 7, crew_scheduling_audit 6, crew_scheduling_issues 1, crew_scheduling_receipts 4, crew_slots 7, event_deliveries 8, event_export_sequence 8, flight_event_crew 6, flight_status_audit 2, flights 2, gate_assignments 2, gates 2, notification_reads 0, notifications 25, outbox_events 2. |
+| Historical | daily_metrics 0, export_runs 0, historical_events 0, historical_rejections 0. |
+| Legacy | bookings 7, cabin_inventory 4, flight_inventory 7, itinerary_segments 12, passengers 1. |
+
+Delivery counts establish record presence. Delivery states require separate inspection. Integrity and aggregate counts do not establish complete row-level equality.

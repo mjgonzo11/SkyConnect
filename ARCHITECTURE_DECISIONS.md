@@ -365,3 +365,10 @@ P9-STUDENT-VERIFY-001 independently accepted the revised duty warning design. Th
 | P9-OBS-006 | Automated Crew authorization uses controlled account mappings and browser tests use simulated responses. Live negative privacy was verified. Positive affected-crew evidence remains automated. |
 
 Confirmed duty requires explicit reconciliation. Dynamic warnings create no persistent issue, audit or event. Count verification covers the inspected tables and does not establish full row equality for every operational table. Real aviation regulatory compliance remains outside scope.
+
+
+### Phase 9 Gate and legacy student acceptance
+
+P9-STUDENT-VERIFY-002 verified the read-only Gate workflow and the runtime separation of the legacy simulator. The student confirmed that Gate operations remained available during a legacy outage and that inventory and connection reads recovered without restarting the private API. The exercise demonstrates local fault isolation. Staffing counts indicate assignment completeness.
+
+**P9-OBS-007 · Accepted prototype limitation.** The fictional 45-minute connection policy reports insufficient information when applicable arrival information is unavailable. This remains true when the delayed departure estimate is later than the onward flight's scheduled departure. The workflow uses the revised departure estimate and leaves unavailable arrival information unspecified. Earlier sufficient, tight and missed classifications from the Phase 5 scheduled-flight exercise remain distinct from checkpoint 6 evidence. No correction was approved.

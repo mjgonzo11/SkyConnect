@@ -96,3 +96,8 @@ P8-STUDENT-VERIFY-001 independently verified the approved local P8-D1 through P8
 ### Phase 9 revised duty correction
 
 SC-145542 remains partial. SC-145221 retains fictional local warning coverage. P9-CORRECTION-001 extends the read projections with proposed-duty eligibility conflicts. Confirmed intervals, staffing counts, issue lifecycle, and the existing revisioned assignment path are preserved. Codex tests use disposable fixtures. P9-STUDENT-VERIFY-001 independently accepted P9-OBS-002. Live evidence covers the three Operations warnings, preserved assignment rows, read-only refresh, clearance, and Rowan's negative privacy case. Positive affected-Crew display remains automated evidence. Regulatory compliance remains outside verified scope.
+
+
+### Phase 9 Gate and legacy independent evidence
+
+P9-STUDENT-VERIFY-002 accepted checkpoint 6 within the approved local scope. SC-145753 remains partial overall, with verified read-only flight, gate, staffing, inventory and connection visibility. SC-161845 remains partial, with isolated simulated legacy reads and verified outage/recovery. SC-126913 gained live evidence of the revised estimate in the Gate board and itinerary while retaining partial stakeholder coverage. P9-OBS-007 documents insufficient information when applicable delayed arrival is unavailable. Real airline integration, write workflows and regulatory guarantees remain outside the accepted scope.
