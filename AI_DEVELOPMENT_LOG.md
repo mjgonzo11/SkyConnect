@@ -4394,3 +4394,728 @@ Implementation commit `a413c6abb7138edc1385789636b4c6a78c17834e` is local on mai
 ### Objective, changes and outcome
 
 Recorded the independent verification of SC-126913, SC-145542 and related notifications separately from Codex implementation checks. Updated all five project records, preserved earlier findings, and kept SC-145753 at its existing accepted prototype scope. The combined Phase 6 comparison is 26 files, 2,241 insertions and 30 deletions. The implementation commit alone shows 2,239 insertions. Recorded the 79-test full run and targeted subset without counting tests twice. TESTING_LOG.md lists the 15 technical checkpoints and the documentation/Git checkpoint. No additional owner correction was received, and this documentation pass did not rerun application tests. Phase 7 awaits approval.
+
+## P7-IMPLEMENT-001 — Historical data store, ETL and operational analytics
+
+### Original prompt
+
+> # P7-IMPLEMENT-001 — Historical Data Store, ETL and Operational Analytics
+>
+> The project owner has approved Phase 7 implementation and architecture decisions D1 through D8.
+>
+> Implement the historical data and analytics capabilities of the SkyConnect Smart Flight Operations Management System.
+>
+> Follow AGENTS.md and all existing documentation and development requirements.
+>
+> This is an explicitly authorized implementation phase. Do not begin Phase 8.
+>
+> ## 1. Existing verified baseline
+>
+> The verified Phase 6 checkpoint is:
+>
+> `413d769d9fd673462fba313557ee0f9f9ae99dcc`
+>
+> The repository is synchronized with origin/main and has a clean working tree.
+>
+> The previous independent student regression result was:
+>
+> `79 passed in 40.87s`
+>
+> Preserve all previously verified functionality, architecture boundaries, requirement identifiers and historical development documentation.
+>
+> Before implementation:
+>
+> - Verify Git status and baseline.
+> - Review AGENTS.md and the existing project documentation.
+> - Inspect the current source code and database schemas.
+> - Execute the existing automated test suite.
+> - Record actual baseline results.
+> - Stop and report any unexpected baseline failures before proceeding with unrelated implementation.
+>
+> ## 2. Approved architecture decisions
+>
+> D1: Use the persistent Phase 6 event bus as the historical data source.
+>
+> D2: Introduce historical schema version 2 to support sanitized analytical facts.
+>
+> D3: Implement an independent Python ETL process with manual and configurable nightly execution modes.
+>
+> D4: Add a historical analytics window to the existing Operations desktop application and support CSV report export.
+>
+> D5: Implement descriptive analytics based on actual committed operational events.
+>
+> D6: Restrict reporting to authenticated Operations personnel. Do not export personal crew information or legacy passenger data.
+>
+> D7: Introduce operational schema version 5 with a dedicated stable event export sequence.
+>
+> D8: Restrict Phase 7 historical metrics to immutable operational events. Defer mutable delivery statistics, retry monitoring and operational health dashboards to Phase 8.
+>
+> Preserve the approved client-server, event-driven and API-based integration architecture.
+>
+> Preserve the local hybrid cloud simulation. Do not introduce cloud-provider-specific services.
+>
+> ## 3. Database migration requirements
+>
+> Expected database versions after implementation:
+>
+> - Operational database: version 5
+> - Historical database: version 2
+> - Legacy database: version 1, unchanged
+>
+> Use explicit, transactional, versioned migrations consistent with the existing database initialization framework.
+>
+> Do not delete, reset or reseed existing study databases.
+>
+> Create isolated temporary or ignored demonstration databases for implementation verification.
+>
+> Preserve existing operational records, audit records, outbox records, bus events, delivery states, notifications, read states and scheduling receipts.
+>
+> Preserve existing historical records during migration.
+>
+> Support explicit historical migration targets where necessary to retain earlier migration tests.
+>
+> Do not weaken existing assertions to accommodate the new schema.
+>
+> If earlier tests explicitly require historical schema version 1, adjust only their migration setup as necessary and document every change.
+>
+> ## 4. Stable export sequencing
+>
+> The current `bus_events` table has source-qualified event IDs and producer-specific ordering but no explicit global export sequence.
+>
+> Flight and crew producer IDs can overlap.
+>
+> Publication timestamps can also be identical across multiple events.
+>
+> Introduce a dedicated operational sequence table, preferably named `event_export_sequence`, containing:
+>
+> - A unique, persistent, monotonically increasing integer sequence
+> - A unique foreign key referencing the original bus event identity
+>
+> Use a database-managed sequence mechanism that prevents sequence reuse.
+>
+> Backfill existing bus events during the v4-to-v5 migration using a deterministic ordering.
+>
+> Preserve every original event identity and payload.
+>
+> The backfill ordering represents export order, not a reconstructed guarantee of chronological publication or delivery order.
+>
+> Future bus events must receive their export sequence atomically within the existing publication transaction.
+>
+> Prefer a database trigger if it provides a simpler and more reliable invariant without changing the established dispatcher contract.
+>
+> Do not create new export sequences when notifications are retried or replayed.
+>
+> Ensure exactly one export sequence exists per published bus event.
+>
+> Do not use timestamps, producer IDs, implicit SQLite row IDs or current notification IDs as the historical watermark.
+>
+> Do not change Phase 6 delivery ordering, notification routing, retry behavior or replay semantics.
+>
+> ## 5. Historical schema version 2
+>
+> Extend the existing historical schema:
+>
+> - `historical_events`
+> - `daily_metrics`
+> - `export_runs`
+>
+> Retain the existing table purposes and records.
+>
+> Add only the fields and supporting tables necessary for reliable historical reporting.
+>
+> Historical facts should support:
+>
+> - Source-qualified event identity
+> - Stable export sequence
+> - Producer
+> - Event type
+> - Opaque flight instance identifier
+> - Hub code
+> - UTC event occurrence timestamp
+> - UTC historical recording timestamp
+> - Miami local event-occurrence date
+> - Validated flight status, when applicable
+> - Validated scheduling issue category, when applicable
+>
+> Use explicit constraints and indexes appropriate for the reporting queries.
+>
+> Do not copy raw event JSON or complete audit payloads.
+>
+> If historical v1 records already exist, preserve them without inventing missing analytical attributes.
+>
+> Define and document how incomplete legacy historical records affect metric eligibility and watermark compatibility.
+>
+> If existing historical data cannot be safely reconciled with the new sequence contract, fail explicitly without deleting records or silently skipping events.
+>
+> ## 6. Historical data privacy
+>
+> Use explicit allowlisted analytical projections.
+>
+> Do not export:
+>
+> - Crew names
+> - Crew identifiers
+> - Staff usernames
+> - Passenger names
+> - Booking references
+> - Reservation details
+> - Passwords or service credentials
+> - Session information
+> - Free-text operational reasons
+> - Raw audit before-state or after-state
+> - Notification messages or recipient identities
+>
+> Opaque flight instance identifiers may be retained for distinct-flight calculations.
+>
+> Do not query the legacy reservations database during historical export.
+>
+> Do not expose raw operational payloads through historical reporting APIs or CSV exports.
+>
+> ## 7. ETL architecture
+>
+> Create a dedicated reporting package consistent with the repository structure, preferably:
+>
+> `skyconnect/reporting/`
+>
+> The ETL worker must operate independently of:
+>
+> - Private API
+> - Public edge
+> - Legacy reservations service
+> - Notification dispatcher
+> - Operations desktop application
+>
+> The ETL worker may read the operational database using a read-only connection.
+>
+> It may write only to the historical database.
+>
+> The reporting API must read historical reporting data through a read-only connection.
+>
+> Do not allow the Operations desktop application to access either database directly.
+>
+> Do not introduce analytical processing into flight status or crew scheduling mutation transactions.
+>
+> ## 8. Incremental export algorithm
+>
+> Implement a reliable incremental export using the following principles:
+>
+> 1. Read the last successfully committed historical watermark.
+> 2. Open a consistent read-only operational snapshot.
+> 3. Capture a bounded upper export sequence for the current run.
+> 4. Read published events above the previous watermark and at or below the captured upper sequence.
+> 5. Validate and transform events into sanitized historical facts.
+> 6. Account for invalid or unsupported events.
+> 7. Insert historical facts without duplication.
+> 8. Recalculate affected daily metrics.
+> 9. Commit historical facts, rejection records, metrics, successful export status and the new watermark atomically.
+> 10. Return a concise export summary.
+>
+> Use bounded extraction batches and deterministic sequence ordering.
+>
+> Do not hold unnecessary operational database locks while performing historical writes.
+>
+> Document transaction boundaries and memory limitations.
+>
+> Events published after the captured upper sequence must remain eligible for a subsequent export.
+>
+> A failed export must not advance the successful watermark.
+>
+> Repeated exports must not inflate metrics.
+>
+> If an event identity or sequence conflicts with an existing incompatible historical record, report an explicit integrity failure rather than silently ignoring the conflict.
+>
+> ## 9. Concurrent exports and interruption recovery
+>
+> Prevent concurrent exports from producing inconsistent historical records or metrics.
+>
+> Use an appropriate SQLite transaction and run coordination mechanism.
+>
+> Ensure that two simultaneous local export attempts either serialize safely or return a clear already-running result.
+>
+> Revalidate the starting watermark after obtaining the necessary historical write coordination.
+>
+> Handle:
+>
+> - Export process interruption
+> - Historical database write failure
+> - Operational database unavailability
+> - Restart after a failed export
+> - Abandoned running export records
+> - Concurrent export attempts
+>
+> A failed or interrupted export must not leave partially committed historical facts, metrics or successful watermarks.
+>
+> Persist sanitized failure information where possible.
+>
+> Document circumstances where a failure cannot be recorded because the historical database itself is unavailable.
+>
+> Do not claim distributed worker coordination or physical power-loss resilience.
+>
+> ## 10. Invalid and unsupported events
+>
+> Published bus events may contain a `validation_error` or unsupported analytical payloads.
+>
+> Such events must not be counted as valid operational activity.
+>
+> Create a sanitized rejection or disposition mechanism containing only necessary identifiers, sequence information and controlled error categories.
+>
+> Do not persist raw invalid payloads or sensitive error details.
+>
+> The exporter must account for every processed sequence through either a valid historical fact or a recorded rejection.
+>
+> A permanently invalid event should not prevent later valid events from being exported.
+>
+> Advance the successful watermark only after the complete processed range has been accounted for and committed.
+>
+> Do not modify or replay the original operational event as part of historical export.
+>
+> ## 11. Daily analytical metrics
+>
+> Implement the following ten metrics with stable documented names and definitions:
+>
+> | Metric | Definition |
+> |---|---|
+> | `flight_status_updates` | Count of valid flight status change events |
+> | `delay_events` | Count of valid flight status events whose resulting status is delayed |
+> | `distinct_delayed_flights` | Count of unique flight instances with at least one delay event within the reporting period |
+> | `cancellation_events` | Count of valid flight status events whose resulting status is cancelled |
+> | `crew_assignment_creations` | Count of crew assignment creation events |
+> | `crew_reassignments` | Count of crew assignment change events |
+> | `staffing_shortage_events` | Count of scheduling issue reporting events with kind `no_eligible_crew` |
+> | `crew_rest_warnings` | Count of crew rest violation detection events |
+> | `crew_concerns_reported` | Count of scheduling issue reporting events with kind `crew_concern` |
+> | `scheduling_issues_resolved` | Count of scheduling issue resolution events |
+>
+> Inspect the actual Phase 6 event types and normalized payload contract before implementing metric mappings.
+>
+> Do not assume proposed event names match the actual implementation.
+>
+> Document the exact source event type and predicate used for every metric.
+>
+> Distinguish event counts from unique flight counts.
+>
+> Do not calculate a date-range distinct-flight total by summing daily distinct-flight counts. Calculate the distinct count across the selected period.
+>
+> Do not interpret historical staffing shortage events as the current number of vacant crew slots.
+>
+> Do not interpret rest warnings as confirmed regulatory violations.
+>
+> Do not calculate actual airline on-time performance, fuel efficiency, gate utilization, baggage performance, financial savings or regulatory compliance without supporting data.
+>
+> ## 12. Timezone and date handling
+>
+> Store event occurrence and recording timestamps in UTC.
+>
+> Calculate daily reporting dates using:
+>
+> `America/New_York`
+>
+> For the Miami pilot, reporting dates represent the local date when an operational event occurred.
+>
+> They do not necessarily represent the scheduled departure date of the affected flight.
+>
+> Clearly label this distinction in documentation and the dashboard.
+>
+> Use timezone-aware datetime handling.
+>
+> Cover midnight boundaries, daylight-saving transitions and late-arriving historical events.
+>
+> When a newly published event belongs to an earlier local date, update the correct historical daily metrics.
+>
+> Do not group events solely by their publication date or export execution date.
+>
+> ## 13. Manual and nightly execution
+>
+> Provide documented CLI commands consistent with the existing project structure.
+>
+> Recommended interface:
+>
+> `python -m skyconnect.reporting export`
+>
+> `python -m skyconnect.reporting status`
+>
+> `python -m skyconnect.reporting run`
+>
+> The export command performs one bounded incremental export execution.
+>
+> The status command reports historical export freshness, last successful watermark and sanitized run information.
+>
+> The run command operates as an independent configurable nightly worker.
+>
+> Use midnight Miami local time as the default nightly execution time.
+>
+> Allow configuration of the scheduled time.
+>
+> Handle process restarts and missed scheduled executions through a documented catch-up policy.
+>
+> Avoid repeatedly running the same nightly job within the same scheduled reporting period.
+>
+> Ensure manual exports do not accidentally prevent a required scheduled export unless the documented policy explicitly treats them as satisfying that scheduled period.
+>
+> Use injectable clocks or equivalent deterministic mechanisms for automated scheduling tests.
+>
+> Do not require the student to wait until midnight to demonstrate the export.
+>
+> ## 14. Reporting freshness and coverage
+>
+> Expose clear information about:
+>
+> - Last successful historical export time
+> - Last successful export watermark
+> - Most recent export status
+> - Number of historical events
+> - Number of rejected events
+> - Whether a successful export has ever occurred
+> - Selected report date range
+>
+> Where practical, provide separately labeled source coverage information:
+>
+> - Published events awaiting historical export
+> - Committed producer outbox events awaiting event bus publication
+>
+> Do not treat a successful historical export as proof that all committed operational events have been published.
+>
+> If current operational coverage information is unavailable, display it as unknown rather than zero.
+>
+> Historical reports must remain readable when operational coverage information cannot be obtained, provided the historical database and authorized reporting API remain available.
+>
+> Do not query the operational database for the actual analytical metric values.
+>
+> ## 15. Private reporting API
+>
+> Add Operations-only reporting endpoints under the existing private API architecture.
+>
+> Recommended paths:
+>
+> - `GET /api/v1/ops/reports/daily`
+> - `GET /api/v1/ops/reports/summary`
+> - `GET /api/v1/ops/reports/status`
+> - `GET /api/v1/ops/reports/daily.csv`
+>
+> Adapt these paths if necessary to match existing conventions and document the final contract.
+>
+> Support validated inclusive start and end reporting dates.
+>
+> Restrict reporting to the Miami pilot.
+>
+> Use a reasonable documented maximum date range to bound query cost.
+>
+> Return explicit zero values for supported metrics where appropriate, while distinguishing no historical export from a successfully exported period containing zero events.
+>
+> Require an authenticated Operations session.
+>
+> Reject anonymous requests and authenticated Crew or Gate Agent requests.
+>
+> Do not expose reporting endpoints through the public edge.
+>
+> Use parameterized SQL and explicit response projections.
+>
+> Use appropriate no-store response headers.
+>
+> Return controlled service-unavailable responses if historical data cannot be accessed.
+>
+> Do not return raw SQLite errors or filesystem paths.
+>
+> ## 16. Operations analytics window
+>
+> Extend the existing Tkinter Operations desktop application.
+>
+> Add an Analytics or Historical Reports button.
+>
+> The analytics window should include:
+>
+> - Clear historical reporting title
+> - Miami hub identification
+> - Start and end date selection
+> - Refresh control
+> - Summary metric values
+> - Daily metric breakdown
+> - Simple readable charts or equivalent graphical summaries
+> - Last successful export timestamp
+> - Export freshness and coverage information
+> - CSV export control
+>
+> Use the existing authenticated desktop API client and background request architecture.
+>
+> Do not block the desktop UI during network requests.
+>
+> Do not introduce a separate authentication system.
+>
+> Use standard Tkinter components or lightweight existing dependencies where practical.
+>
+> Do not introduce a heavy analytics framework solely for this dashboard.
+>
+> Make the layout readable on a normal laptop display.
+>
+> Avoid clipping important metric labels, timestamps and warning messages.
+>
+> Clearly distinguish historical data from live operational information.
+>
+> If a report refresh fails, retain the previously retrieved report only when appropriate and label it as last retrieved or unavailable for refresh.
+>
+> Clear protected report data on authentication failure or logout.
+>
+> Do not present retained historical reports as newly refreshed.
+>
+> ## 17. CSV export
+>
+> Allow authorized Operations personnel to export the selected daily historical report to CSV.
+>
+> The CSV must match the selected reporting dates and the displayed daily metric values.
+>
+> Include clearly named columns and stable ordering.
+>
+> Use a documented UTF-8 encoding compatible with common spreadsheet applications.
+>
+> Include only approved analytical fields.
+>
+> Do not export raw payloads or personal information.
+>
+> Use a user-selected local destination through the desktop application.
+>
+> Handle file write failures and cancelled save dialogs gracefully.
+>
+> Do not write reports automatically into tracked repository directories.
+>
+> ## 18. Historical reporting outage isolation
+>
+> Historical analytics must not become a required dependency for ordinary operational workflows.
+>
+> Verify that an unavailable historical database or stopped ETL worker does not prevent:
+>
+> - Passenger flight status retrieval
+> - Crew schedule retrieval
+> - Gate operations retrieval
+> - Flight status updates
+> - Crew scheduling operations
+> - Existing notification distribution
+> - Legacy inventory and itinerary lookups
+>
+> Reporting endpoints may return a controlled unavailable response.
+>
+> Existing readiness semantics should be reviewed to avoid incorrectly treating an optional reporting dependency as a critical operational failure.
+>
+> Document any readiness changes.
+>
+> Do not silently initialize, recreate or reseed an unavailable historical database from a reporting request.
+>
+> ## 19. Automated testing
+>
+> Preserve the existing 79-test regression baseline.
+>
+> Add meaningful automated tests covering:
+>
+> - Operational v4-to-v5 migration
+> - Historical v1-to-v2 migration
+> - Preservation of existing operational and historical records
+> - Repeated database initialization
+> - Deterministic export sequence backfill
+> - Unique future export sequence assignment
+> - Equal publication timestamps
+> - Overlapping producer IDs
+> - Initial historical export
+> - Incremental export
+> - Repeated export without duplication
+> - Exact metric calculations
+> - Distinct flight calculations across multiple days
+> - Invalid event rejection
+> - Historical transaction rollback
+> - Watermark preservation after failure
+> - Recovery after interruption
+> - Concurrent local export attempts
+> - Events published after the captured upper watermark
+> - Late-arriving events affecting earlier dates
+> - Miami midnight and daylight-saving boundaries
+> - Nightly scheduling and restart behavior
+> - Reporting API authorization
+> - Public edge isolation
+> - Invalid date ranges
+> - Empty historical data
+> - CSV consistency and privacy
+> - Historical database outage isolation
+> - Existing notification retry and replay compatibility
+>
+> Use isolated temporary on-disk SQLite databases where appropriate.
+>
+> Do not modify existing student study databases.
+>
+> Do not fabricate test results or claim manual UI verification unless it was actually performed.
+>
+> Run the complete automated test suite after implementation and report actual results.
+>
+> ## 20. Demonstration verification
+>
+> Create a fresh isolated Phase 7 demonstration environment.
+>
+> Generate actual operational events through existing authorized application workflows.
+>
+> Publish those events through the existing dispatcher.
+>
+> Run the historical export.
+>
+> Demonstrate:
+>
+> - Historical facts and daily metrics are generated.
+> - The Operations analytics window displays the exported data.
+> - CSV output matches the selected daily report.
+> - A second export does not duplicate records.
+> - Newly published events appear after an incremental export.
+> - Stopping the ETL worker does not stop operational activity.
+> - Restarting the worker allows historical catch-up.
+> - Historical reports remain restricted to Operations.
+>
+> The previously verified Phase 6 study database contained 16 published events.
+>
+> Its expected analytical counts, subject to exact event payload validation, are:
+>
+> - Flight status updates: 4
+> - Delay events: 3
+> - Distinct delayed flights: 2
+> - Cancellation events: 0
+> - Crew assignment creations: 3
+> - Crew reassignments: 1
+> - Staffing shortage events: 3
+> - Crew rest warnings: 1
+> - Crew concerns reported: 1
+> - Scheduling issues resolved: 2
+>
+> These are reference expectations, not precomputed values to insert into the historical database.
+>
+> Do not hardcode these counts.
+>
+> The student will independently verify them using an isolated copy of the previously verified Phase 6 study database after implementation.
+>
+> ## 21. Requirements traceability
+>
+> The primary Phase 7 requirement is SC-145932, operational analytics dashboards.
+>
+> Phase 7 also supports historical analysis related to:
+>
+> - SC-126913
+> - SC-145542
+> - SC-145221
+>
+> Review the existing requirements traceability matrix before changing coverage.
+>
+> Preserve all existing requirement IDs.
+>
+> Do not mark requirements fully satisfied merely because historical reporting has been introduced.
+>
+> Do not claim unsupported gate utilization, baggage handling, fuel efficiency, actual airline on-time performance or regulatory compliance analytics.
+>
+> Keep SC-126913, SC-145542 and SC-145753 at their appropriately documented prototype coverage levels.
+>
+> Preserve the previously identified crew duty interval integration concern for Phase 9.
+>
+> ## 22. Documentation
+>
+> Update:
+>
+> - AI_DEVELOPMENT_LOG.md
+> - ARCHITECTURE_DECISIONS.md
+> - TESTING_LOG.md
+> - REQUIREMENTS_TRACEABILITY.md
+> - PROJECT_PROGRESS.md
+> - README.md
+>
+> Record this complete prompt verbatim in the AI development log.
+>
+> Document:
+>
+> - Owner approval of D1 through D8
+> - Alternatives considered
+> - Final schema and export sequence design
+> - Transaction boundaries
+> - Exact metric definitions
+> - Timezone semantics
+> - CLI commands
+> - Nightly scheduling configuration
+> - Reporting API contract
+> - Dashboard usage
+> - CSV export procedure
+> - Migration procedure
+> - Actual automated test results
+> - Actual implementation verification
+> - Errors encountered and corrective actions
+> - Remaining limitations
+> - Student verification instructions
+>
+> Distinguish Codex implementation verification from independent student verification.
+>
+> Do not mark independent student verification complete.
+>
+> The completed Assignment 3 architecture report was not available during the Phase 7 planning review. The existing approved architecture decision log and requirements traceability matrix remain the implementation baseline. Record this source limitation accurately.
+>
+> ## 23. Scope boundaries
+>
+> Do not implement:
+>
+> - Machine learning or predictive analytics
+> - External cloud services
+> - Distributed event brokers
+> - Production data warehouses
+> - Passenger or crew analytics interfaces
+> - Financial or ROI forecasting
+> - Mutable notification delivery performance dashboards
+> - Comprehensive security hardening
+> - Production high availability
+> - Phase 8 resilience implementation
+> - Phase 9 integration corrections
+>
+> Do not resolve unrelated deferred observations without explicit authorization.
+>
+> If a blocking regression requires a minimal compatibility correction, document the reason, affected files and tests.
+>
+> ## 24. Git checkpoint and final response
+>
+> After implementation and Codex verification:
+>
+> - Review the complete Git diff.
+> - Run `git diff --check`.
+> - Confirm no credentials, runtime databases or generated reports are tracked.
+> - Create local implementation and documentation commits using the existing repository-local Git identity.
+> - Record the implementation commit hash in the documentation checkpoint.
+>
+> Recommended commit messages:
+>
+> `Phase 7: Implement historical export and operational analytics`
+>
+> `Phase 7: Record historical analytics implementation and verification`
+>
+> Do not push to GitHub.
+>
+> Do not begin Phase 8.
+>
+> Return a complete implementation summary containing:
+>
+> 1. Baseline test results
+> 2. Architecture and implementation decisions
+> 3. Files created and modified
+> 4. Database migration results
+> 5. Export sequence implementation
+> 6. Historical ETL behavior
+> 7. Exact analytical metric definitions
+> 8. Reporting API endpoints
+> 9. Operations dashboard and CSV capabilities
+> 10. Actual automated test results
+> 11. Actual demonstration verification
+> 12. Issues encountered and corrective actions
+> 13. Remaining limitations
+> 14. Documentation updates
+> 15. Local commit hashes
+> 16. Final Git status
+> 17. Recommended independent student verification procedure
+>
+> Stop after completing Phase 7 implementation and wait for student verification.
+
+### Baseline
+
+Clean main matched origin/main at 413d769d9fd673462fba313557ee0f9f9ae99dcc. The strict suite passed all 79 tests in 70.06 seconds before implementation.
+
+### Objective, implementation and affected files
+
+P7-IMPLEMENT-001 authorizes D1–D8 for SC-145932 and descriptive support for SC-126913, SC-145542 and SC-145221. The completed Assignment 3 report was unavailable during Phase 7 planning. Existing approved architecture decisions and requirements traceability remained the baseline. Added operational_v5.sql, historical_v2.sql, the reporting package and CLI, Operations reports API and Tk analytics window, and tests/test_reporting.py. Updated the database initializer, API/desktop integration, four prior test files' fixture setup, README and all five project records. Export sequence, exact metric rules, transaction boundaries, privacy and nightly catch-up are documented in ARCHITECTURE_DECISIONS.md and README.md.
+
+### Verification and corrections
+
+The initial full suite found one four-column historical v1 constraint test running unintentionally against v2. Pinned its setup and the earlier migration targets explicitly, changed the invalid-version fixture to an unsupported sentinel, and preserved existing assertions. Added a v2 constraint and a non-Miami rejection case. The final strict suite passed 98 tests in 47.58 seconds. A live widget-driven Operations run exercised the dashboard, downloaded and desktop CSV equivalence, incremental catch-up and outage isolation. Ran the student-copy procedure read-only against the original Phase 6 study and wrote only to a disposable copy. Exported all 16 facts with zero rejections and matched the stated ten expected metrics. No corrective owner prompt was received. Independent student verification remains pending. Phase 8 was not started.

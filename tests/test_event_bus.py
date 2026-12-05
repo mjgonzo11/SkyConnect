@@ -67,7 +67,7 @@ def crew(settings, action, id="demo-245", revision=1, reporter=None, **fields):
 
 def test_v3_migration_preserves_both_sources_and_omits_unknown_historical_crew(tmp_path):
     settings = Settings(tmp_path)
-    initialize(settings, operational_version=3)
+    initialize(settings, operational_version=3, historical_version=1)
     seed(settings)
     seed_crew_demo(settings)
     flight(settings)
@@ -77,8 +77,8 @@ def test_v3_migration_preserves_both_sources_and_omits_unknown_historical_crew(t
     tables = ("flights", "outbox_events", "flight_status_audit", "crew_assignments",
               "crew_outbox_events", "crew_scheduling_audit", "crew_scheduling_receipts")
     initial = {table: records(settings, table) for table in tables}
-    initialize(settings)
-    initialize(settings)
+    initialize(settings, operational_version=4, historical_version=1)
+    initialize(settings, operational_version=4, historical_version=1)
     assert {table: records(settings, table) for table in tables} == initial
     for path, version in ((settings.operational_db, 4), (settings.historical_db, 1), (legacy, 1)):
         with connect(path, read_only=True) as db:

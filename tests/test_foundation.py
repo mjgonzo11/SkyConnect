@@ -35,7 +35,7 @@ async def test_health_before_and_after_initialization(settings):
         assert ready.status_code == 200
         assert ready.json() == {"status": "ready"}
         with connect(settings.historical_db) as connection:
-            connection.execute("PRAGMA user_version = 2")
+            connection.execute("PRAGMA user_version = 999")
         incompatible = await client.get("/api/v1/health/ready")
         assert incompatible.status_code == 503
 
@@ -111,7 +111,7 @@ def test_configuration_uses_override(tmp_path, monkeypatch):
 
 
 def test_historical_constraints(settings):
-    initialize(settings)
+    initialize(settings, historical_version=1)
     with connect(settings.historical_db) as connection:
         with pytest.raises(sqlite3.IntegrityError, match="CHECK"):
             connection.execute("INSERT INTO daily_metrics VALUES ('MIA', '2026-12-10', 'delays', -1)")

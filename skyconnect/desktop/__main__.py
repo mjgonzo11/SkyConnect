@@ -9,6 +9,7 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from skyconnect.config import Settings
+from skyconnect.desktop.analytics import AnalyticsWindow
 from skyconnect.desktop.api import ApiError, OperationsApi
 from skyconnect.desktop.crew import CrewWindow
 from skyconnect.desktop.model import summary, visible_flights
@@ -50,6 +51,7 @@ class OperationsWindow:
         self.retrieval = tk.StringVar(root)
         self.pending = False
         self.notification_window = None
+        self.analytics_window = None
         self.signed_in = False
         self.refresh_ms = refresh_seconds * 1000
 
@@ -107,6 +109,8 @@ class OperationsWindow:
         self.crew_button.pack(side="left", padx=6)
         self.notification_button = ttk.Button(controls, text="Notifications", command=self.open_notifications)
         self.notification_button.pack(side="left")
+        self.analytics_button = ttk.Button(controls, text="Analytics", command=self.open_analytics)
+        self.analytics_button.pack(side="left", padx=6)
         self.logout_button = ttk.Button(controls, text="Sign out", command=self.logout)
         self.logout_button.pack(side="right")
         ttk.Label(self.board, textvariable=self.totals).pack(anchor="w", pady=(0, 8))
@@ -129,7 +133,7 @@ class OperationsWindow:
             return
         self.pending = True
         for button in (self.sign_in, self.refresh_button, self.logout_button, self.edit_button,
-                       self.crew_button, self.notification_button):
+                       self.crew_button, self.notification_button, self.analytics_button):
             button.state(["disabled"])
         self.message.set("Contacting SkyConnect…")
         future = self.executor.submit(operation)
@@ -141,7 +145,7 @@ class OperationsWindow:
             return
         self.pending = False
         for button in (self.sign_in, self.refresh_button, self.logout_button, self.edit_button,
-                       self.crew_button, self.notification_button):
+                       self.crew_button, self.notification_button, self.analytics_button):
             button.state(["!disabled"])
         try:
             result = future.result()
@@ -283,7 +287,15 @@ class OperationsWindow:
         else:
             self.notification_window.window.lift()
 
+    def open_analytics(self) -> None:
+        if self.analytics_window is None:
+            self.analytics_window = AnalyticsWindow(self, display_time)
+        else:
+            self.analytics_window.window.lift()
+
     def show_login(self) -> None:
+        if self.analytics_window is not None:
+            self.analytics_window.close()
         if self.notification_window is not None:
             self.notification_window.close()
         self.signed_in = False

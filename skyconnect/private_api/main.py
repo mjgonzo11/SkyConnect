@@ -13,6 +13,7 @@ from skyconnect.private_api.crew_scheduling import crew_router
 from skyconnect.private_api.flight_status import flight_status_router
 from skyconnect.private_api.gate import gate_router
 from skyconnect.private_api.notifications import notifications_router
+from skyconnect.private_api.reports import reports_router
 from skyconnect.private_api.views import views_router
 from skyconnect.web.screens import install_screens
 
@@ -27,6 +28,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(crew_router(config, sessions))
     app.include_router(gate_router(config, sessions))
     app.include_router(notifications_router(config, sessions))
+    app.include_router(reports_router(config, sessions))
     install_screens(app, ("crew", "gate"), config.refresh_seconds)
 
     @app.exception_handler(RequestValidationError)
@@ -58,13 +60,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def liveness() -> dict[str, str]:
         return {"status": "ok"}
 
-    @app.get("/api/v1/health/ready")
-    def readiness() -> dict[str, str]:
+    def ready(stores) -> dict[str, str]:
         try:
-            for path, table, expected_version in (
-                (config.operational_db, "flights", OPERATIONAL_SCHEMA_VERSION),
-                (config.historical_db, "historical_events", HISTORICAL_SCHEMA_VERSION),
-            ):
+            for path, table, expected_version in stores:
                 with connect(path, read_only=True) as connection:
                     version = connection.execute("PRAGMA user_version").fetchone()[0]
                     if version != expected_version:
@@ -73,6 +71,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except sqlite3.Error:
             raise HTTPException(status_code=503, detail="Database unavailable") from None
         return {"status": "ready"}
+
+    @app.get("/api/v1/health/ready")
+    def readiness() -> dict[str, str]:
+        return ready(((config.operational_db, "flights", OPERATIONAL_SCHEMA_VERSION),
+                      (config.historical_db, "historical_events", HISTORICAL_SCHEMA_VERSION)))
+
+    @app.get("/api/v1/health/operations-ready")
+    def operations_readiness() -> dict[str, str]:
+        return ready(((config.operational_db, "flights", OPERATIONAL_SCHEMA_VERSION),))
 
     return app
 

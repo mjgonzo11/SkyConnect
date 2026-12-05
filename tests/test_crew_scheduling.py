@@ -292,8 +292,8 @@ def test_v2_migration_preserves_flight_events_and_historical_store(tmp_path):
     }, "operations", "ops.demo")
     with connect(settings.historical_db) as db:
         db.execute("INSERT INTO daily_metrics VALUES ('MIA', '2026-12-10', 'delays', 1)")
-    initialize(settings, operational_version=3)
-    initialize(settings, operational_version=3)
+    initialize(settings, operational_version=3, historical_version=1)
+    initialize(settings, operational_version=3, historical_version=1)
     seed_crew_demo(settings)
     seed_crew_demo(settings)
     with connect(settings.operational_db, read_only=True) as db:

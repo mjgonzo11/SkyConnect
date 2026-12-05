@@ -220,8 +220,8 @@ def test_upgrade_v1_preserves_existing_data(tmp_path):
         db.execute("UPDATE flights SET status='delayed', version=4 WHERE id='demo-245'")
     with connect(settings.historical_db) as db:
         db.execute("INSERT INTO daily_metrics VALUES ('MIA', '2026-12-10', 'delays', 1)")
-    initialize(settings, operational_version=3)
-    initialize(settings, operational_version=3)
+    initialize(settings, operational_version=3, historical_version=1)
+    initialize(settings, operational_version=3, historical_version=1)
     assert state(settings) == (("delayed", 4, None, None), [], [])
     with connect(settings.operational_db) as db:
         assert db.execute("PRAGMA user_version").fetchone()[0] == 3

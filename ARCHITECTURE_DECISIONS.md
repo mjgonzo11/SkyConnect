@@ -112,6 +112,20 @@ P6-STUDENT-VERIFY-001 independently corroborated at-least-once delivery with ide
 
 During Phase 6 the student again observed that changed departure estimates do not recalculate confirmed crew duty intervals. Carry this into Phase 9 integration review. Earlier observations remain open.
 
+### Phase 7 historical store, ETL and Operations analytics
+
+The owner approved P7-IMPLEMENT-001 decisions D1–D8 for SC-145932 and supporting descriptive SC-126913, SC-145542 and SC-145221 analysis. The completed Assignment 3 architecture report was unavailable during Phase 7 planning. This phase uses the approved architecture decision log and requirements traceability matrix as its baseline.
+
+Operational v5 adds `event_export_sequence` with SQLite AUTOINCREMENT, unique bus event identity and a publication trigger. Backfill sorts publication timestamp, producer, original producer ID and event ID. That deterministic order is an export order. It carries no reconstructed delivery-order guarantee. Existing rules for notification ordering, retries and replay are unchanged. Historical v2 extends `historical_events`, `daily_metrics` and `export_runs` and adds `historical_rejections`. Legacy remains v1.
+
+The independent ETL process reads the immutable bus instead of resampling live operational state or polling mutable notification delivery counters. A historical immediate transaction serializes local exporters and revalidates the watermark. A bounded, read-only operational snapshot captures the upper sequence and supplies at most 5,000 rows. The source connection closes before historical writes. Memory is bounded by row count, and there is no separate per-payload byte cap. Facts, disposition records, affected Miami daily aggregates, successful status and watermark commit together. A failure rolls back the batch, then records a controlled failure in a separate transaction when historical storage is writable. Interrupted work needs no durable running claim. Older abandoned running rows are closed when a transaction can record that outcome.
+
+Historical v1 rows retain their original values. Missing analytical attributes remain null and are excluded. Daily aggregates retain legacy values separately from sequenced results. Positive successful v1 watermarks and conflicting IDs or sequences cause an explicit integrity failure, since a safe mapping to the v5 sequence cannot be inferred.
+
+Reports read the historical snapshot only for actual metrics. The optional operational coverage query labels pending publication and export separately and returns unknown on source failure. The existing combined readiness route still checks both stores for compatibility. The operational readiness route depends on the operational store only. Role authorization is enforced by the private API. The existing desktop receives explicit aggregate fields and exports the displayed CSV snapshot to a user-selected path.
+
+The worker uses one successful bounded export per latest due Miami period, independently of manual runs. The historical worker and dashboard add no dependency to business transactions or notification dispatch. Metrics use event-occurrence dates. Distinct flights are deduplicated across the requested range. The report excludes personal data, operational free text, raw payloads, mutable delivery statistics and unsupported production measures. Comprehensive resilience stays Phase 8 work, and crew duty interval integration stays Phase 9 work.
+
 ## 1. Proposed application architecture
 
 Use a modular FastAPI backend with server-owned operational rules. Simulate the three deployment environments on loopback using distinct HTTP processes. The private backend owns the databases and event bus. A public FastAPI edge serves the passenger pages and proxies only allowlisted passenger routes to the private backend. Crew and gate agents use thin, server-rendered web screens via the private entry point. The operations thick client is a small Python desktop app with local filtering, a timestamped SQLite snapshot, and an offline draft queue. Every draft requires server validation before it can change operational data.

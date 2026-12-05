@@ -414,8 +414,8 @@ def snapshot(path):
 upgraded = Settings(working)
 assert inspect(backup / "operational.sqlite3") == 3
 before = snapshot(upgraded.operational_db)
-initialize(upgraded)
-initialize(upgraded)
+initialize(upgraded, operational_version=4, historical_version=1)
+initialize(upgraded, operational_version=4, historical_version=1)
 assert snapshot(upgraded.operational_db) == before
 assert inspect(upgraded.operational_db) == 4
 assert inspect(upgraded.historical_db) == 1
@@ -526,3 +526,166 @@ Capture your actual test totals, notification recipients, ordering, data preserv
 - `run`, `once`, `failed`, and `replay` are local commands. Defaults are a 1 s poll, batch size 25, 5 attempts per retry cycle, 1 s initial backoff and 30 s maximum backoff. Use `--poll`, `--batch`, `--attempts`, `--initial-delay`, and `--max-delay` or the corresponding `SKYCONNECT_EVENTS_POLL`, `SKYCONNECT_EVENTS_BATCH`, `SKYCONNECT_EVENTS_ATTEMPTS`, `SKYCONNECT_EVENTS_INITIAL_DELAY`, and `SKYCONNECT_EVENTS_MAX_DELAY` variables. Each step publishes up to one batch per producer and attempts up to one delivery batch.
 - Public `GET /api/v1/public/notifications` is the only notification route on the edge. Private `GET /api/v1/{crew|gate|ops}/notifications` derives role and recipient from the session. `POST /api/v1/{crew|gate|ops}/notifications/{id}/read` is idempotent. Private responses are no-store. Feeds default to 25 items and allow 1–100, ordered by occurrence time then stable notification ID. Unread counts shown by clients are for the retrieved page.
 - Producer outbox rows stay pending by their original schema. `bus_events` records publication with `flight:<id>` and `crew:<id>`; `event_deliveries` records consumer state. Retries hold later known events in the same producer/flight stream until completion or dead-lettering. Other streams continue. Replayed older incidents may appear later in delivery. Notifications are historical and never write flight or crew state.
+
+## Independently verify Phase 7 historical analytics
+
+### 1. Review and back up the verified Phase 6 study
+
+Work from the repository root. Stop processes using the source study before copying both stores so the backup pair describes a stable study. Use a new suffix for each verification run.
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\mjgon\OneDrive\Documents\ChatGPT\Final project ECE 612'
+git status --short --branch
+git log -3 --oneline
+git diff --check 413d769d9fd673462fba689f0491094a82fb1b988f HEAD
+```
+
+Copy the verified operational v4 and historical v1 stores with the SQLite backup API, then migrate the copy. The student study stays in its original directory. The legacy database does not participate in historical export or migration.
+
+```powershell
+$env:SKYCONNECT_V4_SOURCE = Join-Path (Get-Location) 'var\phase6-study-01\skyconnect'
+$env:SKYCONNECT_DATA_DIR = Join-Path (Get-Location) 'var\phase7-v4-copy-01'
+@'
+import os
+from pathlib import Path
+from skyconnect.config import Settings
+from skyconnect.data.database import connect, initialize
+
+source = Path(os.environ["SKYCONNECT_V4_SOURCE"])
+target = Settings.from_environment()
+for name, version in (("operational.sqlite3", 4), ("historical.sqlite3", 1)):
+    with connect(source / name, read_only=True) as original:
+        assert original.execute("PRAGMA user_version").fetchone()[0] == version
+target.data_dir.mkdir(parents=True)
+for name in ("operational.sqlite3", "historical.sqlite3"):
+    with connect(source / name, read_only=True) as original, connect(target.data_dir / name) as copy:
+        original.backup(copy)
+def snapshot(path, tables):
+    with connect(path, read_only=True) as db:
+        return {name: [tuple(row) for row in db.execute(f"SELECT * FROM {name} ORDER BY rowid")]
+                for name in tables}
+tables = ("flights", "crew_assignments", "outbox_events", "crew_outbox_events",
+          "bus_events", "event_deliveries", "notifications", "notification_reads",
+          "flight_status_audit", "crew_scheduling_audit", "crew_scheduling_receipts")
+before = snapshot(target.operational_db, tables)
+initialize(target)
+initialize(target)
+assert snapshot(target.operational_db, tables) == before
+for store, version in ((target.operational_db, 5), (target.historical_db, 2)):
+    with connect(store, read_only=True) as db:
+        assert db.execute("PRAGMA user_version").fetchone()[0] == version
+        assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+with connect(target.operational_db, read_only=True) as db:
+    assert db.execute("SELECT count(*) FROM event_export_sequence").fetchone()[0] == len(before["bus_events"])
+print("Operational v5, historical v2. Selected source rows preserved.")
+'@ | .\.venv\Scripts\python.exe -
+.\.venv\Scripts\python.exe -m skyconnect.reporting export
+.\.venv\Scripts\python.exe -m skyconnect.reporting export
+.\.venv\Scripts\python.exe -m skyconnect.reporting status
+```
+
+On the verified 16-event Phase 6 study copy, the reference expectation is 16 accepted facts, zero rejections and no added facts on the second export. Across the full Miami occurrence-date range, the metric expectations in table order below are **4, 3, 2, 0, 3, 1, 3, 1, 1, 2**. Those are verification targets, and the application calculates them from the actual facts. If the copy contains additional events or invalid data, inspect the counts before drawing conclusions.
+
+```powershell
+@'
+from datetime import date
+from skyconnect.config import Settings
+from skyconnect.data.database import connect
+from skyconnect.reporting.reports import report
+
+settings = Settings.from_environment()
+with connect(settings.historical_db, read_only=True) as db:
+    first, last = db.execute("SELECT min(event_local_date), max(event_local_date) FROM historical_events").fetchone()
+if first:
+    print(report(settings, date.fromisoformat(first), date.fromisoformat(last), include_daily=False))
+else:
+    print("No sequenced historical facts.")
+'@ | .\.venv\Scripts\python.exe -
+```
+
+### 2. Start an isolated live study and reporting worker
+
+Set the same environment in each PowerShell terminal:
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\mjgon\OneDrive\Documents\ChatGPT\Final project ECE 612'
+$env:SKYCONNECT_DATA_DIR = Join-Path (Get-Location) 'var\phase7-study-01\skyconnect'
+$env:SKYCONNECT_LEGACY_DB = Join-Path (Get-Location) 'var\phase7-study-01\legacy\reservations.sqlite3'
+$env:SKYCONNECT_LEGACY_KEY_FILE = Join-Path $env:SKYCONNECT_DATA_DIR 'legacy.key'
+$env:SKYCONNECT_PRIVATE_PORT = '8010'
+$env:SKYCONNECT_LEGACY_PORT = '8012'
+```
+
+In the setup terminal, create fictional data and enter masked demo passwords. If the interactive setup fails in PowerShell, use the existing demo account generation command in your own terminal and keep its output private.
+
+```powershell
+.\.venv\Scripts\python.exe -m skyconnect.data.crew_demo
+.\.venv\Scripts\python.exe -m skyconnect.private_api.demo_accounts --prompt
+.\.venv\Scripts\python.exe -m skyconnect.legacy seed
+.\.venv\Scripts\python.exe -m skyconnect.legacy key
+```
+
+Use separate terminals for these commands. Leave the nightly worker off until step 3 if you want to use it to catch up.
+
+```powershell
+# Private
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.private_api.main:app --host 127.0.0.1 --port 8010
+# Passenger edge
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.web.public_edge:app --host 127.0.0.1 --port 8011
+# Legacy
+.\.venv\Scripts\python.exe -m uvicorn skyconnect.legacy.main:app --host 127.0.0.1 --port 8012
+# Dispatcher
+.\.venv\Scripts\python.exe -m skyconnect.events run
+# Optional continuous nightly worker
+.\.venv\Scripts\python.exe -m skyconnect.reporting run
+# Client
+.\.venv\Scripts\python.exe -m skyconnect.desktop
+```
+
+See the earlier Tcl/Tk workaround if the desktop reports missing `init.tcl`.
+
+### 3. Demonstrate export, reporting, CSV and recovery
+
+1. Sign into Operations. Delay SC245 to `2026-12-10T15:30:00Z` with a fictional reason, then auto-schedule SC245 in **Crew scheduling**. Wait for the dispatcher to publish. The new store should show awaiting export until the first ETL run.
+2. In the setup terminal run `export` twice, and open **Analytics** in the desktop. Select the Miami date on which you ran the events. Expect four facts from one delay, two assignments and one rest warning. The second run adds zero facts. **Save displayed CSV** uses the displayed snapshot and date range. Select your own local destination, such as Downloads. It writes UTF-8 with BOM and the same daily columns as the API.
+3. Leave the ETL worker stopped. Delay SC371 to `2026-12-10T16:20:00Z` and wait for its notification. The historical metrics stay unchanged, with one event awaiting export. Run the nightly check once, then repeat. With a fresh study and no prior successful nightly check, the first catches up and the second reports `already_exported`. Refresh Analytics and expect two distinct delayed flights.
+4. Check anonymous and edge denial. Signed-in Crew and Gate get 403 on private reports. To exercise historical outage safely, stop the private API on a disposable study and change the historical database location only by moving the closed database aside together with any WAL/SHM companions, or use the outage test below. Ordinary work uses the operational store. The combined `/health/ready` remains compatible with earlier phases and checks both stores. `/health/operations-ready` checks operational readiness independently.
+
+```powershell
+.\.venv\Scripts\python.exe -m skyconnect.reporting export
+.\.venv\Scripts\python.exe -m skyconnect.reporting export
+.\.venv\Scripts\python.exe -m skyconnect.reporting status
+# After the incremental SC371 event and with continuous nightly worker stopped
+.\.venv\Scripts\python.exe -m skyconnect.reporting run --once
+.\.venv\Scripts\python.exe -m skyconnect.reporting run --once
+try { Invoke-RestMethod 'http://127.0.0.1:8010/api/v1/ops/reports/status' } catch { [int]$_.Exception.Response.StatusCode } # 401
+try { Invoke-RestMethod 'http://127.0.0.1:8011/api/v1/ops/reports/status' } catch { [int]$_.Exception.Response.StatusCode } # 404
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+### Metrics and API contract
+
+All dates are **event occurrence dates in America/New_York**. They can differ from a flight's scheduled date. Counts use only validated events belonging to the Miami pilot. Daily and range values use the same definitions. Range-level distinct flight counts are recalculated across the selected period.
+
+| Metric | Source event and predicate |
+| --- | --- |
+| `flight_status_updates` | Count `flight.status_changed` |
+| `delay_events` | Count `flight.status_changed` whose resulting status is `delayed` |
+| `distinct_delayed_flights` | Count distinct opaque flight instances among delay events |
+| `cancellation_events` | Count `flight.status_changed` whose resulting status is `cancelled` |
+| `crew_assignment_creations` | Count `crew.assignment_created` |
+| `crew_reassignments` | Count `crew.assignment_changed` |
+| `staffing_shortage_events` | Count `crew.scheduling_issue_reported` with kind `no_eligible_crew` |
+| `crew_rest_warnings` | Count `crew.rest_violation_detected` |
+| `crew_concerns_reported` | Count `crew.scheduling_issue_reported` with kind `crew_concern` |
+| `scheduling_issues_resolved` | Count `crew.scheduling_issue_resolved` |
+
+All four endpoints are under `GET /api/v1/ops/reports/` and use the authenticated Operations session. `daily` returns daily rows, range metrics and export status. `summary` returns range metrics and status. `status` has no date arguments. `daily.csv` returns the current daily snapshot as UTF-8 with BOM. Date-based endpoints require inclusive `start=YYYY-MM-DD&end=YYYY-MM-DD`, for 1–90 days. Example: `/api/v1/ops/reports/daily?start=2026-12-04&end=2026-12-05`. Zero values are explicit. `ever_exported` distinguishes an empty period from an unexported store. Operational coverage counts are optional and separate from the historical metric snapshot.
+
+### ETL scheduling and recovery
+
+- The command `export` runs one bounded batch. Defaults are 1,000 rows, Miami midnight and a 60-second worker poll. Use `--limit`, `--at HH:MM` and `--poll`, or the `SKYCONNECT_REPORTING_BATCH`, `SKYCONNECT_REPORTING_AT` and `SKYCONNECT_REPORTING_POLL` environment variables. Limits are 1–5,000 rows per execution and 1–3,600 seconds per poll.
+- A nightly worker catches up the latest due Miami period, with one successful bounded export per period. It skips earlier missed dates as scheduling slots. The incremental export still accounts for older unpublished-to-history events in sequence. Repeat manual export to drain a backlog above the batch size. Manual export leaves nightly eligibility intact. During a skipped wall-clock threshold, the first poll after the jump is eligible. A repeated DST hour shares one date key.
+- The worker locks only the historical writer during export. It closes the read-only operational snapshot before writing historical facts. A failed batch leaves the previous successful watermark and all prior records intact. If storage permits, a sanitized failure is recorded after rollback. Unavailable historical storage can prevent failure recording. Historical v1 facts and metrics retain their original fields. Incomplete legacy history is excluded from reports. A positive successful v1 watermark or conflicting ID/sequence fails explicitly.
+- Counts describe immutable events. Staffing shortage events do not measure open crew slots. Rest warnings use fictional rules. No delivery-performance, production airline, financial, fuel, gate-utilization or baggage metrics are included in Phase 7.

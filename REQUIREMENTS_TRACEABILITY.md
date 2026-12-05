@@ -26,6 +26,8 @@ P5-STUDENT-VERIFY-001 independently verified and accepted the read-only SC-14575
 
 P6-STUDENT-VERIFY-001 independently verified the local asynchronous notices for SC-126913 and SC-145542, including all four interfaces, event-time crew routing, dispatcher outage and recovery, and persistent Crew read state. Student-run automated tests additionally covered retry and replay, notification ownership, and same-role read-state isolation. Historical flight events without a crew snapshot omit private Crew delivery. SC-126688 and SC-145221 have verified in-app prototype coverage. SC-145753 retains its accepted read-only Gate scope. Production delivery, security and deployment and historical analytics remain outside verified scope. See [student verification](TESTING_LOG.md).
 
+P7-IMPLEMENT-001 implements the local SC-145932 prototype with independent historical export, ten descriptive event measures, Operations dashboard and privacy-filtered CSV. SC-126913, SC-145542 and SC-145221 are represented by committed flight, crew and fictional warning facts. Earlier workflow coverage and SC-145753 remain unchanged. Historical and reporting scope is still partial. Analytics for gate utilization, baggage, fuel, actual on-time performance and regulatory compliance remain unsupported. Independent student verification is pending.
+
 ## Assignment 2 requirements
 
 The titled sections and normative requirement sentences below use the original wording. The workflow column records details from the use-case and sequence diagrams. Assignment 2 does not specify numeric latency, a crew-rule formula or a formal acceptance-test checklist. Proposed tests derive from the documented flows.
@@ -57,7 +59,7 @@ The three shared IDs above map to AD-01/03 for flight and crew and AD-01/04 for 
 | SC-145547 | Manual override capability | Fully planned for P3–P5 authorized prototype edits and audit | Validate role, reason, versions and before/after audit trail |
 | SC-133937 | Passenger data privacy | Partial in P1–P4 through data minimization and scope. Privacy preferences deferred | Deny cross-record access and verify public fields. Verify preferences if approved |
 | SC-133114 | Payment data security | Deferred, AD-04/06. Fictional demo excludes payment data | Verify exclusion locally. Test protected payment interface if implemented |
-| SC-145932 | Operational analytics dashboards | Partial in P5. Nightly historical export and manager report for available pilot events. Rebooking and baggage metrics deferred | Verify history, freshness, aggregations and safe rerun |
+| SC-145932 | Operational analytics dashboards | Partial in Phase 7. Nightly/manual export and Operations reporting for ten immutable Miami event metrics. Production maintenance and unsupported analytics remain outside the prototype. | AI-verified migration, retry-safe export, freshness, aggregate math, desktop and CSV. Student verification pending. |
 | SC-161289 | Future system expansion | Partial in P1/P4 through airport-aware structures and replaceable adapters. Scale validation deferred | Validate airport scope and contract substitution |
 | SC-145476 | Referenced by AD-05 | Deferred pending definition. Neither supplied assignment defines it | Await authoritative definition |
 | SC-133254 | Referenced by AD-06 | Deferred pending definition. Neither supplied assignment defines it | Await authoritative definition |
