@@ -7411,3 +7411,5 @@ Changed the crew scheduling data projection, Tk scheduling window, Crew browser 
 ### Executed checks and outcome
 
 The initial focused Python run passed 2 in 2.63 seconds. The final focused rerun passed 2, with 14 deselected, in 2.56 seconds. The full strict Python suite passed 103 in 53.00 seconds. The full JavaScript suite passed 5 in 184.2771 milliseconds. There were no failures in those runs. The Crew rendering test uses a simulated DOM. The tested API scope includes the student's three affected identities through disposable role mappings. Existing live Crew verification is pending and P9-OBS-001 remains a readability limitation. See TESTING_LOG.md and the README checkpoint 5 procedure. Checkpoint 6 and Phase 10 were not started.
+
+Phase 9 correction implementation commit: 4f98431c08db0b571e8d7cd28fb4047c87117e88. Checkpoint 5 awaits independent student verification.

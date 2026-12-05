@@ -96,3 +96,5 @@ The student confirmed checkpoints 1–4 and identified P9-OBS-002 in checkpoint 
 - P9-OBS-001 remains a desktop readability limitation. The proposed-duty reasons now wrap above the slot table.
 - P9-OBS-002 was corrected by implementation. Independent confirmation of all three slot warnings and affected Crew views is pending.
 - P9-OBS-003 was resolved through student verification that the flight scheduling revision trigger advanced the revision from 5 to 6. A live stale request remains a separate acceptance check.
+
+Phase 9 correction implementation commit: 4f98431c08db0b571e8d7cd28fb4047c87117e88. Checkpoint 5 awaits independent student verification.
