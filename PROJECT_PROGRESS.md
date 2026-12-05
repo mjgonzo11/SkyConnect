@@ -1,6 +1,6 @@
 # Project progress
 
-Phases 0–6 are complete within the agreed prototype scope. P7-STUDENT-VERIFY-001 records completed independent technical verification for Phase 7 (checkpoints 1–15). The student verified the original documentation commit. P7-DOC-CORRECTION-001 restored observations P7-OBS-007 through P7-OBS-010. P8-IMPLEMENT-001 confirms that Phase 7 independent verification and synchronization are complete. Phase 8 implementation and Codex verification are complete. Independent student verification is pending. Phases 9–10 remain pending.
+Phases 0–6 are complete within the agreed prototype scope. P7-STUDENT-VERIFY-001 records completed independent technical verification for Phase 7 (checkpoints 1–15). The student verified the original documentation commit. P7-DOC-CORRECTION-001 restored observations P7-OBS-007 through P7-OBS-010. P8-IMPLEMENT-001 confirms that Phase 7 independent verification and synchronization are complete. Phase 8 implementation, Codex verification and independent functional verification are complete. Nine of ten student checkpoints are complete. Final student documentation review and GitHub synchronization remain pending. Phases 9–10 remain pending.
 
 | Phase | State | Deliverable |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Phase 5 student verification recorded 67 passing tests in 58.71 seconds, all thr
 
 - Phase 3 publication requires separate approval.
 - Proposed P3-ISSUE-001, partially clipped Operations warning, is deferred. Exact propagation latency and internal polling intervals remain unmeasured by the student.
-- Track the Phase 4 logout-failure observation and audit hardening for Phase 8. Mutable delivery statistics and operational health dashboards also remain Phase 8 work. Preserve the crew duty interval interaction for Phase 9. Broader crew and gate workflows, production deployment, persistent offline operation and production failover remain future work.
+- Phase 8 addressed the Phase 4 logout-failure observation and added sanitized diagnostics and aggregate delivery counts. A separate operational health dashboard remains outside the approved scope. Preserve the crew duty interval interaction for Phase 9. Broader crew and gate workflows, production deployment, persistent offline operation and production failover remain future work.
 - Obtain authoritative definitions for SC-145476, SC-133254 and SC-133555 if needed. Neither supplied assignment defines them.
 - Confirm the course label before submission and document the gaps between simulated and production protection, availability and crew rules.
 
@@ -84,6 +84,6 @@ The proposal below predates the approved P3-FLIGHT-STATUS-001 boundary. The appr
 
 ## Phase 8 implementation
 
-P8-IMPLEMENT-001 approved P8-D1 through P8-D4. Browser sign-out and API response handling, local diagnostics, a reviewable in-memory crew draft, and the disposable restore drill are implemented. Codex verification passed 101 strict Python tests and four Node browser-script tests, and exercised the real Tk Operations window against a loopback API. Operational v5, historical v2 and legacy v1 are unchanged. See TESTING_LOG.md for fault injection and the verified recovery results. Independent student verification remains pending. Phase 9 requires owner approval.
+P8-IMPLEMENT-001 approved P8-D1 through P8-D4. Browser sign-out and API response handling, local diagnostics, a reviewable in-memory crew draft, and the disposable restore drill are implemented. Codex verification passed 101 strict Python tests and four Node browser-script tests, and exercised the real Tk Operations window against a loopback API. Operational v5, historical v2 and legacy v1 are unchanged. See TESTING_LOG.md for fault injection and the verified recovery results. P8-STUDENT-VERIFY-001 completed independent functional verification. Phase 9 requires owner approval.
 
-Phase 8 implementation commit: 883778143190feec200294b1ce41b79bdca14666. Independent student verification is pending.
+Phase 8 implementation commit: 883778143190feec200294b1ce41b79bdca14666. Student documentation review and GitHub synchronization remain pending.

@@ -318,3 +318,29 @@ Owner approval: P8-IMPLEMENT-001. Assessment and alternatives: P8-ASSESSMENT-001
 | P8-D4 | Test quiescent backup and fresh restore of operational, historical and separately owned legacy data using SQLite backup connections and a pending delivery. Use a documented paper fallback during complete outage. | No schema migration or distributed consistency guarantee. No continuously available dispatch, geographic failover or rollout staffing claim. SC-145112, SC-145476, SC-133255, SC-161447, AD-05. |
 
 For deployment, Security should own the quarterly audit and restrict audit access and retention. Operations and Database Administration should own recovery drills and restore sign-off. Rollout leadership should assign staffed support and escalation responsibilities. These are proposed responsibilities. Production still requires TLS, Secure cookies, at-rest encryption, managed credentials, network isolation, protected audit retention, deployment recovery and availability objectives, and applicable cybersecurity and privacy verification.
+
+
+### Phase 8 independent verification
+
+P8-STUDENT-VERIFY-001 independently verified P8-D1 through P8-D4 within the approved local prototype scope. Live Crew and Gate sign-out checks and live desktop expiry complement the automated preserved-session reconciliation and disposable backup/restore exercise. No architectural change was made during verification. The student confirmed that restart invalidates the in-memory session independently of the unconfirmed browser revocation.
+
+| Observation | Student finding |
+| --- | --- |
+| P8-OBS-001 | JavaScript browser tests use simulated DOM, network and session storage behavior. The notification panel is mocked. These tests do not replace live browser verification. |
+| P8-OBS-002 | Captured logging tests verify selected sensitive values are absent. They do not establish exhaustive privacy protection or regulatory compliance. |
+| P8-OBS-003 | HTTP protection middleware applies to paths beginning with /api/v1/. |
+| P8-OBS-004 | Requests without browser-origin metadata remain supported for desktop and machine clients. Authentication and authorization remain necessary. |
+| P8-OBS-005 | Generic exception responses and sanitized diagnostics reduce sensitive information exposure but may limit troubleshooting detail. |
+| P8-OBS-006 | The legacy simulator imports shared protection middleware from the private API package. This introduces source-level coupling without changing runtime service separation or database ownership. |
+| P8-OBS-007 | Cached candidate eligibility remains visible during an outage but must not be treated as authoritative. |
+| P8-OBS-008 | Some desktop controls remain visually enabled during an outage. Application logic enforces submission restrictions. |
+| P8-OBS-009 | Some crew scheduling warning text is horizontally clipped in the desktop interface. |
+| P8-OBS-010 | Offline drafts are session-scoped. An API restart invalidates the session and clears the draft. Reconciliation across an API restart is not supported. |
+| P8-OBS-011 | Preserved-session reconnection is simulated through refreshed board data and stale-state changes rather than a live network interruption. |
+| P8-OBS-012 | The reconciliation confirmation dialog is mocked in the automated test. The test verifies prompt and submission logic rather than actual Tkinter interaction. |
+| P8-OBS-013 | Retrying an uncertain submission preserves the exact approved request, allowing existing idempotency protection to prevent duplicate business changes. |
+| P8-OBS-014 | The three SQLite databases are backed up separately. This does not establish distributed transactional consistency. |
+| P8-OBS-015 | Restoration equality is verified for selected representative tables rather than every table. |
+| P8-OBS-016 | Credentials and integration keys are provisioned separately following restoration. |
+| P8-OBS-017 | Recovery is demonstrated through isolated automated fixtures rather than an actual infrastructure failure. |
+| P8-OBS-018 | The paper-based operational fallback is documented but has not been independently rehearsed. |

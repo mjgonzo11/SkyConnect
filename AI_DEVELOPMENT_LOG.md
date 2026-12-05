@@ -6265,3 +6265,404 @@ Strict Pytest passed 101 tests in 81.50 seconds with loopback access enabled. In
 No corrective owner prompt was received. The paper fallback was documented. Real browser and independent student verification remain pending. Phase 9 was not started.
 
 Phase 8 implementation commit: 883778143190feec200294b1ce41b79bdca14666. Independent student verification is pending.
+
+
+## P8-STUDENT-VERIFY-001 — Independent student verification
+
+### Original prompt
+
+````text
+# P8-STUDENT-VERIFY-001 — Phase 8 Independent Student Verification and Documentation
+
+The student has completed the functional verification of Phase 8: Security and Operational Resilience.
+
+Update the project documentation to accurately reflect the independent student verification described below.
+
+Do not modify application source code, tests, database schemas, dependencies, runtime databases, credentials or integration keys. Do not begin Phase 9.
+
+## 1. Baseline and implementation scope
+
+Phase 7 verified baseline: `cc0c678`
+
+Phase 8 implementation commit: `8837781`
+
+Phase 8 implementation documentation commit: `ae69669`
+
+The student independently confirmed:
+
+- The working tree was clean before verification.
+- The branch was two commits ahead of origin/main.
+- The implementation changed 22 files, with 1,278 insertions and 83 deletions.
+- `git diff --check cc0c678..HEAD` returned no errors.
+- No database schema migrations were introduced.
+- Operational schema remains v5, historical schema remains v2 and legacy schema remains v1.
+
+## 2. Independent regression testing
+
+The student independently executed:
+
+`.\.venv\Scripts\python.exe -m pytest -v -W error`
+
+Result: 101 passed in 83.63 seconds.
+
+Node.js version: v24.17.0.
+
+The student independently executed:
+
+`node --test .\tests\phase8_browser.test.mjs`
+
+Result: 4 passed, 0 failed, duration 183.2773 milliseconds.
+
+Total independent regression results: 105 passing tests across Python and JavaScript.
+
+The previous Phase 7 baseline contained 98 Python tests. Phase 8 adds three Python tests and four JavaScript tests.
+
+## 3. Browser logout and session protection
+
+The student created an isolated Phase 8 study environment under `var/phase8-study-01`.
+
+The student independently verified successful and failed logout behavior in both Crew and Gate Agent browser workspaces.
+
+Verified behaviors:
+
+- Normal logout clears protected workspace information.
+- Failed logout during private API unavailability clears protected workspace information.
+- The application displays a warning that server sign-out could not be confirmed.
+- Restarting the API does not automatically restore the protected workspace.
+- Reloading requires explicit authentication.
+- Normal operation resumes after successful authentication.
+
+Record the observed warning:
+
+"This workspace is signed out. Server sign-out could not be confirmed. Sign in again to continue."
+
+Do not claim that failed logout successfully revoked the server-side session. The live restart invalidated in-memory sessions independently.
+
+## 4. Authentication and authorization
+
+The student independently verified that anonymous requests to Crew, Gate Agent and Operations notifications and Operations reporting status returned HTTP 401.
+
+The targeted authentication, authorization, legacy integration and reporting tests produced:
+
+9 passed, 92 deselected in 6.94 seconds.
+
+The student reviewed the browser-origin protection and sanitized authentication test source.
+
+Verified test coverage includes:
+
+- Rejection of cross-origin and null-origin browser commands.
+- Rejection of inappropriate Sec-Fetch-Site values.
+- Same-origin authentication.
+- Role-based access restrictions.
+- Session invalidation.
+- HTTP no-store response headers.
+- Sanitized authentication and authorization diagnostics.
+- Absence of selected usernames, passwords and session tokens from captured application logs.
+
+Do not describe these checks as a comprehensive security audit.
+
+## 5. HTTP protection and monitoring
+
+The student reviewed the protection middleware, authentication changes and legacy integration error handling.
+
+Live checks confirmed:
+
+- Anonymous Operations notification requests returned HTTP 401 with no-store.
+- Operations readiness returned HTTP 200 with no-store.
+- Cross-origin logout requests returned HTTP 403 with no-store.
+
+Initial dispatcher monitoring returned:
+
+`{"pending":0,"retry":0,"completed":0,"dead":0}`
+
+Failed deliveries returned an empty list.
+
+Initial historical reporting status showed no previous exports, watermark zero, zero historical events and zero publication or export backlog.
+
+## 6. Offline crew reassignment
+
+The student independently verified the Operations desktop offline draft workflow using SC245.
+
+Original confirmed captain: Demo Captain Rowan.
+
+Proposed replacement: Demo Captain Vale.
+
+Draft reason:
+
+"Manual captain reassignment during temporary service outage."
+
+Verified behaviors:
+
+- Cached staffing information remains available during API unavailability.
+- The desktop identifies cached staffing information as stale.
+- An unsubmitted draft retains its original assignment revision.
+- The confirmed captain remains unchanged.
+- Submission is prevented while the board is stale.
+- The draft can be discarded and recreated.
+
+Independent read-only database inspection returned:
+
+- crew_assignments: 1
+- crew_scheduling_audit: 0
+- crew_outbox_events: 0
+- Integrity: ok
+- Foreign key violations: []
+
+The student confirmed that offline draft creation did not introduce additional assignment, audit or outbox records.
+
+## 7. Reconnection and reconciliation
+
+The student restarted the private API and confirmed that the Operations desktop cleared the sensitive offline draft, required authentication again and retained Rowan as the confirmed captain.
+
+The student independently executed:
+
+`.\.venv\Scripts\python.exe -m pytest -v -W error tests/test_crew_scheduling.py::test_reviewed_offline_draft_uses_revision_and_exact_receipt`
+
+Result: 1 passed in 1.28 seconds.
+
+The student reviewed the test source.
+
+Verified automated behaviors:
+
+- Draft creation retains the original revision.
+- Stale submission is prevented without database changes.
+- Draft discard works.
+- A competing assignment changes the authoritative revision.
+- A stale request returns HTTP 409 without additional database changes.
+- Refresh does not automatically submit the draft.
+- Explicit reconciliation confirmation is requested.
+- The approved request uses the refreshed revision.
+- Successful reconciliation assigns demo-c12.
+- Retrying the original approved request preserves the exact request body.
+- Duplicate requests do not repeat business changes.
+- The approved reassignment produces exactly one additional audit record and one additional outbox event.
+
+Distinguish the live session-invalidation exercise from the automated preserved-session reconciliation exercise.
+
+## 8. Backup, restoration and event recovery
+
+The student independently executed:
+
+`.\.venv\Scripts\python.exe -m pytest -v -W error tests/test_gate_legacy.py::test_disposable_three_store_backup_restore_and_delivery`
+
+Result: 1 passed in 2.21 seconds.
+
+The student reviewed the test source and confirmed that the exercise uses disposable databases.
+
+Verified recovery evidence:
+
+- SQLite backup API used for all three stores.
+- Restoration into fresh database paths.
+- Operational schema v5, historical schema v2 and legacy schema v1 preserved.
+- Integrity checks passed for all three stores.
+- No foreign key violations.
+- Selected representative tables compared row by row.
+- Two historical events exported before backup.
+- Original and restored historical watermarks equal two.
+- Original event delivery state: one pending and one completed.
+- Restored dispatcher completes the pending delivery.
+- Final restored delivery state: zero pending, two completed, zero retry and zero dead.
+- Repeated dispatcher execution does not create duplicate notifications.
+- Original dispatcher delivery state remains unchanged.
+- Fresh demo credentials and legacy integration key provisioned separately.
+- Restored legacy seat availability equals 36.
+- Restored itinerary lookup for MIAGT1 returns HTTP 200 with connection information.
+
+This is a local automated restoration exercise, not a production infrastructure failure or geographic disaster recovery demonstration.
+
+## 9. Existing workflow smoke tests
+
+The student independently confirmed all three readiness endpoints returned ready:
+
+- Private API operations readiness.
+- Private API full readiness.
+- Legacy API readiness.
+
+The student confirmed the following live workflows:
+
+Flight operations:
+
+- Flight SC245 changed to Delayed.
+- Estimated departure: 2026-12-10T16:30:00Z.
+- Reason: Temporary weather delay at Miami.
+
+Crew scheduling:
+
+- Demo Captain Vale replaced Demo Captain Rowan.
+- Reason: Manual roster substitution for Phase 8 verification.
+
+Gate Agent management:
+
+- SC245 displayed Delayed status.
+- Seat capacity: 180.
+- Reserved seats: 144.
+- Available seats: 36.
+- MIAGT1 itinerary and connection information displayed.
+
+Dispatcher output:
+
+`Published 2; delivery attempts 2.`
+
+Final dispatcher status:
+
+`{"pending":0,"retry":0,"completed":2,"dead":0}`
+
+Failed deliveries:
+
+`[]`
+
+Historical export:
+
+`{"status":"succeeded","accepted":2,"rejected":0,"watermark":2}`
+
+Final reporting status:
+
+- ever_exported: true
+- last_success_at_utc: 2026-12-05T04:26:07.940212Z
+- watermark: 2
+- latest run status: succeeded
+- mode: manual
+- accepted_count: 2
+- rejected_count: 0
+- failure_code: null
+- historical_events: 2
+- legacy_events_excluded: 0
+- rejected_events: 0
+- awaiting_export: 0
+- awaiting_publication: 0
+
+## 10. Student verification issue
+
+Record P8-ISSUE-001.
+
+During the smoke test, dispatcher commands initially returned:
+
+"Initialize the operational study database before starting the dispatcher."
+
+Reporting commands initially returned:
+
+"Historical store is unavailable or requires migration."
+
+The commands were executed in a PowerShell session without the appropriate Phase 8 environment configuration.
+
+Corrective action:
+
+Configure SKYCONNECT_DATA_DIR, SKYCONNECT_LEGACY_DB, SKYCONNECT_LEGACY_KEY_FILE, SKYCONNECT_PRIVATE_PORT and SKYCONNECT_LEGACY_PORT for the existing Phase 8 study environment.
+
+The subsequent dispatcher and reporting commands completed successfully.
+
+No source code changes, database initialization or migrations were required. No data loss was observed.
+
+Classify this as a resolved environment configuration issue.
+
+## 11. Student observations
+
+Preserve all observation identifiers and document their limitations accurately.
+
+P8-OBS-001: JavaScript browser tests use simulated DOM, network and session storage behavior. The notification panel is mocked. These tests do not replace live browser verification.
+
+P8-OBS-002: Captured logging tests verify selected sensitive values are absent. They do not establish exhaustive privacy protection or regulatory compliance.
+
+P8-OBS-003: HTTP protection middleware applies to paths beginning with /api/v1/.
+
+P8-OBS-004: Requests without browser-origin metadata remain supported for desktop and machine clients. Authentication and authorization remain necessary.
+
+P8-OBS-005: Generic exception responses and sanitized diagnostics reduce sensitive information exposure but may limit troubleshooting detail.
+
+P8-OBS-006: The legacy simulator imports shared protection middleware from the private API package. This introduces source-level coupling without changing runtime service separation or database ownership.
+
+P8-OBS-007: Cached candidate eligibility remains visible during an outage but must not be treated as authoritative.
+
+P8-OBS-008: Some desktop controls remain visually enabled during an outage. Application logic enforces submission restrictions.
+
+P8-OBS-009: Some crew scheduling warning text is horizontally clipped in the desktop interface.
+
+P8-OBS-010: Offline drafts are session-scoped. An API restart invalidates the session and clears the draft. Reconciliation across an API restart is not supported.
+
+P8-OBS-011: Preserved-session reconnection is simulated through refreshed board data and stale-state changes rather than a live network interruption.
+
+P8-OBS-012: The reconciliation confirmation dialog is mocked in the automated test. The test verifies prompt and submission logic rather than actual Tkinter interaction.
+
+P8-OBS-013: Retrying an uncertain submission preserves the exact approved request, allowing existing idempotency protection to prevent duplicate business changes.
+
+P8-OBS-014: The three SQLite databases are backed up separately. This does not establish distributed transactional consistency.
+
+P8-OBS-015: Restoration equality is verified for selected representative tables rather than every table.
+
+P8-OBS-016: Credentials and integration keys are provisioned separately following restoration.
+
+P8-OBS-017: Recovery is demonstrated through isolated automated fixtures rather than an actual infrastructure failure.
+
+P8-OBS-018: The paper-based operational fallback is documented but has not been independently rehearsed.
+
+Do not silently omit, renumber or consolidate these observations.
+
+## 12. Architecture and requirements traceability
+
+Record P8-D1 through P8-D4 as independently verified within the approved local prototype scope.
+
+Maintain accurate traceability for recovery, security, manual override, degraded operation and operational continuity requirements.
+
+Do not mark production requirements fully satisfied merely because a local prototype mechanism exists.
+
+Preserve limitations concerning:
+
+- Geographic redundancy and production failover.
+- Production availability guarantees.
+- TLS and production credential management.
+- Network isolation and encryption at rest.
+- Payment processing and PCI DSS compliance.
+- Granular passenger privacy preferences.
+- TSA compliance and quarterly security audits.
+- Protected production audit infrastructure.
+- Continuous rollout and operational support.
+
+Preserve the existing simple hybrid architecture. Do not introduce additional architectural components or expand the implementation scope.
+
+## 13. Documentation deliverables
+
+Update the following files where appropriate:
+
+- AI_DEVELOPMENT_LOG.md
+- ARCHITECTURE_DECISIONS.md
+- TESTING_LOG.md
+- REQUIREMENTS_TRACEABILITY.md
+- PROJECT_PROGRESS.md
+- README.md
+
+Record this prompt verbatim in the AI development log.
+
+Distinguish student-executed verification, student-confirmed live behavior, test-source review, automated simulations and AI-generated implementation.
+
+Record nine of ten student verification checkpoints as completed, with final documentation and GitHub synchronization pending.
+
+Phase 8 functional verification is complete. Final closure remains pending student review of the documentation and successful GitHub synchronization.
+
+## 14. Git requirements
+
+Review the documentation changes for accuracy and consistency.
+
+Run git diff --check.
+
+Create a local documentation-only commit with the message:
+
+"Phase 8: Record independent student verification and recovery results"
+
+Do not push to GitHub.
+
+Return:
+
+- Summary of documentation changes.
+- Confirmation that all 18 observations and P8-ISSUE-001 were recorded.
+- Updated requirement traceability summary.
+- Remaining limitations.
+- Commit hash.
+- Git status.
+- Confirmation that no source code, tests, schemas, dependencies or runtime files were changed.
+
+Do not begin Phase 9. Wait for student approval.
+````
+
+### Documentation outcome
+
+The student supplied independent results for P8-D1 through P8-D4 and the associated security and recovery requirements. Reviewed baseline cc0c678 and implementation commits 8837781 and ae69669. Codex verified the clean starting branch, two-commit lead, 22-file range with 1,278 insertions and 83 deletions, and passing range whitespace check. Codex did not rerun student tests. The testing log separates live checks, student-executed tests and source review, and records the resolved P8-ISSUE-001 environment issue. The architecture record preserves all 18 student observations. Traceability and progress reflect partial local coverage and nine completed checkpoints. The README adds the per-shell setup correction. These six documentation files are the full change scope. No follow-up prompt was received. Final student review and GitHub synchronization remain pending.
