@@ -5121,3 +5121,457 @@ P7-IMPLEMENT-001 authorizes D1–D8 for SC-145932 and descriptive support for SC
 The initial full suite found one four-column historical v1 constraint test running unintentionally against v2. Pinned its setup and the earlier migration targets explicitly, changed the invalid-version fixture to an unsupported sentinel, and preserved existing assertions. Added a v2 constraint and a non-Miami rejection case. The final strict suite passed 98 tests in 47.58 seconds. A live widget-driven Operations run exercised the dashboard, downloaded and desktop CSV equivalence, incremental catch-up and outage isolation. Ran the student-copy procedure read-only against the original Phase 6 study and wrote only to a disposable copy. Exported all 16 facts with zero rejections and matched the stated ten expected metrics. No corrective owner prompt was received. Independent student verification remains pending. Phase 8 was not started.
 
 Implementation commit `8a85f0746178a53b0127d0bfc1f57e1641eb7be9` is local on main. Staged whitespace and targeted secret-pattern checks passed. No credentials, SQLite stores, keys or generated reports were tracked.
+
+## P7-STUDENT-VERIFY-001 — Independent student verification, 2026-12-04
+
+### Original prompt
+
+> # P7-STUDENT-VERIFY-001 — Phase 7 Independent Student Verification
+>
+> The student has completed independent technical verification of Phase 7, Historical Analytics and Offline Data Store.
+>
+> This is a documentation-only task. Do not implement new functionality, modify application source code, change automated tests, modify database schemas or alter runtime databases.
+>
+> Follow the existing instructions in AGENTS.md and maintain the documentation conventions established during Phases 0–6.
+>
+> ## 1. Git baseline
+>
+> The student independently confirmed:
+>
+> - Current branch: main
+> - Working tree: clean
+> - Local branch: two commits ahead of origin/main
+> - Implementation commit: 8a85f07
+> - Implementation documentation commit: 9941624
+> - Previously verified Phase 6 baseline: 413d769
+> - git diff --check 413d769..HEAD returned no output.
+>
+> Preserve the existing implementation commits.
+>
+> ## 2. Documentation updates
+>
+> Update the following documents:
+>
+> - AI_DEVELOPMENT_LOG.md
+> - ARCHITECTURE_DECISIONS.md
+> - TESTING_LOG.md
+> - REQUIREMENTS_TRACEABILITY.md
+> - PROJECT_PROGRESS.md
+>
+> Update README.md only if an existing Phase 7 status statement requires correction.
+>
+> Record this complete prompt verbatim in AI_DEVELOPMENT_LOG.md according to the established documentation conventions.
+>
+> Clearly distinguish Codex implementation verification from independent student verification. Do not present AI-generated findings as tests independently performed by the student.
+>
+> ## 3. Independent regression results
+>
+> The student independently executed the full regression suite using:
+>
+> `.\.venv\Scripts\python.exe -m pytest -v -W error`
+>
+> Initial Phase 7 result:
+>
+> - 98 passed in 75.81 seconds.
+>
+> Final Phase 7 result:
+>
+> - 98 passed in 73.26 seconds.
+> - Zero failed tests.
+> - Phase 6 baseline: 79 passing tests.
+> - Phase 7 introduced 19 additional passing test cases.
+>
+> Additional targeted student verification:
+>
+> - Reporting authorization: 1 passed, 18 deselected in 1.73 seconds.
+> - Export rollback and interruption recovery: 1 passed, 18 deselected in 0.74 seconds.
+> - Reporting outage isolation: 1 passed, 18 deselected in 1.59 seconds.
+> - Invalid events, privacy, rollback, reconciliation and concurrency: 8 passed, 11 deselected in 2.12 seconds.
+> - Metric aggregation, timezone and nightly scheduling: 8 passed, 11 deselected in 2.31 seconds.
+>
+> These targeted executions are repeated subsets of the regression suite, not additional unique tests.
+>
+> ## 4. Student verification checkpoints
+>
+> Record all 16 Phase 7 checkpoints:
+>
+> 1. Git checkpoint and implementation scope.
+> 2. Database backup and migration preservation.
+> 3. Full automated regression suite.
+> 4. Historical export of Phase 6 study data.
+> 5. Historical facts and exact metric calculations.
+> 6. Repeated export and duplicate prevention.
+> 7. Operations analytics dashboard.
+> 8. CSV report accuracy.
+> 9. Incremental export.
+> 10. Reporting API authorization.
+> 11. ETL interruption and restart recovery.
+> 12. Historical database outage isolation.
+> 13. Invalid event handling and transaction rollback.
+> 14. Nightly scheduling and timezone handling.
+> 15. Source-code review.
+> 16. Documentation and final Git checkpoint.
+>
+> Checkpoints 1–15 have been independently verified. Checkpoint 16 remains pending student inspection of the documentation commit and final repository synchronization.
+>
+> Do not claim that the student has already inspected or pushed the documentation commit produced by this task.
+>
+> ## 5. Migration and data preservation
+>
+> The student used isolated Phase 7 study databases derived from the verified Phase 6 study environment.
+>
+> Study directory:
+>
+> `var/phase7-study-01/skyconnect`
+>
+> Verified migration results:
+>
+> - Operational schema upgraded from version 4 to version 5.
+> - Historical schema upgraded from version 1 to version 2.
+> - Legacy schema remained unchanged.
+> - All 21 existing operational tables were preserved through row-by-row comparisons.
+> - Existing historical tables were preserved.
+> - The original Phase 6 databases and migration backup remained logically unchanged.
+> - Repeated initialization succeeded.
+> - Database integrity checks passed.
+> - No foreign key violations were detected.
+> - All 16 existing bus events received unique persistent export sequence numbers.
+> - No existing bus events were missing export sequence assignments.
+>
+> Document that the live migration used an initially empty historical version 1 database. Populated legacy historical data and reconciliation behavior were verified through isolated automated tests.
+>
+> ## 6. Historical export and metric verification
+>
+> The first historical export produced:
+>
+> - 16 accepted events.
+> - Zero rejected events.
+> - Watermark 16.
+> - Zero events awaiting publication or export.
+>
+> The student independently inspected the historical facts and all ten daily metrics.
+>
+> Initial verified Miami metrics for December 4, 2026:
+>
+> | Metric | Value |
+> |---|---:|
+> | Flight status updates | 4 |
+> | Delay events | 3 |
+> | Distinct delayed flights | 2 |
+> | Cancellation events | 0 |
+> | Crew assignment creations | 3 |
+> | Crew reassignments | 1 |
+> | Staffing shortage events | 3 |
+> | Crew rest warnings | 1 |
+> | Crew concerns reported | 1 |
+> | Scheduling issues resolved | 2 |
+>
+> Repeated exports accepted zero additional events and preserved the watermark, facts and metrics without duplicates.
+>
+> The Operations desktop displayed the historical metrics, reporting date range, freshness information, backlog indicators, selected event visualizations and daily reporting table.
+>
+> The student saved and inspected a seven-day CSV report covering November 28 through December 4, 2026. The report contained 11 columns consisting of the reporting date and ten metrics. The December 4 row matched the independently verified historical totals.
+>
+> Do not claim exhaustive CSV privacy or every zero-valued cell was independently inspected. The automated tests provide additional CSV consistency and privacy coverage.
+>
+> ## 7. Incremental export and nightly recovery
+>
+> The student verified two additional flight status events.
+>
+> The first additional event:
+>
+> - Advanced the watermark from 16 to 17.
+> - Increased historical event count to 17.
+> - Increased flight status updates from 4 to 5.
+> - Preserved the remaining metrics.
+>
+> The second additional event was generated while reporting was stopped.
+>
+> The student observed one event awaiting publication while the historical watermark remained at 17.
+>
+> After publication and restarting the independent reporting worker using:
+>
+> `.\.venv\Scripts\python.exe -m skyconnect.reporting run --poll 5`
+>
+> The worker reported:
+>
+> - Status: succeeded.
+> - Accepted: 1.
+> - Rejected: 0.
+> - Watermark: 18.
+>
+> A subsequent execution using:
+>
+> `.\.venv\Scripts\python.exe -m skyconnect.reporting run --once`
+>
+> Returned:
+>
+> - Status: already_exported.
+> - Scheduled period: 2026-12-04.
+> - Watermark: 18.
+>
+> The latest successful nightly export completed at 2026-12-05T01:55:29.233998Z.
+>
+> Document that simulated transaction interruption and abandoned-run recovery were verified through isolated automated tests. Do not claim that an actual operating-system crash or power failure was performed.
+>
+> ## 8. Reporting authorization
+>
+> The student reviewed the Operations reporting router and independently executed the reporting authorization test.
+>
+> Verified automated behavior:
+>
+> - Anonymous reporting requests rejected with HTTP 401.
+> - Crew and Gate Agent reporting requests rejected with HTTP 403 for tested endpoints.
+> - Operations users can retrieve reports.
+> - Invalid date ranges rejected with HTTP 422.
+> - Public edge reporting route unavailable with HTTP 404.
+> - CSV output matches daily reporting rows.
+> - Tested private booking reference excluded.
+> - CSV response uses no-store caching policy.
+>
+> The student also independently issued live anonymous HTTP requests against all four private reporting endpoints:
+>
+> - /api/v1/ops/reports/status
+> - /api/v1/ops/reports/daily
+> - /api/v1/ops/reports/summary
+> - /api/v1/ops/reports/daily.csv
+>
+> All four returned HTTP 401.
+>
+> Distinguish live HTTP verification from automated authenticated role verification.
+>
+> ## 9. Historical database outage and recovery
+>
+> The student created a separate SQLite backup of the historical database containing 18 historical events.
+>
+> The backup passed its integrity check.
+>
+> After stopping the relevant applications and confirming the historical WAL and SHM files were absent, the student temporarily renamed historical.sqlite3 to historical.sqlite3.outage.
+>
+> During the live historical database outage:
+>
+> | Endpoint | HTTP result |
+> |---|---:|
+> | API liveness | 200 |
+> | Full-system readiness | 503 |
+> | Operations readiness | 200 |
+> | Public flight information | 200 |
+>
+> The Operations desktop remained accessible, and the historical analytics interface displayed:
+>
+> “Historical reporting is temporarily unavailable.”
+>
+> Unavailable historical metrics were represented by dashes rather than misleading zero values.
+>
+> The student restored the original historical database by reversing the filename change.
+>
+> Recovery verification:
+>
+> - Historical events: 18.
+> - Watermark: 18.
+> - Rejected events: 0.
+> - Awaiting export: 0.
+> - Awaiting publication: 0.
+> - Database integrity: ok.
+> - Foreign key violations: none.
+> - Full-system readiness: HTTP 200.
+> - Previous successful nightly export timestamp preserved.
+> - Recovered analytics displayed all ten expected metrics.
+>
+> Final recovered metrics:
+>
+> | Metric | Value |
+> |---|---:|
+> | Flight status updates | 6 |
+> | Delay events | 4 |
+> | Distinct delayed flights | 2 |
+> | Cancellation events | 0 |
+> | Crew assignment creations | 3 |
+> | Crew reassignments | 1 |
+> | Staffing shortage events | 3 |
+> | Crew rest warnings | 1 |
+> | Crew concerns reported | 1 |
+> | Scheduling issues resolved | 2 |
+>
+> The isolated automated outage test additionally verified operational reads, flight status mutations, crew scheduling, event publication and notifications while the historical database was unavailable.
+>
+> The reverse outage scenario, where historical reports remain accessible while the operational database is unavailable, was verified through automated testing.
+>
+> Document the difference between live verification and automated fixture verification.
+>
+> This demonstrates local fault isolation and graceful degradation. It does not establish distributed cloud availability, geographic failover or production disaster recovery.
+>
+> ## 10. Invalid event handling and transaction reliability
+>
+> Record the verified isolated test scenarios:
+>
+> - Four-event batch containing one accepted event and three rejected events.
+> - Controlled rejection codes for bus validation failure, unsupported event type and invalid timestamp.
+> - Tested booking references, crew identifiers, usernames and raw validation errors excluded from historical facts and rejection records.
+> - Non-Miami event rejected.
+> - Negative sequenced metric values rejected by database constraints.
+> - Historical write failure rolls back historical facts and preserves the watermark.
+> - Interrupted export rolls back uncommitted metrics.
+> - Abandoned export recorded as interrupted.
+> - Incompatible legacy watermark, event ID and sequence conflicts produce explicit failures.
+> - Two concurrent local exports serialize without duplicate processing.
+> - Events published after the extraction snapshot are processed during a subsequent export.
+>
+> The student confirmed the isolated tests did not change the live study database's final watermark or historical event count.
+>
+> ## 11. Timezone and nightly scheduling
+>
+> Record the independently executed tests covering:
+>
+> - All ten historical metrics.
+> - Bounded export batches.
+> - Late-arriving events updating the appropriate historical reporting date.
+> - Distinct delayed-flight totals across multiple reporting dates.
+> - Miami midnight boundaries.
+> - Spring daylight saving transition.
+> - Fall daylight saving transition and repeated local hour.
+> - Nightly restart protection.
+> - Independence between manual and scheduled exports.
+>
+> The five tested UTC-to-Miami reporting date conversions passed.
+>
+> Document that controlled timestamps were used rather than changing the computer clock or waiting for real daylight saving transitions.
+>
+> ## 12. Student verification issues
+>
+> Record P7-ISSUE-001 — Initial incremental update did not commit.
+>
+> The first attempted SC245 status update did not produce a new operational audit record, outbox event, bus event or export sequence.
+>
+> The student inspected the database, confirmed the original flight version remained unchanged and resubmitted the update successfully.
+>
+> The exact cause of the initial unsuccessful submission was not established.
+>
+> No source-code changes were made.
+>
+> Record P7-ISSUE-002 — Demo credential recovery.
+>
+> After returning to the outage verification session, the student no longer had the Operations demo password.
+>
+> The existing account utility refused to overwrite credentials. Source inspection confirmed that it did not provide a reset or force option.
+>
+> The existing credentials file was preserved as credentials.json.previous within the isolated Phase 7 study environment, and the existing utility generated replacement fictional demo credentials.
+>
+> Operations login was recovered.
+>
+> No application code, operational records or historical database records were changed by credential recovery.
+>
+> Never include actual passwords, password hashes or credential file contents in documentation.
+>
+> ## 13. Student observations
+>
+> Preserve the following observations and their identifiers. Cross-check them against existing documentation and implementation before recording. Do not silently invent missing evidence or reuse an identifier for an unrelated observation.
+>
+> - P7-OBS-001: Export sequence order is deterministic but does not necessarily represent chronological event occurrence.
+> - P7-OBS-002: Incomplete legacy historical facts are preserved but excluded from supported metric calculations.
+> - P7-OBS-003: Operational and historical schema migrations are performed separately rather than as one cross-database atomic transaction.
+> - P7-OBS-004: The daily analytics table requires horizontal scrolling to display all metrics.
+> - P7-OBS-005: Selected event bars do not include numerical chart axes.
+> - P7-OBS-006: Successful no-op exports update the last successful export timestamp.
+> - P7-OBS-007 through P7-OBS-010: Reconcile these identifiers against any existing recorded student observations. If their original descriptions cannot be established, explicitly identify the documentation gap rather than inventing observations.
+> - P7-OBS-011: Unavailable historical metrics are distinguished from actual zero values. Source review subsequently confirmed that CSV export requires a retrieved snapshot and matching date range.
+> - P7-OBS-012: Rejected events advance the watermark alongside accepted events.
+> - P7-OBS-013: Incompatible legacy records cause explicit export failures rather than automatic reconciliation.
+> - P7-OBS-014: Concurrent export protection was verified with two local threads, not distributed workers.
+> - P7-OBS-015: Events published after the extraction snapshot are deferred until the next export.
+> - P7-OBS-016: Reporting dates are based on event occurrence rather than departure date or export time.
+> - P7-OBS-017: Late-arriving events update the appropriate historical reporting date.
+> - P7-OBS-018: Distinct delayed-flight totals are calculated across the reporting period rather than summed from daily totals.
+> - P7-OBS-019: A completed nightly period is not repeated when additional events become available afterward.
+> - P7-OBS-020: A nightly export processes one bounded batch. Remaining backlog may require manual export or a subsequent nightly period.
+> - P7-OBS-021: Historical metrics and operational backlog counts are retrieved from separate database snapshots and may temporarily differ during concurrent activity.
+> - P7-OBS-022: The desktop retains previously retrieved historical data when a subsequent refresh fails.
+> - P7-OBS-023: A cached CSV report can be exported after a failed refresh if its date range matches, but the CSV does not contain freshness metadata.
+> - P7-OBS-024: Failure records are written on a best-effort basis and may not persist if the historical database cannot be written.
+> - P7-OBS-025: Miami reporting scope is determined using the flight's origin or destination at extraction time.
+> - P7-OBS-026: The desktop and API share metric and CSV definitions, introducing minor shared-module coupling.
+>
+> Preserve unresolved observations from previous phases, including the relationship between flight delays and previously confirmed crew duty intervals.
+>
+> ## 14. Architectural decisions and requirements traceability
+>
+> Record the verified Phase 7 architecture:
+>
+> - Separate operational OLTP database and historical Offline Data Store.
+> - Persistent event bus as the historical export source.
+> - Independent ETL worker.
+> - Persistent export sequence and incremental watermark.
+> - Read-only bounded operational extraction.
+> - Allowlisted historical facts and controlled rejection records.
+> - Atomic historical facts, rejections, metrics and watermark updates.
+> - Miami local reporting dates.
+> - Operations-only historical reporting API.
+> - Desktop historical analytics and CSV export.
+> - Separate operational and full-system readiness endpoints.
+> - Local fault isolation between operational and historical databases.
+>
+> Maintain the original architecture decisions and requirement identifiers.
+>
+> Update SC-145932 operational analytics dashboard traceability to reflect the implemented historical flight and crew event metrics.
+>
+> Do not claim complete coverage of broader analytics requirements involving gate utilization, turnaround time, baggage performance, fuel consumption or ground productivity.
+>
+> Do not claim implementation of predictive analytics, distributed data warehouses, production cloud infrastructure, geographic failover or unrelated requirements.
+>
+> Maintain partial coverage classifications where appropriate.
+>
+> ## 15. Final database status
+>
+> Record the final student-confirmed reporting status:
+>
+> - ever_exported: true
+> - watermark: 18
+> - historical_events: 18
+> - legacy_events_excluded: 0
+> - rejected_events: 0
+> - awaiting_export: 0
+> - awaiting_publication: 0
+> - latest_run.status: succeeded
+> - latest_run.mode: nightly
+> - latest_run.accepted_count: 1
+> - latest_run.rejected_count: 0
+> - latest_run.failure_code: null
+> - last_success_at_utc: 2026-12-05T01:55:29.233998Z
+>
+> ## 16. Git checkpoint and completion restrictions
+>
+> Create a local documentation-only Git commit using the existing repository author identity.
+>
+> Suggested commit message:
+>
+> Phase 7: Record independent student verification
+>
+> Before committing:
+>
+> - Confirm only approved documentation files have changed.
+> - Run git diff --check.
+> - Confirm no credentials, runtime databases, generated CSV files or other runtime artifacts are staged.
+> - Preserve existing implementation history.
+>
+> After committing, provide:
+>
+> - Commit hash.
+> - Commit author.
+> - Files changed.
+> - Summary of documentation updates.
+> - Git diff check result.
+> - Final git status.
+> - Any unresolved documentation gaps or discrepancies.
+> - Confirmation that no source code, tests or runtime databases were modified.
+>
+> Do not push to GitHub.
+>
+> Do not begin Phase 8.
+>
+> Do not perform additional implementation work.
+>
+> Wait for the student to inspect and approve the documentation checkpoint before marking the final verification and repository synchronization complete.
+
+### Objective, changes and outcome
+
+Recorded independent verification of SC-145932 historical reporting and descriptive flight and crew coverage. Updated all five project records. The student completed technical checkpoints 1–15. See TESTING_LOG.md for the live checks, student-executed automated checks, scoped source review and reporting status. The documentation commit is prepared for student inspection. Checkpoint 16 remains pending student inspection and repository synchronization. No application tests were rerun for this documentation task. No corrective owner prompt was received. Phase 8 remains pending.

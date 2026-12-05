@@ -126,6 +126,36 @@ Reports read the historical snapshot only for actual metrics. The optional opera
 
 The worker uses one successful bounded export per latest due Miami period, independently of manual runs. The historical worker and dashboard add no dependency to business transactions or notification dispatch. Metrics use event-occurrence dates. Distinct flights are deduplicated across the requested range. The report excludes personal data, operational free text, raw payloads, mutable delivery statistics and unsupported production measures. Comprehensive resilience stays Phase 8 work, and crew duty interval integration stays Phase 9 work.
 
+P7-STUDENT-VERIFY-001 corroborates the separate OLTP and Offline Data Store, read-only bounded bus extraction, persistent sequence and watermark, atomic fact/disposition/metric updates, Operations-only reporting and CSV, Miami occurrence dates and separate readiness checks. Observed recovery establishes local fault isolation. The prototype has no predictive analytics, distributed warehouse, production cloud availability or geographic failover evidence.
+
+| ID | Student observation or source review |
+| --- | --- |
+| P7-OBS-001 | Deterministic export sequence can differ from event occurrence order. |
+| P7-OBS-002 | Incomplete v1 facts remain preserved and excluded from supported metrics. |
+| P7-OBS-003 | Operational and historical migrations commit separately. |
+| P7-OBS-004 | The daily table scrolls horizontally to show all metrics. |
+| P7-OBS-005 | Selected-event bars have no numerical axes. |
+| P7-OBS-006 | A successful no-op export refreshes the last successful export timestamp. |
+| P7-OBS-007 through P7-OBS-010 | Documentation gap. Original descriptions could not be established from existing repository records. |
+| P7-OBS-011 | Unavailable metrics display dashes. Source review confirmed that CSV requires a retrieved snapshot matching the selected dates. |
+| P7-OBS-012 | Accepted and rejected events both contribute to advancing the successful watermark. |
+| P7-OBS-013 | Incompatible legacy records fail explicitly and require reconciliation. |
+| P7-OBS-014 | Concurrency was verified with two local threads. Distributed coordination was outside the test. |
+| P7-OBS-015 | Events published after extraction wait for the next batch. |
+| P7-OBS-016 | Reporting groups by Miami event occurrence date. |
+| P7-OBS-017 | Late arrivals update their historical occurrence date. |
+| P7-OBS-018 | The period distinct count deduplicates flights across dates. |
+| P7-OBS-019 | A successful nightly period is skipped on subsequent checks, even when new events arrive. |
+| P7-OBS-020 | Each nightly run is bounded. Manual export or a later period can drain the remaining backlog. |
+| P7-OBS-021 | Coverage and historical metrics use separate snapshots and can temporarily differ under concurrent activity. |
+| P7-OBS-022 | Failed refresh retains the previously retrieved historical snapshot. |
+| P7-OBS-023 | A matching cached range can still be exported after refresh failure. CSV does not carry freshness metadata. |
+| P7-OBS-024 | Failure metadata is best effort when the historical database cannot be written. |
+| P7-OBS-025 | Extraction checks each flight's origin or destination for Miami scope. |
+| P7-OBS-026 | Desktop and API share metric and CSV definitions, creating minor module coupling. |
+
+Prior unresolved observations remain open, including the effect of flight delays on previously confirmed crew duty intervals for Phase 9 review.
+
 ## 1. Proposed application architecture
 
 Use a modular FastAPI backend with server-owned operational rules. Simulate the three deployment environments on loopback using distinct HTTP processes. The private backend owns the databases and event bus. A public FastAPI edge serves the passenger pages and proxies only allowlisted passenger routes to the private backend. Crew and gate agents use thin, server-rendered web screens via the private entry point. The operations thick client is a small Python desktop app with local filtering, a timestamped SQLite snapshot, and an offline draft queue. Every draft requires server validation before it can change operational data.

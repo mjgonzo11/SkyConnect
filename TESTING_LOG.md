@@ -262,3 +262,48 @@ Checkpoint 16 is the documentation review, whitespace and authorized-file checks
 | Populated migration walkthrough | Run the README copy and migration commands using SQLite read-only backup of the Phase 6 study, with a new ignored working directory. Export twice and inspect the actual full occurrence-date metrics. | Selected rows were preserved. First export accepted 16, rejected zero and reached watermark 16. Second accepted zero. Dec 4 Miami metrics in README order were **4, 3, 2, 0, 3, 1, 3, 1, 1, 2**. The original study was left intact. |
 
 The live desktop run used the earlier Tcl/Tk path workaround and exercised a real Tk window. It was not a separate manual visual audit. Independent Phase 7 student verification remains pending.
+
+## Phase 7 — independent student verification, 2026-12-04
+
+Source: P7-STUDENT-VERIFY-001. These are student observations and student-executed tests. The targeted source review was ChatGPT-assisted. Earlier Codex results above remain separate.
+
+| Checkpoint | Evidence |
+| --- | --- |
+| 1. Git and scope | Clean main, two commits ahead of origin/main. Identified 8a85f07 and 9941624 against 413d769. The student and documentation pass both observed no whitespace errors in the Phase 7 range. |
+| 2. Migration and backup | Study var/phase7-study-01/skyconnect advanced operational v4 to v5 and historical v1 to v2. Legacy stayed unchanged. Student compared rows in all 21 pre-existing operational tables, preserved historical tables, and found the Phase 6 originals and backup logically unchanged. Repeat initialization, integrity and FK checks passed. All 16 bus events had unique sequences. The live historical v1 store started empty. Populated v1 and legacy reconciliation were tested separately in isolated automated fixtures. |
+| 3. Regression | Student ran .\.venv\Scripts\python.exe -m pytest -v -W error. Initial 98 passed in 75.81 s. Final 98 passed in 73.26 s, zero failed, with 79 regressions and 19 Phase 7 cases. |
+| 4. First export | 16 accepted, zero rejected, watermark 16. Zero awaiting publication or export. |
+| 5. Facts and metrics | The student inspected the historical facts and the ten Miami occurrence-date metrics for December 4, 2026. Values are listed below. |
+| 6. Repeat export | No additional events were accepted on repeat. Facts, metrics and watermark 16 were preserved without duplication. |
+| 7. Dashboard | The student inspected historical metrics, date range, freshness, backlog, selected-event bars and the daily table in Operations. |
+| 8. CSV | Saved and inspected a seven-day CSV for Nov 28–Dec 4, 2026. Eleven columns covered the date and ten metrics. Dec 4 matched the independently inspected totals. Further privacy and consistency checks were automated. |
+| 9. Incremental export | The first additional event raised watermark and historical count to 17. Status updates increased from four to five. All other metrics stayed unchanged. |
+| 10. Authorization | Live anonymous requests to status, daily, summary and daily.csv each returned 401. Automated checks covered authenticated Crew/Gate 403, Operations access, invalid dates 422, edge isolation 404, daily/CSV equivalence, excluded sample booking reference and CSV no-store. |
+| 11. ETL restart | The second event was generated with reporting stopped. The student saw one awaiting publication and watermark 17. After publication, reporting run --poll 5 accepted one, rejected zero and reached 18. Reporting run --once returned already_exported for 2026-12-04 at watermark 18. Interruption and abandoned-run recovery were simulated through isolated tests. |
+| 12. Historical outage and recovery | The student backed up the 18-fact historical database and checked integrity. With apps stopped and no WAL/SHM companions, the student renamed the file for the outage exercise. Liveness 200, combined readiness 503, Operations readiness 200 and public flights 200. The desktop stayed accessible and historical data showed an unavailable message and dashes. Reversing the rename restored the reports and combined readiness 200. The automated fixture separately verified operational reads and writes, scheduling, publication and notifications without history, and historical reports with the operational source unavailable. |
+| 13. Invalid events and rollback | Isolated tests accounted for one accepted and three rejected events with controlled codes, excluded sample private fields, rejected non-Miami facts and negative sequenced metrics, and preserved the watermark after a write failure or interruption. Abandoned run recorded an interruption. Incompatible v1 watermark, event ID and sequence conflicts failed explicitly. Two local concurrent exporters serialized, and post-snapshot publications were deferred. Live study count and watermark stayed at 18. |
+| 14. Timezone and nightly | Isolated tests covered all metrics, batches, late events, cross-day distinct flights, Miami midnight and both DST transitions, nightly restart and manual/scheduled independence. All five UTC date conversions passed using controlled timestamps. |
+| 15. Source review | Scoped ChatGPT-assisted review covered the reporting router, export sequence, atomic allowlisted ETL, bounded source snapshots, history-only measures, separate readiness, desktop CSV snapshot gating and preserved legacy values. See architectural observations. |
+| 16. Documentation and final Git | Local documentation checkpoint created for student inspection. Student inspection and repository synchronization remain pending. |
+
+Targeted student executions (subsets of the 98 tests) were authorization 1 passed/18 deselected in 1.73 s, rollback/interruption 1/18 in 0.74 s, outage 1/18 in 1.59 s, invalid/privacy/rollback/reconciliation/concurrency 8/11 in 2.12 s, and aggregation/timezone/nightly 8/11 in 2.31 s.
+
+| December 4 Miami metric | Initial | Recovered |
+| --- | ---: | ---: |
+| Flight status updates | 4 | 6 |
+| Delay events | 3 | 4 |
+| Distinct delayed flights | 2 | 2 |
+| Cancellation events | 0 | 0 |
+| Crew assignment creations | 3 | 3 |
+| Crew reassignments | 1 | 1 |
+| Staffing shortage events | 3 | 3 |
+| Crew rest warnings | 1 | 1 |
+| Crew concerns reported | 1 | 1 |
+| Scheduling issues resolved | 2 | 2 |
+
+Final student-confirmed status: ever_exported true, watermark 18, historical_events 18, legacy_events_excluded 0, rejected_events 0, awaiting_export 0, awaiting_publication 0. The latest run succeeded in nightly mode. It accepted one, rejected zero and had a null failure code. The preserved last successful export timestamp was 2026-12-05T01:55:29.233998Z. Restored integrity was ok with no foreign-key violations. This establishes local fault isolation.
+
+### Student verification issues
+
+- **P7-ISSUE-001.** The first incremental SC245 submission left its version, audit, outbox, bus and export sequence unchanged. The student successfully resubmitted it. The initial cause remained undetermined.
+- **P7-ISSUE-002.** The account tool declined to overwrite the credential file and had no reset or force option. The student preserved the previous file as credentials.json.previous in the ignored Phase 7 study and used the existing utility to generate fictional replacements. Operations access returned. No application or database changes were needed.
