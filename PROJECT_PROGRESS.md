@@ -91,10 +91,13 @@ Phase 8 implementation commit: 883778143190feec200294b1ce41b79bdca14666. Student
 
 ## Phase 9 correction status
 
-The student confirmed checkpoints 1–4 and identified P9-OBS-002 in checkpoint 5. P9-CORRECTION-001 authorizes the focused correction. Checkpoint 5 awaits independent student verification. Checkpoint 6 has not started.
+The student confirmed checkpoints 1–4 and identified P9-OBS-002 in checkpoint 5. P9-CORRECTION-001 authorizes the focused correction. Checkpoint 5 was accepted under P9-STUDENT-VERIFY-001. Checkpoint 6 has not started.
 
 - P9-OBS-001 remains a desktop readability limitation. The proposed-duty reasons now wrap above the slot table.
 - P9-OBS-002 was corrected by implementation. Independent confirmation of all three slot warnings and affected Crew views is pending.
 - P9-OBS-003 was resolved through student verification that the flight scheduling revision trigger advanced the revision from 5 to 6. A live stale request remains a separate acceptance check.
 
-Phase 9 correction implementation commit: 4f98431c08db0b571e8d7cd28fb4047c87117e88. Checkpoint 5 awaits independent student verification.
+Phase 9 correction implementation commit: 4f98431c08db0b571e8d7cd28fb4047c87117e88. Checkpoint 5 was accepted under P9-STUDENT-VERIFY-001.
+
+
+Phase 9 progress is **5 of 10 checkpoints (50%)**. Overall progress by completed phase count is **9 of 11 phases (81.82%)**. Phase 9 remains in progress and checkpoint 6 awaits student direction.

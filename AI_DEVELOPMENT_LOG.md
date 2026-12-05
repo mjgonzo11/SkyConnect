@@ -7413,3 +7413,172 @@ Changed the crew scheduling data projection, Tk scheduling window, Crew browser 
 The initial focused Python run passed 2 in 2.63 seconds. The final focused rerun passed 2, with 14 deselected, in 2.56 seconds. The full strict Python suite passed 103 in 53.00 seconds. The full JavaScript suite passed 5 in 184.2771 milliseconds. There were no failures in those runs. The Crew rendering test uses a simulated DOM. The tested API scope includes the student's three affected identities through disposable role mappings. Existing live Crew verification is pending and P9-OBS-001 remains a readability limitation. See TESTING_LOG.md and the README checkpoint 5 procedure. Checkpoint 6 and Phase 10 were not started.
 
 Phase 9 correction implementation commit: 4f98431c08db0b571e8d7cd28fb4047c87117e88. Checkpoint 5 awaits independent student verification.
+
+
+## P9-STUDENT-VERIFY-001 — Phase 9 checkpoint 5 independent acceptance
+
+### Original prompt
+
+```text
+# P9-STUDENT-VERIFY-001 — Phase 9 Checkpoint 5 Independent Acceptance
+
+The student has independently completed verification of P9-CORRECTION-001 and accepts the correction.
+
+Update the project documentation only. Do not modify application code, tests, database schemas, dependencies or demonstration data.
+
+## Independent regression results
+
+- Python: 103 passed in 53.63 seconds.
+- JavaScript: 5 passed in 176.1569 milliseconds.
+- Total: 108 passed.
+- Zero failures.
+- Git diff check passed.
+- Working tree was clean and two commits ahead of origin/main.
+
+Implementation commit: 4f98431.
+Documentation commit: 7415a2a.
+
+The student independently reviewed the source and test diffs. The implementation remained within the approved correction scope, and no existing test assertions were removed or weakened in the reviewed diffs.
+
+## Preserved demonstration environment
+
+The student verified var/phase9-demo-01 before restarting the services.
+
+SC245 remained delayed with estimated departure 19:30 UTC, flight version 2 and scheduling revision 6.
+
+All four assignment records matched the pre-correction inspection, including identifiers, crew IDs, duty intervals and active flags.
+
+Operational schema remained v5. Integrity check returned ok and foreign key violations were empty.
+
+## Live Operations verification
+
+The student restarted the existing services and opened the Operations Crew Scheduling window.
+
+The corrected interface displayed:
+
+- SC245 delayed.
+- Fully staffed, 3/3 slots.
+- Proposed duty 18:30–21:45 UTC.
+- Confirmed duty 13:30–16:45 UTC.
+- Captain Vale, First Officer Linden and Cabin Crew Aspen.
+- A prominent review-required message identifying all three crew members.
+- Availability does not cover the entire duty interval.
+- Individual proposed duty review warnings for all three slots.
+
+The warning was readable without selecting candidates or horizontally scrolling.
+
+All eight Operations acceptance criteria passed.
+
+## Live private Crew verification
+
+The student signed into the existing crew.demo account corresponding to Rowan.
+
+The interface displayed no current assignments, Rowan's personal availability and the previously resolved rest issue.
+
+The revised eligibility warnings belonging to Vale, Linden and Aspen were not displayed.
+
+This independently verifies the negative privacy scenario for the existing demo account.
+
+Positive revised warning behavior for affected crew members was verified through automated tests using controlled account mappings, not live affected-crew accounts.
+
+## Read-only mutation verification
+
+After refreshing the Operations and Crew interfaces, the student independently confirmed these record counts remained unchanged:
+
+- crew_assignments: 4
+- crew_scheduling_issues: 1
+- crew_scheduling_audit: 6
+- crew_scheduling_receipts: 4
+- crew_outbox_events: 6
+- flight_status_audit: 1
+- outbox_events: 1
+
+## Warning clearance verification
+
+The student revised SC245's estimated departure to 2026-12-10T18:30:00Z while retaining delayed status.
+
+Reason: Revised departure estimate following improved weather conditions.
+
+The refreshed Operations interface displayed:
+
+- Proposed duty 17:30–20:45 UTC.
+- Confirmed duty 13:30–16:45 UTC.
+- Staffing 3/3.
+- Vale, Linden and Aspen remained assigned.
+- All revised eligibility warnings disappeared.
+- The review-required summary disappeared.
+
+The student also observed that submitting an already confirmed flight state displayed an already-confirmed message.
+
+Final database verification:
+
+- Flight status: delayed.
+- Flight version: 3.
+- Scheduling revision: 7.
+- Estimated departure: 2026-12-10T18:30:00.000000Z.
+- crew_assignments: 4
+- crew_scheduling_issues: 1
+- crew_scheduling_audit: 6
+- crew_scheduling_receipts: 4
+- crew_outbox_events: 6
+- flight_status_audit: 2
+- outbox_events: 2
+- Integrity: ok.
+- Foreign key violations: none.
+
+All four assignment records remained identical to the earlier inspection.
+
+Only the expected flight audit and flight outbox record counts increased among the inspected tables.
+
+## Observation dispositions
+
+P9-OBS-001: Existing desktop text clipping remains an accepted usability limitation.
+
+P9-OBS-002: Corrected and independently verified. Close this observation.
+
+P9-OBS-003: Resolved through verification of the existing scheduling revision trigger. An independent stale scheduling request remains planned for Checkpoint 8.
+
+P9-OBS-004: Revised eligibility warnings are evaluated when confirmed and proposed intervals differ. Accepted scope limitation.
+
+P9-OBS-005: Additional desktop columns and warnings could increase clipping. The revised warning was readable in the independently tested scenario. General desktop formatting limitations remain.
+
+P9-OBS-006: Automated Crew authorization tests use controlled account mappings, and browser tests use simulated responses. Supplemented by live negative privacy verification. Positive affected-crew behavior remains automated-test evidence.
+
+Additional limitations:
+
+- Confirmed duty intervals are intentionally not automatically reconciled.
+- Dynamic revised warnings do not create persistent issues, audits or events.
+- Record count checks do not establish complete row-level equality across every operational table.
+- No claim of real aviation regulatory compliance.
+- Existing stakeholder requirement coverage classifications remain based on actual prototype functionality.
+
+## Documentation and completion
+
+Record this prompt verbatim in AI_DEVELOPMENT_LOG.md.
+
+Update the five existing project records to reflect independent student acceptance.
+
+Record Checkpoint 5 as complete.
+
+Phase 9 progress: 5 of 10 checkpoints, 50%.
+
+Overall project progress by completed phase count: 9 of 11 phases, 81.82%.
+
+Create a local documentation-only commit:
+
+Phase 9: Record independent crew scheduling correction acceptance
+
+Do not push to GitHub.
+
+Do not begin Checkpoint 6.
+
+Return the modified documentation files, observation dispositions, commit hash and Git status.
+
+Wait for the student before proceeding.
+```
+
+### Outcome
+
+The student independently accepted P9-CORRECTION-001 within the approved local scope. All eight live Operations criteria passed, live Rowan verification showed no other crew member's warning, and affected-user positive evidence came from automated mappings and simulated browser responses. The student verified unchanged assignment rows and inspected counts after refresh. A subsequent compatible estimate cleared revised warnings and advanced only the expected flight audit and outbox counts among the inspected tables. Python passed 103 in 53.63 s and JavaScript passed five in 176.1569 ms, for 108 total and zero failures. Codex did not rerun those tests.
+
+Updated the five project records to mark checkpoint 5 complete. P9-OBS-002 is closed and P9-OBS-003 remains resolved, with a live stale request planned for checkpoint 8. SC-145542 remains partial and the existing fictional SC-145221 warning coverage stays within prototype scope. This documentation update did not touch application, test, dependency, schema or demonstration files. No corrective owner prompt was received. Checkpoint 6 awaits student direction.

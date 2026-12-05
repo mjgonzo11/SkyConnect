@@ -349,3 +349,19 @@ P8-STUDENT-VERIFY-001 independently verified P8-D1 through P8-D4 within the appr
 ### Phase 9 confirmed and proposed crew duty
 
 P9-CORRECTION-001 authorizes a read-time projection for SC-145542 and prototype SC-145221 warnings. Operations reuses candidate evaluation for confirmed assignees when the proposed interval differs from stored duty. The authorized Crew schedule evaluates only that member's assigned slots and returns proposed duty and reasons. Confirmed warnings and issue lifecycle remain intact. Operations separates coverage, confirmed intervals and proposed review. The Crew view labels shared reasons once. A persistent issue or automatic reassignment would exceed the approved scope. Warnings clear when revised eligibility is restored. No schema, trigger, event or service changed.
+
+
+### Phase 9 checkpoint 5 student acceptance
+
+P9-STUDENT-VERIFY-001 independently accepted the revised duty warning design. The student verified preserved confirmed duty, unchanged staffing, no writes on refresh and clearance after a compatible estimate. The existing Rowan account verified the negative privacy case live. Positive affected-user display and ownership remain automated-test evidence.
+
+| Observation | Disposition |
+| --- | --- |
+| P9-OBS-001 | Existing desktop text clipping remains an accepted usability limitation. |
+| P9-OBS-002 | Closed. The student verified all three revised availability warnings and subsequent clearance in Operations. |
+| P9-OBS-003 | Resolved by verification of the existing revision trigger. Independent stale-request testing is planned for checkpoint 8. |
+| P9-OBS-004 | Accepted scope limitation. Revised eligibility warnings are evaluated when confirmed and proposed duty intervals differ. |
+| P9-OBS-005 | Additional desktop columns and warnings can increase clipping. The revised warning was readable in the verified case. General formatting limitations remain. |
+| P9-OBS-006 | Automated Crew authorization uses controlled account mappings and browser tests use simulated responses. Live negative privacy was verified. Positive affected-crew evidence remains automated. |
+
+Confirmed duty requires explicit reconciliation. Dynamic warnings create no persistent issue, audit or event. Count verification covers the inspected tables and does not establish full row equality for every operational table. Real aviation regulatory compliance remains outside scope.

@@ -356,3 +356,21 @@ The live manual historical export succeeded with two accepted, zero rejected and
 | Scope and pending evidence | No schema or trigger changes and no access to student database contents during Codex verification. Independent live Operations and Crew verification remains pending. The stock browser account maps to Rowan, so affected-identity checks use disposable fixtures rather than changing accounts in the existing study. |
 
 Diff review caught the initial candidate SQL filter omission. The final focused and full runs completed after correcting it. No existing assertions were weakened.
+
+
+## Phase 9 checkpoint 5 independent student acceptance
+
+Source: P9-STUDENT-VERIFY-001. These are student-reported test results and live observations. Codex did not rerun the suites.
+
+| Check | Student result |
+| --- | --- |
+| Baseline and diff review | Clean main two commits ahead of origin/main at 7415a2a, with implementation 4f98431. Git diff check passed. Student review found correction scope preserved and no weakened or removed existing assertions. |
+| Independent regression | Python 103 passed in 53.63 s. JavaScript 5 passed in 176.1569 ms. Total 108, zero failures. |
+| Preserved study before restart | SC245 delayed at 19:30 UTC, flight version 2, scheduling revision 6, operational schema v5. All four assignment IDs, crew IDs, intervals and active flags matched the earlier inspection. Integrity ok and no FK violations. |
+| Live Operations | All eight criteria passed. SC245 remained fully staffed, 3/3. Proposed duty 18:30–21:45 UTC and confirmed duty 13:30–16:45 UTC. Vale, Linden and Aspen each showed a proposed-duty review warning. The summary named all three and gave the availability reason without candidate selection or horizontal scrolling. |
+| Live private Crew | Rowan saw no current assignment, his availability and his resolved rest issue. He did not see the other three crew members' warnings. Positive affected-crew behavior was covered by controlled automated mappings and simulated browser responses. |
+| Read-only refresh | Counts stayed at 4 assignments, 1 issue, 6 crew audits, 4 crew receipts, 6 crew outbox events, 1 flight audit and 1 flight outbox. |
+| Clearance | Student entered 2026-12-10T18:30:00Z with reason “Revised departure estimate following improved weather conditions.” Proposed duty became 17:30–20:45 UTC. The three confirmed assignments stayed 13:30–16:45 and 3/3. Individual warnings and summary disappeared. Submitting an already confirmed state displayed an already-confirmed message. |
+| Final database inspection | Delayed, flight version 3, scheduling revision 7, estimate 2026-12-10T18:30:00.000000Z. All four assignment rows matched the earlier inspection. Crew counts remained unchanged. Flight audit and outbox increased to 2 each. Integrity ok and no FK violations. |
+
+Checkpoint 5 is complete. Independent stale scheduling request verification remains planned for checkpoint 8.
