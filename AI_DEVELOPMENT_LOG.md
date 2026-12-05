@@ -3980,3 +3980,417 @@ The implementation preserves both original outboxes and their identities, snapsh
 The final suite passed 79 tests in 42.48 seconds, with no failures. The live run verified Chromium and Tkinter notification state, dispatcher outage, pending event recovery, duplicate prevention and continued legacy lookup behavior. No corrective owner prompt was received. No independent Phase 6 student verification was performed. Phase 7 remains pending.
 
 Implementation commit `a413c6abb7138edc1385789636b4c6a78c17834e` is local on main. Staged whitespace and targeted secret-pattern checks passed. No runtime databases, credentials or keys were tracked.
+
+## P6-STUDENT-VERIFY-001 — Independent student verification and closure, 2026-12-04
+
+### Original prompt
+
+> # P6-STUDENT-VERIFY-001 — Independent Student Verification and Phase 6 Closure
+>
+> Phase 6 implementation has undergone independent student verification. Update the project documentation to accurately record the following evidence, observations, limitations and results.
+>
+> This is a documentation-only task. Do not modify application source code, SQL schemas, automated tests, dependencies or demonstration databases. Do not begin Phase 7.
+>
+> ## 1. Git baseline
+>
+> The student independently verified the following Phase 6 commits:
+>
+> - `a413c6a` — Phase 6: Implement persistent event bus and role-specific notifications
+> - `7ea6855` — Phase 6: Record event distribution implementation and verification
+> - `35a3f02` — Previous Phase 5 verified baseline
+>
+> The initial Phase 6 working tree was clean and two commits ahead of origin/main.
+>
+> The implementation comparison showed 26 changed files, 2,241 insertions and 30 deletions. Git diff checks returned no whitespace errors.
+>
+> The student reviewed modifications to the existing flight status and crew scheduling migration tests. These modifications explicitly selected operational schema version 3 to preserve the original migration assertions. No existing assertions were removed or weakened in those changes.
+>
+> ## 2. Database migration verification
+>
+> The student independently verified migration from operational schema version 3 to version 4 using separate backup and migration working copies of the Phase 4 and Phase 5 study databases.
+>
+> Phase 5 migration preserved:
+>
+> - 2 flights
+> - 1 crew assignment
+> - 1 flight status audit record
+> - 1 flight outbox event
+> - Zero crew scheduling audit, receipt and outbox records
+>
+> Phase 4 migration preserved:
+>
+> - 2 flights
+> - 5 crew assignment records
+> - 5 crew scheduling issues
+> - 12 crew scheduling audit records
+> - 9 crew scheduling receipts
+> - 12 crew outbox events
+> - Zero flight status audit and flight outbox records
+>
+> Selected existing table records were compared before and after migration.
+>
+> Both migration exercises confirmed:
+>
+> - Operational schema version 4
+> - Historical schema version 1
+> - Successful repeated initialization
+> - Database integrity check returned `ok`
+> - No foreign key violations
+> - Original study databases remained at version 3
+>
+> Do not claim that every table or database byte was independently compared.
+>
+> ## 3. Independent automated regression testing
+>
+> The student independently executed the complete automated test suite.
+>
+> Actual result:
+>
+> `79 passed in 40.87s`
+>
+> This represents the previous 67 tests plus 12 Phase 6 test cases.
+>
+> The student also independently collected all 12 Phase 6 test cases and executed targeted failure recovery tests:
+>
+> `5 passed, 7 deselected in 1.67s`
+>
+> The targeted tests covered:
+>
+> - Bounded publication and interrupted delivery recovery
+> - Retry ordering, dead-letter handling, replay and unrelated stream progress
+> - Unsupported event types
+> - Invalid flight status payloads
+> - Invalid departure timestamps
+>
+> These five tests are part of the existing 79-test suite and must not be counted as additional tests.
+>
+> ## 4. Isolated demonstration environment
+>
+> The student created and used:
+>
+> `var\phase6-study-01\skyconnect`
+>
+> With the separate legacy database:
+>
+> `var\phase6-study-01\legacy\reservations.sqlite3`
+>
+> The student successfully operated:
+>
+> - Private API on port 8010
+> - Public edge on port 8011
+> - Simulated legacy API on port 8012
+> - Independent event dispatcher
+> - Operations desktop application
+> - Passenger, Crew and Gate Agent browser interfaces
+>
+> All four stakeholder notification interfaces were independently exercised.
+>
+> Record P6-ISSUE-001: Interactive masked password setup using `demo_accounts --prompt` failed during the student's PowerShell session. The student resolved the setup problem using the existing noninteractive account generation command. No application source changes were required. The underlying interactive input problem was not diagnosed.
+>
+> Do not record passwords or other credentials.
+>
+> ## 5. Flight status notification verification
+>
+> The student delayed SC245 using the Operations desktop application.
+>
+> Estimated departure:
+>
+> `2026-12-10T15:30:00Z`
+>
+> Reason:
+>
+> `Weather hold at Miami`
+>
+> The student confirmed that Passenger, Crew, Gate Agent and Operations received the appropriate flight status notifications.
+>
+> The assigned crew member Rowan received the relevant SC245 notification.
+>
+> Passenger notifications did not expose internal crew scheduling information.
+>
+> The student marked the SC245 Crew notification as read and verified that the read state persisted after refreshing and signing out and back in.
+>
+> Gate Agent and Operations read states remained independent.
+>
+> Same-role multi-user read-state isolation was verified through automated testing, not through an additional manual multi-user exercise.
+>
+> ## 6. Dispatcher outage and recovery
+>
+> The student stopped only the event dispatcher while leaving the application services running.
+>
+> SC371 was delayed with estimated departure:
+>
+> `2026-12-10T16:20:00Z`
+>
+> Reason:
+>
+> `Aircraft maintenance inspection`
+>
+> The student verified:
+>
+> - The operational flight update succeeded.
+> - Passenger and Gate Agent flight boards reflected the new status.
+> - Existing notifications remained accessible.
+> - New SC371 notifications were not generated while the dispatcher was stopped.
+> - The new flight event persisted in the producer outbox.
+>
+> After restarting the dispatcher without reseeding the database:
+>
+> - SC371 notifications appeared for Passenger, Gate Agent and Operations.
+> - Rowan did not receive an unrelated SC371 notification.
+> - Existing SC245 notification read state remained intact.
+> - No duplicate notifications appeared.
+>
+> The student independently inspected database records before and after dispatcher recovery.
+>
+> ## 7. Crew scheduling notification verification
+>
+> The student exercised the following workflows:
+>
+> - Crew scheduling concern submission
+> - Operations acknowledgment
+> - Operations resolution
+> - Automatic crew scheduling
+> - Crew rest violation detection
+> - Staffing shortage detection
+> - Manual crew reassignment
+> - Rest issue resolution
+>
+> SC245 achieved 3 of 3 staffed slots.
+>
+> SC371 achieved 1 of 4 staffed slots, with three unresolved staffing shortages.
+>
+> Rowan was replaced by eligible Captain Vale, `demo-c12`.
+>
+> The student verified that Rowan received the assignment removal notification and that Operations received the relevant scheduling notifications.
+>
+> Passenger and Gate Agent did not receive internal crew scheduling notifications.
+>
+> Database inspection confirmed:
+>
+> - 12 crew scheduling audit records
+> - 12 crew outbox events
+> - 5 crew assignment records, including one inactive historical assignment
+> - 5 scheduling issues, consisting of two resolved SC245 issues and three open SC371 shortages
+> - Zero crew event notifications addressed to public or gate audiences
+>
+> After this exercise, the database contained 14 completed event deliveries and 29 notifications.
+>
+> Retain the previously identified integration limitation that existing confirmed crew duty intervals are not automatically recalculated when flight departure estimates change. The student observed this again during Phase 6. Preserve it for Phase 9 integration review.
+>
+> ## 8. Event ordering and repeated-processing verification
+>
+> The student stopped the dispatcher and performed two consecutive SC245 flight status updates:
+>
+> - Version 3: Scheduled, reason `Weather conditions temporarily improved.`
+> - Version 4: Delayed, reason `Additional weather hold required.`
+>
+> The final delayed estimate was `2026-12-10T15:30:00Z`.
+>
+> Before restarting the dispatcher, the student confirmed that both updates were committed to the producer outbox but had not been published to the event bus.
+>
+> After restarting, the student verified both notifications appeared in the appropriate interfaces.
+>
+> The database contained the following SC245 flight event stream:
+>
+> - `flight:1`, stream position 2
+> - `flight:3`, stream position 3
+> - `flight:4`, stream position 4
+>
+> Both new events notified:
+>
+> - Public
+> - Gate Agent
+> - Operations
+> - Crew member `demo-c02`
+> - Crew member `demo-c03`
+> - Crew member `demo-c12`
+>
+> Rowan was correctly excluded from both new flight events.
+>
+> The student verified stored stream positions, recipient distribution and successful delivery. Ordering behavior was additionally supported by source inspection and automated tests. Do not claim that the student independently measured exact chronological delivery timestamps.
+>
+> The student stopped the continuous dispatcher and executed `skyconnect.events once` twice.
+>
+> Actual output from both executions:
+>
+> `Published 0; delivery attempts 0.`
+>
+> The student also executed `skyconnect.events failed`.
+>
+> Actual output:
+>
+> `[]`
+>
+> The database remained unchanged during the repeated-processing inspection.
+>
+> ## 9. Final verified database results
+>
+> Record the following actual student-observed results:
+>
+> - Flight outbox records: 4
+> - Crew outbox records: 12
+> - Published bus events: 16
+> - Completed event deliveries: 16
+> - Total delivery attempts: 16
+> - Replays: 0
+> - Total notifications: 41
+> - Notification read records: 1
+> - Duplicate notification groups: 0
+> - Outstanding failed deliveries: 0
+> - Database integrity: `ok`
+> - Foreign key violations: `[]`
+>
+> Notification distribution:
+>
+> - Crew: 17
+> - Operations: 16
+> - Gate Agent: 4
+> - Public: 4
+>
+> The final flight status was SC245 delayed at version 4 and SC371 delayed at version 2.
+>
+> The 100% successful delivery result applies only to the controlled demonstration exercise.
+>
+> ## 10. Independent HTTP authorization checks
+>
+> The student independently executed direct HTTP requests against the running application.
+>
+> Actual results:
+>
+> - Public edge public notifications, limit 5: HTTP 200
+> - Public edge crew notifications: HTTP 404
+> - Public edge Operations notifications: HTTP 404
+> - Public edge Gate Agent notifications: HTTP 404
+> - Anonymous private crew notifications: HTTP 401
+> - Anonymous private Operations notifications: HTTP 401
+> - Anonymous private Gate Agent notifications: HTTP 401
+> - Private public notification request with limit 101: HTTP 422
+>
+> All eight results matched expectations.
+>
+> Authenticated cross-role notification access, notification ownership and same-role personal read-state isolation were also covered by the reviewed automated tests. Distinguish these automated results from the eight independent live HTTP checks.
+>
+> ## 11. Independent source-code review
+>
+> The student supplied the following files for AI-assisted source inspection:
+>
+> - `skyconnect/data/sql/operational_v4.sql`
+> - `skyconnect/events/bus.py`
+> - `skyconnect/events/projections.py`
+> - `skyconnect/private_api/notifications.py`
+> - `tests/test_event_bus.py`
+> - `skyconnect/data/database.py`
+>
+> The review confirmed the following implementation mechanisms:
+>
+> - Event-time crew assignment snapshots
+> - Producer-qualified event identities
+> - Persistent event publication and delivery
+> - Unique notification constraints
+> - Transactional notification creation and delivery completion
+> - Savepoint rollback for failed notification effects
+> - Bounded exponential retry backoff
+> - Persistent dead-letter states
+> - Replay eligibility restricted to transient dead-letter failures
+> - Per-producer and per-flight stream ordering
+> - Explicit stakeholder notification projections
+> - Session-based role and crew identity authorization
+> - Notification ownership verification
+> - Parameterized SQL
+> - Persistent personal read states
+> - BEGIN IMMEDIATE transaction handling
+> - Rollback on interrupted transactions
+> - Foreign key enforcement
+> - WAL journaling
+> - Transactional versioned migrations
+>
+> The actual assertions of all 12 Phase 6 automated test cases were reviewed.
+>
+> Do not describe this as a complete independent audit of every repository file.
+>
+> ## 12. Observations and limitations
+>
+> Document the following nonblocking observations:
+>
+> - P6-OBS-001: Ordering is scoped to the producer and flight stream, not globally across producers.
+> - P6-OBS-002: Dead-letter events release later events. Replaying an older event can occur after newer events have completed.
+> - P6-OBS-003: SQLite event persistence does not provide distributed high availability.
+> - P6-OBS-004: Failed-event inspection returns a maximum of 100 records.
+> - P6-OBS-005: Notification retrieval is limited to 100 records without pagination.
+> - P6-OBS-006: Flight notifications communicate status but do not include the estimated departure time.
+> - P6-OBS-007: Some malformed crew event payloads may be accepted without a valid crew recipient, resulting in Operations-only notifications.
+> - P6-OBS-008: PowerShell displayed a possible character encoding issue involving the middle-dot character. Actual browser rendering of that specific message was not independently verified.
+> - P6-OBS-009: Concurrency testing covers two local dispatcher instances using threads, not distributed workers across multiple servers.
+> - P6-OBS-010: Interrupted delivery testing simulates a Python interruption, not a physical power failure.
+> - P6-OBS-011: Retry exhaustion testing uses a two-attempt policy and deterministic clock. The default five-attempt policy was reviewed in source but not independently exercised through exhaustion.
+> - P6-OBS-012: Masked password entry testing uses mocked input and does not reproduce the student's PowerShell input problem.
+>
+> No new blocking defects were identified within the verified Phase 6 prototype scope.
+>
+> Describe the architecture as at-least-once delivery with idempotent notification effects. Do not claim universal exactly-once delivery, production high availability, unlimited scalability or production security certification.
+>
+> ## 13. Requirements traceability
+>
+> Update the existing requirements traceability matrix with verified Phase 6 evidence.
+>
+> Preserve the original requirement identifiers and distinguish implemented prototype functionality from complete production requirement satisfaction.
+>
+> Do not mark SC-126913, SC-145542 or SC-145753 as fully satisfied merely because notification distribution is implemented.
+>
+> Retain outstanding integration, security, analytics and production deployment limitations.
+>
+> ## 14. Documentation updates
+>
+> Update:
+>
+> - AI_DEVELOPMENT_LOG.md
+> - ARCHITECTURE_DECISIONS.md
+> - TESTING_LOG.md
+> - REQUIREMENTS_TRACEABILITY.md
+> - PROJECT_PROGRESS.md
+>
+> Preserve previous phase documentation.
+>
+> Record this prompt verbatim in the AI development log.
+>
+> Clearly distinguish:
+>
+> - Codex-generated implementation
+> - Student-executed commands and manual verification
+> - AI-assisted source-code review
+> - Automated testing evidence
+> - Unverified assumptions and deferred limitations
+>
+> Record all 15 completed technical verification checkpoints. Mark the sixteenth documentation checkpoint complete only when the documentation updates and Git commit have succeeded.
+>
+> ## 15. Git checkpoint
+>
+> Review the documentation changes and execute `git diff --check`.
+>
+> Confirm that only the five authorized documentation files were modified.
+>
+> Create a local commit with the message:
+>
+> `Phase 6: Record independent student verification`
+>
+> Use the existing repository-local Git identity.
+>
+> Do not push to GitHub.
+>
+> Do not begin Phase 7.
+>
+> Return:
+>
+> 1. Documentation files updated
+> 2. Summary of recorded verification evidence
+> 3. Remaining observations and limitations
+> 4. Git diff check result
+> 5. Commit hash
+> 6. Final Git status
+> 7. Confirmation that no application source code, tests or databases were modified
+>
+> Stop and wait for student approval.
+
+### Objective, changes and outcome
+
+Recorded the independent verification of SC-126913, SC-145542 and related notifications separately from Codex implementation checks. Updated all five project records, preserved earlier findings, and kept SC-145753 at its existing accepted prototype scope. The combined Phase 6 comparison is 26 files, 2,241 insertions and 30 deletions. The implementation commit alone shows 2,239 insertions. Recorded the 79-test full run and targeted subset without counting tests twice. TESTING_LOG.md lists the 15 technical checkpoints and the documentation/Git checkpoint. No additional owner correction was received, and this documentation pass did not rerun application tests. Phase 7 awaits approval.

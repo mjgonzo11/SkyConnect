@@ -93,6 +93,25 @@ Retry eligibility and failure classification persist. Known pending or retrying 
 
 The API projects explicit titles and messages from validated events. It excludes raw audit, crew identities, rest details for non-crew recipients, and reservation information. Passenger is anonymous, Crew is self-scoped, and Gate and Operations have role feeds. Read state is per authenticated username. Browser and Tkinter clients poll via their existing request architecture. An optional masked demo-account setup mode avoids printing student verification credentials.
 
+P6-STUDENT-VERIFY-001 independently corroborated at-least-once delivery with idempotent notification effects in the local prototype. Initial and final SQLite results, UI behavior and the scoped source review are in the testing log. No blocking Phase 6 defect was identified. Keep the following observations open.
+
+| ID | Observation |
+| --- | --- |
+| P6-OBS-001 | Ordering is scoped to producer and flight. There is no cross-producer total order. |
+| P6-OBS-002 | Dead-lettering releases the stream. An older event can replay after newer ones complete. |
+| P6-OBS-003 | SQLite event persistence provides local durability. Distributed high availability remains outside scope. |
+| P6-OBS-004 | Failed-event inspection returns at most 100 records. |
+| P6-OBS-005 | Notification retrieval is capped at 100 records and has no pagination. |
+| P6-OBS-006 | Flight notices communicate status and omit estimated departure. |
+| P6-OBS-007 | Some malformed crew payloads can lack a valid recipient and produce an Operations-only notice. |
+| P6-OBS-008 | PowerShell displayed a possible middle-dot encoding issue. Browser rendering of that message was unverified. |
+| P6-OBS-009 | Concurrency tests used two local dispatcher instances in threads. Multi-server workers remain unverified. |
+| P6-OBS-010 | Interrupted delivery was a simulated Python interruption. Physical power failure was untested. |
+| P6-OBS-011 | Retry exhaustion used two attempts and a deterministic clock. The default five attempts were reviewed in source. |
+| P6-OBS-012 | Masked password input was mocked in tests. This did not reproduce the student's PowerShell problem (P6-ISSUE-001). |
+
+During Phase 6 the student again observed that changed departure estimates do not recalculate confirmed crew duty intervals. Carry this into Phase 9 integration review. Earlier observations remain open.
+
 ## 1. Proposed application architecture
 
 Use a modular FastAPI backend with server-owned operational rules. Simulate the three deployment environments on loopback using distinct HTTP processes. The private backend owns the databases and event bus. A public FastAPI edge serves the passenger pages and proxies only allowlisted passenger routes to the private backend. Crew and gate agents use thin, server-rendered web screens via the private entry point. The operations thick client is a small Python desktop app with local filtering, a timestamped SQLite snapshot, and an offline draft queue. Every draft requires server validation before it can change operational data.

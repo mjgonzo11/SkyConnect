@@ -1,6 +1,6 @@
 # Project progress
 
-Phases 0–5 are complete within the agreed prototype scope. The owner approved Phase 6 in P6-IMPLEMENT-001. Phase 6 is implemented and awaits independent student verification. Phases 7–10 remain pending.
+Phases 0–6 are complete within the agreed prototype scope. Independent Phase 6 verification is recorded under P6-STUDENT-VERIFY-001. Phases 7–10 remain pending.
 
 | Phase | State | Deliverable |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Phases 0–5 are complete within the agreed prototype scope. The owner approved 
 | 3 | Implemented and independently verified within prototype scope | Flight status commands, simulated feed, polling, atomic audit and pending outbox. Implementation commit `905efb96e80d993e00ae341d1e38c60cd29d9c9d` |
 | 4 | Independently verified and ready for prototype closure | Deterministic scheduling, manual reassignment, concern reporting and review, fictional rest warnings and pending crew events. Implementation commit `ecd96d38c5f6754c9a4b4998c3fa81a22a1b90e4` |
 | 5 | Independently verified and accepted within prototype scope | Gate operations, cabin availability and connecting itineraries. Implementation commit `cdda3d7c33fbec953927fd9b5093d0d07095c47f` |
-| 6 | Implemented, independent student verification pending | Persistent outbox publication, separate dispatcher, role-specific in-app notifications, retries, dead letters and replay. Implementation commit `a413c6abb7138edc1385789636b4c6a78c17834e` |
+| 6 | Independently verified and closed within prototype scope | Persistent outbox publication, separate dispatcher, role-specific in-app notifications, retries, dead letters and replay. Implementation commit `a413c6abb7138edc1385789636b4c6a78c17834e` |
 | 7–10 | Pending | Later implementation and integration work |
 
 ### Phase 4 open issues and observations
