@@ -343,3 +343,16 @@ Source: P8-STUDENT-VERIFY-001. This record separates student live behavior, test
 The live manual historical export succeeded with two accepted, zero rejected and watermark 2. Final status showed ever_exported true, last success 2026-12-05T04:26:07.940212Z, latest mode manual and status succeeded, accepted 2, rejected 0, failure code null, two historical events, zero excluded legacy events, zero rejected events, and zero awaiting export or publication.
 
 **P8-ISSUE-001 · Resolved environment configuration.** Dispatcher initially reported “Initialize the operational study database before starting the dispatcher.” Reporting initially reported “Historical store is unavailable or requires migration.” The PowerShell session lacked the Phase 8 study settings. The student set SKYCONNECT_DATA_DIR, SKYCONNECT_LEGACY_DB, SKYCONNECT_LEGACY_KEY_FILE, SKYCONNECT_PRIVATE_PORT and SKYCONNECT_LEGACY_PORT for the existing study and reran both commands successfully. No source changes, initialization, migrations or data loss were reported.
+
+
+## Phase 9 revised duty correction verification
+
+| Check | Procedure and actual result |
+| --- | --- |
+| Student baseline before correction | Student reported 101 Python tests passed in 64.00 s and 4 JavaScript tests passed in 170.5905 ms. Student directly observed Vale's candidate rejection after the SC245 delay and independently confirmed revision 5 to 6. |
+| Focused Python, disposable fixtures | `./.venv/Scripts/python.exe -m pytest -v -W error tests/test_crew_scheduling.py -k 'delayed_duty_warns or revised_duty_reuses'`. Initial 2 passed in 2.63 s. Final 2 passed in 2.56 s with 14 deselected, zero failures. Verified all three active slots' availability conflicts, read-only projection and correct staffing, archived/other-role isolation, stale and ineligible rejection, clearing on compatible proposal, and the additional rest-rule case with confirmed warnings preserved. |
+| Full JavaScript | `node --test ./tests/phase8_browser.test.mjs`. 5 passed in 184.2771 ms, zero failures or skips. This includes the new Crew warning distinction, deduplication and clearing test in the simulated browser DOM. |
+| Full Python | `./.venv/Scripts/python.exe -m pytest -v -W error`. 103 passed in 53.00 s, zero failures or skips. Used loopback-enabled execution for the existing integration fixtures. |
+| Scope and pending evidence | No schema or trigger changes and no access to student database contents during Codex verification. Independent live Operations and Crew verification remains pending. The stock browser account maps to Rowan, so affected-identity checks use disposable fixtures rather than changing accounts in the existing study. |
+
+Diff review caught the initial candidate SQL filter omission. The final focused and full runs completed after correcting it. No existing assertions were weakened.

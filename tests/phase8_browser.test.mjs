@@ -103,3 +103,26 @@ for (const role of ["crew", "gate"]) {
     assert.equal(expired.requests.length, 0);
   });
 }
+
+
+test("crew: proposed duty review keeps confirmed warnings distinct without repeating reasons", async () => {
+  const f = fixture("crew");
+  const reason = "Rest between separate duty periods is below the prototype minimum.";
+  const duty = ["2026-12-10T18:30:00Z", "2026-12-10T21:45:00Z"];
+  const slot_id = "demo-245-captain";
+  f.requests.shift().resolve(success({
+    ...crewData,
+    warnings: [{slot_id, detail: reason}],
+    revised_warnings: [{slot_id, duty, reasons: [reason, "Availability does not cover the entire duty interval."]}],
+  }));
+  await settle();
+  const items = f.node("#crew-issues").children.map((item) => item.textContent);
+  assert.match(items[0], /Operations review required for proposed duty/);
+  assert.match(items[0], /Availability does not cover/);
+  assert.match(items[1], /Confirmed and proposed duty/);
+  assert.equal(items.filter((item) => item.includes(reason)).length, 1);
+  f.timers[0]();
+  f.requests.shift().resolve(success(crewData));
+  await settle();
+  assert.equal(f.node("#crew-issues").children[0].textContent, "No scheduling issues or rest warnings.");
+});

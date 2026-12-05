@@ -733,3 +733,18 @@ The local demonstration uses loopback HTTP and fictional data. Production needs 
 ### Phase 8 study settings in each PowerShell session
 
 If diagnostics report an uninitialized operational database or unavailable historical store, first check the current terminal's study configuration. Use the same values used to start the verified study, especially SKYCONNECT_DATA_DIR, SKYCONNECT_LEGACY_DB, SKYCONNECT_LEGACY_KEY_FILE, SKYCONNECT_PRIVATE_PORT and SKYCONNECT_LEGACY_PORT. Retry against the existing study before considering initialization. P8-ISSUE-001 was resolved this way without touching the databases. See TESTING_LOG.md for the independent verification results.
+
+
+## Phase 9 checkpoint 5 correction verification
+
+Use the existing `var/phase9-demo-01` settings and credentials. Restart the private API and relaunch Tk from the updated workspace. Point `SKYCONNECT_DATA_DIR` at the existing `var/phase9-demo-01/skyconnect` path and use the same ports and legacy settings as before. Do not run initialization, seed or account setup against this study.
+
+1. Sign in to Operations, open **Crew scheduling**, select SC245 and click **Refresh**. Expect **3/3 fully staffed**, confirmed duty **13:30–16:45 UTC** on all three rows, proposed duty **18:30–21:45 UTC**, and **Review required for proposed duty** naming Vale, Linden and Aspen with the availability reason. Each slot should show a review marker without candidate selection.
+2. Refresh again. Read `GET /api/v1/ops/flights/demo-245/crew` with an Operations session to compare `duty`, `warnings` and `revised_conflicts`. Use read-only SQLite inspection to verify flight version 2, scheduling revision 6, four assignments (three active), one resolved issue, six crew audit rows, six crew outbox rows, one flight audit row and one flight outbox row remain unchanged.
+3. In Crew, the existing Rowan demo account should show no SC245 warning after his replacement. Verify affected-user and public isolation with the disposable Python tests below. The fixture maps the Crew role to each affected assignee and checks that only the owned warning appears. Keep the original account mappings unchanged.
+4. The disposable tests also verify stale and ineligible rejection, revised rest warnings alongside confirmed warnings, and clearing after a compatible estimate. The JavaScript check verifies Crew rendering and single display of a shared reason. Record live observations separately from fixture results and stop for checkpoint 5 review.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v -W error tests/test_crew_scheduling.py -k 'delayed_duty_warns or revised_duty_reuses'
+node --test .\tests\phase8_browser.test.mjs
+```

@@ -344,3 +344,8 @@ P8-STUDENT-VERIFY-001 independently verified P8-D1 through P8-D4 within the appr
 | P8-OBS-016 | Credentials and integration keys are provisioned separately following restoration. |
 | P8-OBS-017 | Recovery is demonstrated through isolated automated fixtures rather than an actual infrastructure failure. |
 | P8-OBS-018 | The paper-based operational fallback is documented but has not been independently rehearsed. |
+
+
+### Phase 9 confirmed and proposed crew duty
+
+P9-CORRECTION-001 authorizes a read-time projection for SC-145542 and prototype SC-145221 warnings. Operations reuses candidate evaluation for confirmed assignees when the proposed interval differs from stored duty. The authorized Crew schedule evaluates only that member's assigned slots and returns proposed duty and reasons. Confirmed warnings and issue lifecycle remain intact. Operations separates coverage, confirmed intervals and proposed review. The Crew view labels shared reasons once. A persistent issue or automatic reassignment would exceed the approved scope. Warnings clear when revised eligibility is restored. No schema, trigger, event or service changed.

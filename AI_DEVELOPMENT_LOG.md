@@ -6666,3 +6666,748 @@ Do not begin Phase 9. Wait for student approval.
 ### Documentation outcome
 
 The student supplied independent results for P8-D1 through P8-D4 and the associated security and recovery requirements. Reviewed baseline cc0c678 and implementation commits 8837781 and ae69669. Codex verified the clean starting branch, two-commit lead, 22-file range with 1,278 insertions and 83 deletions, and passing range whitespace check. Codex did not rerun student tests. The testing log separates live checks, student-executed tests and source review, and records the resolved P8-ISSUE-001 environment issue. The architecture record preserves all 18 student observations. Traceability and progress reflect partial local coverage and nine completed checkpoints. The README adds the per-shell setup correction. These six documentation files are the full change scope. No follow-up prompt was received. Final student review and GitHub synchronization remain pending.
+
+## P9-ASSESSMENT-001 — Integration and acceptance assessment
+
+### Original prompt
+
+```text
+# P9-ASSESSMENT-001 — Integration and Acceptance Assessment
+
+Phase 8 of the SkyConnect Smart Flight Operations Management System has been independently verified and synchronized with GitHub.
+
+Begin Phase 9 with an assessment only.
+
+The objective is to prepare the existing system for final integration testing, requirements acceptance and academic submission while maintaining the simplest possible architecture.
+
+## 1. Verified baseline
+
+Current verified commit: `432f59b`
+
+The local main branch and origin/main were synchronized following Phase 8.
+
+Verified regression baseline:
+
+- 101 passing Python tests.
+- 4 passing JavaScript tests.
+- 105 total passing automated tests.
+- Operational database schema v5.
+- Historical database schema v2.
+- Legacy database schema v1.
+- No outstanding functional blockers identified during Phase 8.
+
+Do not introduce new architectural components, services, dependencies or database migrations unless a genuine assignment requirement cannot otherwise be satisfied and the student explicitly approves the change.
+
+## 2. Review existing project materials
+
+Review:
+
+- AGENTS.md
+- AI_DEVELOPMENT_LOG.md
+- ARCHITECTURE_DECISIONS.md
+- TESTING_LOG.md
+- REQUIREMENTS_TRACEABILITY.md
+- PROJECT_PROGRESS.md
+- README.md
+
+Review the original assignment instructions, completed assignments, stakeholder requirements, MoSCoW prioritization and final project instructions where available.
+
+Identify the exact source documents reviewed.
+
+If any original source is unavailable, explicitly identify the missing document. Do not invent requirements or treat an earlier summary as a substitute for the original source.
+
+## 3. Assignment deliverable assessment
+
+Determine whether the current implementation adequately demonstrates the required software architecture and final project deliverables.
+
+Pay particular attention to:
+
+- Client-server architecture.
+- Event-driven architecture.
+- API-based integration.
+- Hybrid cloud deployment concept.
+- Thin and thick client distinctions.
+- Transactional operational database.
+- Separate historical offline data store.
+- Legacy system integration.
+- Security and operational resilience.
+- AI-assisted development documentation.
+- Independent student verification.
+
+Distinguish implemented local prototype behavior from conceptual production architecture.
+
+Do not claim that the locally simulated hybrid cloud constitutes an actual production cloud deployment.
+
+## 4. Requirements acceptance assessment
+
+Review all requirements currently recorded in REQUIREMENTS_TRACEABILITY.md against the available original assignment sources.
+
+Give particular attention to the three major requirements:
+
+- SC-126913 — Real-Time Flight Status Updates.
+- SC-145542 — Automated Crew Scheduling.
+- SC-145753 — Gate Agent Management.
+
+For each applicable requirement, provide:
+
+- Requirement identifier.
+- Original requirement description.
+- Current implementation coverage.
+- Existing verification evidence.
+- Remaining acceptance gap.
+- Recommended acceptance test.
+- Recommended disposition.
+
+Use the following coverage classifications:
+
+- Implemented and verified within prototype scope.
+- Implemented but requiring additional acceptance evidence.
+- Partially implemented.
+- Conceptual or deployment-level requirement.
+- Deferred or not implemented.
+- Unable to assess because the original source is unavailable.
+
+Do not mark a requirement fully satisfied merely because a related component exists.
+
+Distinguish stakeholder requirement coverage from academic deliverable completion.
+
+## 5. Review outstanding student observations
+
+Review all recorded observations from Phases 0 through 8, including previously identified limitations and resolved issues.
+
+Classify each unresolved observation as:
+
+- Essential correction before final submission.
+- Recommended correction if simple and low risk.
+- Acceptable prototype limitation.
+- Production deployment limitation.
+- Already resolved.
+- Additional verification required.
+
+Pay particular attention to:
+
+- Crew duty intervals after flight delays.
+- Existing confirmed crew assignments and scheduling consistency.
+- Administrative resolution of scheduling issues.
+- Stale information and offline draft behavior.
+- Failed logout and session invalidation.
+- Desktop interface clipping and readability.
+- Notification ordering and replay limitations.
+- Historical reporting freshness.
+- Legacy integration boundaries.
+- Recovery and operational continuity.
+
+Determine whether any observation represents an actual violation of a core assignment requirement.
+
+Do not recommend implementing production-scale functionality merely to eliminate a documented prototype limitation.
+
+## 6. End-to-end integration assessment
+
+Review the existing automated tests and identify which complete system workflows have already been verified.
+
+Determine whether additional integration tests are needed for:
+
+### Flight status workflow
+
+Operations updates a flight status, the operational transaction commits, the event is published, appropriate notifications are delivered, affected interfaces display the updated status and historical reporting captures the event.
+
+### Crew scheduling workflow
+
+Operations evaluates staffing, performs automated or manual assignment, applies eligibility and revision checks, records the change, notifies authorized recipients and exports relevant historical information.
+
+### Gate Agent workflow
+
+A Gate Agent retrieves current flight information, staffing information, legacy seat inventory and passenger connection information through the approved API boundaries.
+
+### Degraded operation and recovery
+
+A service becomes unavailable, unaffected functions remain usable where appropriate, stale information is identified, unauthorized or unsafe changes are prevented and service recovery restores normal operation.
+
+### Security and data ownership
+
+Role boundaries, public data restrictions, legacy database ownership and historical reporting access remain intact throughout integrated workflows.
+
+Identify missing integration evidence without unnecessarily duplicating existing tests.
+
+## 7. Final demonstration assessment
+
+Propose a simple, repeatable final demonstration using fictional Miami hub data.
+
+The demonstration should show the three major operational requirements and the interaction between our architectural styles.
+
+Recommend:
+
+- Initial database state.
+- Required services and startup sequence.
+- Required user interfaces.
+- Demonstration actions.
+- Expected results.
+- Relevant database or event evidence.
+- Recovery or degraded-operation example.
+- Safe reset procedure using a separate disposable demonstration environment.
+
+Avoid relying on previously modified study databases.
+
+Do not create demonstration scripts or modify application functionality during this assessment.
+
+## 8. Recommend the minimum necessary work
+
+Provide a prioritized recommendation separating:
+
+A. Essential corrections required before submission.
+
+B. Additional integration or acceptance tests required.
+
+C. Optional usability improvements.
+
+D. Documented limitations that should remain outside the implementation scope.
+
+For every proposed correction, explain:
+
+- Why it is necessary.
+- Which requirement or assignment objective it supports.
+- Which files or components would likely be affected.
+- Whether it changes the architecture.
+- Whether it introduces regression risk.
+- How the student would independently verify it.
+
+If no source code correction is necessary, explicitly recommend proceeding directly to acceptance testing.
+
+The student prefers the simplest architecture that adequately satisfies the assignment requirements.
+
+## 9. Proposed Phase 9 implementation and verification plan
+
+Recommend an ordered Phase 9 plan based on the assessment findings.
+
+Include measurable acceptance criteria and independent student verification checkpoints.
+
+Do not begin any proposed corrections or implementation.
+
+## 10. Restrictions and documentation
+
+This is an assessment-only task.
+
+Do not modify:
+
+- Application source code.
+- Automated tests.
+- Database schemas.
+- Runtime databases.
+- Dependencies.
+- Credentials or integration keys.
+- Existing architecture.
+
+Do not create a Git commit or push to GitHub.
+
+Record this prompt verbatim and document the assessment in AI_DEVELOPMENT_LOG.md, consistent with the existing AI-assisted development process.
+
+Return the assessment in the following order:
+
+1. Sources reviewed and unavailable sources.
+2. Academic deliverable assessment.
+3. Requirements coverage matrix.
+4. Outstanding observation assessment.
+5. Integration testing gaps.
+6. Essential corrections, if any.
+7. Recommended final demonstration.
+8. Proposed Phase 9 verification checkpoints.
+9. Remaining prototype and production limitations.
+10. Files modified and current Git status.
+
+Wait for student approval before beginning implementation or additional testing.
+```
+
+### 1. Sources reviewed and unavailable sources
+
+Reviewed AGENTS.md, the five project records and README.md. Inspected source and tests for the private API, edge, desktop, flight/crew transactions, event bus, legacy adapters and historical ETL. Reviewed original sources in Downloads: ECE412-Final Group Assignment.pdf (all nine pages, Parts 1–12 and demonstration/submission rubric), Assignment 3-SkyConnect.pdf (architecture/database handout), SkyConnect-Airlines-BoardRoom.pdf (stakeholder transcript), SkyNet_SmartFlightOps_Assignment.pdf (completed Assignment 1, charter, stakeholder requirements and MoSCoW), SkyNet_Assignment2_SkyConnect.pdf (completed Assignment 2, §§1–3 and diagram sections), SkyNet_Assignment3_SkyConnect.pdf (completed Assignment 3, architecture, failure analysis, decision log and crosswalk), and SkyConnect_MoSCoW_Justification_Table.docx (requirements rows via text extraction). Checked SkyConnect_System_Architecture.pdf, SkyConnect_Cloud_Architecture (1).pdf and the editable SkyConnect_System_Architecture.drawio file for availability and identity. The final handout explicitly covers ECE 412/612/CSC431/BTE360, so the completed reports' CSC431 header alone does not establish a mismatch. Standalone original Assignment 1 and 2 instruction sheets, course-specific submission portal details and instructor feedback on these SkyConnect assignments were not located among identified materials. The completed reports provide requirement wording and design history. The missing feedback prevents verification of the feedback/improvement submission section. No current final portfolio or its complete supporting package was identified in tracked files. PDF assessment relied on extracted text and on prior documented diagram review for visual branches. No fresh visual inspection of every embedded diagram occurred.
+
+### 2. Academic deliverable assessment
+
+The prototype demonstrates the handout's minimum authentication, two perspectives, database reads/writes, validation, authorization, error handling and a bounded crew workflow. The owner has chosen all three major Assignment 2 workflows, so demonstrate all three. The passenger rebooking sequence is an example in Part 3. Rebooking remains an Assignment 1 Must with a deferred implementation, and the final handout explicitly allows selection of a reasonable subset. The crew example is the stronger complete academic acceptance scenario.
+
+Existing evidence maps to client-server (three thin browsers plus a Tk thick client), transactional OLTP (atomic state/audit/outbox and constraints), event-driven work (durable dispatcher, independent consumers, retry and deduplication), API integration (separate legacy reservations process and owner-controlled storage), historical separation (SQLite offline data store and bounded asynchronous export), and security/recovery (server roles, scoped exposure, restart, stale data and restore). Public edge, private API/workers and simulated on-premises legacy model the hybrid topology over loopback. Assignment 3 PaaS, geographic failover, production security and scalability remain conceptual. The final handout explicitly permits local deployment.
+
+Existing Git source, README, full development history, verification records and architecture decisions provide inputs for submission. Assemble one concise portfolio with revised artifacts, an implementation traceability matrix in the specified fields, and a requirement/expected/actual/pass-fail evidence table. Curate approximately 8–12 genuine prompts, 3–5 meaningful prompt-to-output screenshots, and at least three authentic AI-output problem/correction/result examples. Candidates include same-clock flight transition ordering, historical v1 fixture mismatch after schema evolution, and failed sign-out state retention. Confirm prompt/action and result provenance before selecting examples. Include instructor feedback and revisions from original records when available, lessons learned and the required AI-use declaration. Package source/run instructions, important editable diagrams reflecting the implemented boundaries, 12–15 prioritized backlog items, three-week sprint plan, milestone timeline, staffing and budget at the prescribed $100/hr labor rates plus 30% overhead and tool/service costs. Individual peer evaluation and Teams backup are separate submission obligations. Portfolio and final demo acceptance remain pending even with the verified prototype.
+
+### 3. Requirements coverage matrix
+
+Descriptions use Assignment 2 normative wording for the core three and Assignment 1 wording for the remaining IDs. Evidence refers to recorded results and inspected tests. Tests in the disposition column are proposals only.
+
+| ID and original description | Coverage and existing evidence | Gap, acceptance test and disposition |
+| --- | --- | --- |
+| SC-126913 · The system shall provide real-time flight status updates. | Partially implemented. P3 all-role status/validation/audit, P6 notices, P7 history, P8 smoke. | Trace one delay through commit, event, correct scopes and history. Record observed latency and configured poll cadence. Accept bounded local polling and simulated feed; external freshness and production timing remain open. |
+| SC-145542 · The system shall automate crew scheduling and provide current schedule and crew availability. | Partially implemented. P4 auto staffing, constraint rejection and concerns; P6 notices; P8 reviewed draft and reassignment. | Demonstrate rest warning, manual correction, crew response and export. Test delayed-duty consistency. Separate interactive crew/dispatch confirmation and regulatory rules remain outside coverage. |
+| SC-145753 · The system shall allow Gate agent visibility to operations. | Partially implemented overall. P5 and P8 verified the selected read-only scope. | Show status, staffing, seats and itinerary after the same operational mutation. Accept read-only pilot. Upgrade pools, vouchers and fulfillment branches remain deferred. |
+| SC-126881 · The system shall offer passenger ability to rebook a flight | Deferred or not implemented. Legacy itinerary retrieval is read-only. | Verify no booking mutation locally. A future approved legacy-write scenario would cover seat contention, idempotency and confirmation. Retain original Must without adding it to Phase 9. |
+| SC-145221 · The system shall alert operations personnel of potential crew-rest violations before they occur. | Implemented but requiring additional acceptance evidence. P4 and P6 verified alerts for known fictional rest scenarios. | Capture warning and notice before review and reassignment. Check a delay-shifted interval so the original scenario does not mask a conflict. |
+| SC-161256 · The system shall have FAA crew rest compliance tracker | Conceptual or deployment-level requirement. P4 tests only fictional rest/duty rules. | Demonstrate fictional rule boundaries. Reserve operational regulatory validation for a separately approved scope. |
+| SC-126688 · The system shall send a Delay notification to passenger | Implemented and verified within prototype scope. P6 public in-app delivery and deduplication. | Reuse delay demo to check one public notice and no private fields. Passenger-targeted channels remain outside scope. |
+| SC-126371 · The system shall allow the passenger to see their gate assignment. | Partially implemented. P2 verified seeded gate visibility. | Observe the assigned gate in the final demo. Dynamic gate reassignment/propagation remains unimplemented. Correct the stale crosswalk status in the next approved documentation pass. |
+| SC-161845 · The system shall communicate and exchange information with legacy systems. | Partially implemented. P5/P8 real HTTP to fictional inventory and itineraries, including outage/restore. | Compare authorized Gate reads and unchanged legacy-owned records before and after operations. Defer real reservations, ticketing, ACARS and MRO connectors. |
+| SC-145932 · The system shall provide operational analytics dashboards for airline management and operations staff. | Partially implemented. P7 verified ten descriptive measures, Miami dates, CSV and freshness. P8 live ETL smoke test. | Compare current-range export and dashboard deltas, freshness and private-field exclusion. Defer the broader listed KPIs. |
+| SC-161289 · The architecture shall support the integration of other systems as platform expands. | Conceptual or deployment-level requirement. P5 verifies one replaceable adapter and existing local interfaces. | Show contract isolation and separate operation. Future partner integrations and scale evidence remain outside the pilot. |
+| SC-145454 · Offline/degraded network operation for regional routes | Partially implemented. P8 live stale board/draft and isolated preserved-session reconciliation. | Check stale labels, blocked submission and explicit refresh/review. Cold start and persistent offline synchronization are deferred. |
+| SC-145112 · The system shall have failover procedures. | Partially implemented. P8 verified three-store local restore and pending delivery recovery. | Reference fixture evidence and repeat one live dependency outage. Dispatch continuity through infrastructure loss remains a deployment gap. |
+| SC-145547 · Manual override capability | Partially implemented. P3 and P4 verified authorized versioned changes, audit and rollback. P8 added reviewed draft. | Demonstrate manual roster correction with reason, before/after and stale denial. Preserve explicit reconnection review. |
+| SC-145476 · The system shall ensure operations can continue when automated functions become unavailable | Partially implemented. P5–P8 confirm dependency isolation and local recovery. Paper fallback documented. | Rehearse paper intent and server-authorized reconciliation, or label the procedure unrehearsed. |
+| SC-133937 · Compliance of GDPR for our transatlantic routes CCPA for California passengers | Partially implemented local controls. P5–P8 verification covers minimal projections, server authorization, private exports and logout. | Recheck role and data boundaries. Defer data-use preferences and production compliance. |
+| SC-133114 · The system shall meet PCI DSS standards for payment data | Deferred or not implemented. No payment workflow. | Confirm payment data is absent from demo/API artifacts. Compliance requires separate deployment and integration evidence. |
+| SC-133254 · Cybersecurity posture must exceed TSA baseline requirements. | Conceptual or deployment-level requirement. P8 targeted security checks. | Reuse security evidence without asserting compliance. The applicable baseline and threshold are unspecified. |
+| SC-133555 · The system shall undergo quarterly security audits following deployment. | Conceptual or deployment-level requirement. P8 proposed ownership and cadence. | Document proposed audit responsibility. Actual quarterly evidence is post-deployment. |
+| SC-133255 · Geographically redundant server infrastructure | Conceptual or deployment-level requirement. P8 verified local restore only. | Retain separate-site recovery as deployment acceptance. |
+| SC-161447 · 24/7 technical support during the implementation period | Conceptual or deployment-level requirement. P8 documents proposed rollout responsibility. | Distinguish a proposed support and escalation plan from staffed coverage. |
+
+### 4. Outstanding observation disposition
+
+| Classification | Observations and disposition |
+| --- | --- |
+| Essential correction before submission | Portfolio traceability and status inconsistencies: old phase status rows, stale Assignment 3 crosswalk wording for gate updates, old gap references for Assignment 1 recovered IDs, and mismatched design diagrams that depict production components as live. Reconcile in the approved portfolio/documentation pass. No verified source defect presently requires an immediate correction. |
+| Additional verification required | P4-OBS-003 is the highest-priority integration risk. Flight version updates bump scheduling revision via the v3 trigger. New candidate eligibility uses the estimated departure, but confirmed-slot warnings and existing schedules use stored duty intervals. Verify both after a delay that crosses an availability/rest/overlap boundary. Check the Crew view, Ops slot, fresh candidate decision, stale submission and event/audit effects. P4-OBS-004: show business change evidence separately from setting an issue to resolved. P4-ISSUE-003: verify concern confirmation describes its historical action and cannot be mistaken for a current assignment. P6-OBS-007: verify expected recipients for valid crew events and conservative fallback for incomplete events. P6-OBS-008 and P7-OBS-009: reproduce in a real client before classifying encoding as a product defect. P7-ISSUE-001: cause unknown after successful resubmission; investigate only if reproducible. P8-OBS-011/012: record simulated reconnection and mocked confirmation distinctly; capture one intact-session live rehearsal if feasible. P8-OBS-018: paper fallback is documented, rehearse if cited as exercised. Measure local flight propagation during acceptance without creating an SLA. |
+| Recommended correction if simple and low risk | P3-ISSUE-001, P4-ISSUE-001, P8-OBS-009: verify warning readability at minimum window size and widen/wrap/expose detail only if evidence is obscured. P4-ISSUE-002: retain clear UTC label or consistently display Miami with zone. P7-OBS-004/005: keep readable through scrolling/labels; polish optional. P7-OBS-023: visibly label retained matching CSV snapshot if operators mistake it for fresh data. P8-OBS-008: disable clearly unusable controls during a known stale state if confusing; keep backend guards. |
+| Acceptable prototype limitation | P4-OBS-001/002/005; P5-OBS-001/003/004/006/007; P6-OBS-001/002/004/005/006/011; P7-OBS-001/002/003/006/007/008/010–013/015–022/024–026; P8-OBS-001/003–007/010/013/015/016. These cover loaded-only snapshots, deterministic scheduling, safe API denial, bounded/ordered diagnostics, scoped integration, historical snapshots and explicit operator review. P5-OBS-002's per-operation timeout suffices for the local pilot; strict service deadlines are unverified. P6-OBS-012 masked input is an environment limitation with a documented fallback. P8-OBS-001 coverage is supplemented by live Phase 8 browser evidence. No general sync engine, total event order, rewrite of legacy values or new dashboard is needed. |
+| Production deployment limitation | P6-OBS-003/009/010, P7-OBS-014, P8-OBS-002/014/017. Distributed availability, power-loss proof, exhaustive data protection and coordinated backups require deployment evidence. Keep existing production boundaries visible. |
+| Already resolved | P4-OBS-006 and earlier failed-logout concern resolved by Phase 8 and verified in Crew/Gate. P5-OBS-005 addressed by Phase 8 HTTP policy. P2-ISSUE-001 Tcl/Tk workaround, P6-ISSUE-001 demo account generation fallback, P7-ISSUE-002 credential-file preservation and P8-ISSUE-001 environment settings are resolved operationally. P7-OBS-007–010 documentation gap closed. Phase 0 source reconciliation and Phase 1 setup/transaction observations handled by subsequent verification. Phase 3 terminal command context corrected and Phase 5 connection column wrapping retested. Permanent Git PATH setup remains an optional environment check. |
+
+### 5–6. Integration gaps and minimum work
+
+P7 already ran a live combined Operations delay, scheduling, export, analytics and history outage scenario. P8 already ran flight/crew/Gate/dispatcher/export smoke and restored all three stores. Existing tests verify atomic updates and rollback, scope, replay, contention, transport failures and CSV. Do not duplicate those tests by default. The missing evidence is one recorded correlation across the same fresh study from client action to confirm/audit/outbox, role-appropriate notification, Gate overlay and historical fact, including representative negative controls. Reuse existing CLI and test suite. Add a focused regression only if the delayed-duty test reveals a specific correctness gap or if the correlation cannot be demonstrated with current evidence.
+
+A. Essential before submission: no source correction is established. Proceed to acceptance testing after approval. Reconcile the current README, traceability, progress and final editable diagram/portfolio with original sources, then collate final artifacts. Documentation changes carry negligible runtime risk and can be verified against the final handout.
+B. Required evidence: a fresh-study integrated crew/flight/Gate walkthrough, one delayed-duty guard check, evidence for the handout's eight testing categories, and a dependency interruption with recovery and role/data verification. If a delayed shift would cause unsafe staffing to be silently represented as fit, return for owner approval of the smallest correction. Prefer an explicit review warning or validation using the existing crew scheduling module, private views and focused crew tests, preserving transaction semantics and history. That change would carry moderate behavioral risk and needs an independent scenario showing the warning and preserving existing assignment/audit until authorized review. Do not automatically rewrite confirmed duty intervals.
+C. Optional usability: clipping and stale-snapshot labeling only if the rehearsal shows confusion. Likely Tk crew/flight or analytics widgets and limited README adjustments. No architecture change and low UI regression risk. Verify minimum window size and unchanged actions with the student.
+D. Keep all deployment and deferred workflow limits outside implementation. No services, dependencies, runtime data changes, schema migration or new infrastructure are justified.
+
+### 7. Recommended final demonstration
+
+Use a new ignored `var/phase9-demo-01` with distinct SkyConnect and legacy locations, fresh demo secrets and fixture data. Existing README setup uses `skyconnect.data.crew_demo` to initialize and seed operational v5 and historical v2, then uses the legacy seed/key and demo accounts commands for legacy v1 and credentials. Start legacy and private API, then public edge and dispatcher. Use manual export for predictable ordering. Start Tk Operations and open Passenger, Crew and Gate in separate profiles where needed to avoid staff cookie collisions. Record readiness, the two seeded Miami flights, Rowan assigned to SC245, and zero new event/history baseline.
+
+1. Before delaying SC245, run its existing scheduling scenario to surface Rowan's fictional rest warning and fill open slots where eligible. Confirm on the board, then manually replace Rowan with Vale, and review the issue with a reason tied to the actual assignment change. Verify audit/outbox, Operations notice and Rowan's scoped removal. Capture actual counts because one scheduling action can emit multiple events.
+2. Delay SC245 to a supported fixture timestamp and verify status on Operations, Passenger and Gate and any authorized assigned Crew perspective. The demo Crew account is Rowan; after removal it should no longer see SC245 as an assignment. Capture appropriate event-time notification audiences, public notice and one status audit/outbox/bus record for the chosen change. Observe the duty interval distinction on the refreshed scheduling board and verify a stale revision cannot overwrite authoritative data.
+3. In Gate verify updated flight details and aggregate staffing, SC245 inventory 180/144/36 and an MIAGT1 itinerary with current overlay and connection assessment. Inspect legacy read-only ownership and deny public/private cross-role requests.
+4. Export and show matching Miami-date Operations report/CSV for the committed events, watermark/freshness and no raw booking/private payloads. For a short outage example, stop the dispatcher before a planned command, observe successful operational confirmation with work awaiting delivery, restart and show catch-up with no duplicate effects. Use a legacy-only outage as an alternative if the demo emphasizes Gate isolation.
+5. Record a successful login, invalid login/input, transaction, authorization denial, failure recovery, and measured non-functional evidence such as bounded observed refresh or recovery. End with matrix links and one authentic AI correction. Stop all study processes. Keep prior student stores untouched and repeat by selecting a new empty ignored demo directory, without deleting or overwriting a prior study.
+
+### 8–10. Proposed verification checkpoints, limitations and status
+
+1. Student approves acceptance plan and validates final submission requirements and original feedback availability. Confirm baseline and build the demo in a fresh study.
+2. Student reruns strict Pytest and Node checks and records totals/timing. Expect baseline 101 Python and four JavaScript passes for unchanged code, zero regression failures and schemas 5/2/1.
+3. Capture flight, crew, and Gate chain evidence. One chosen flight change must match persisted state, one request-correlated audit/outbox/bus chain, correct audiences, and one corresponding historical fact. Crew review must show confirmed versus proposed intervals and evidence of a real corrective action apart from issue status. Gate reads must show expected inventory and unchanged legacy ownership.
+4. Capture one isolated outage and recovery, stale rejection, malformed input, unauthorized role, and a recorded measured non-functional result. Verify no unauthorized state change and no duplicate notification on catch-up. Retain P8 restore and failed logout evidence and label simulated versus live.
+5. Student reviews the portfolio-ready evidence and demonstration. Verify the rubric checklist, course feedback and selected AI artifacts, Git scope and no exposed secrets. Pending tests remain planned until run.
+
+Local limits include polling latency, fictional rules and feeds, read-only legacy, bounded streams/snapshots, session-scoped offline data, and local restoration. Production limits include high availability, protected security, compliance, integrations and scale. Assessed only. The verbatim prompt and this proposal were added to AI_DEVELOPMENT_LOG.md. No application tests were run, no implementation began, and no commit or push occurred. No corrective owner prompt was received. Starting HEAD and local origin/main both pointed at 432f59b. Owner approval is required before additional tests or implementation.
+
+
+## P9-APPROVAL-001 — Integration and acceptance scope approval
+
+### Original prompt
+
+```text
+# P9-APPROVAL-001 — Integration and Acceptance Scope Approval
+
+The student has reviewed P9-ASSESSMENT-001 and approves proceeding directly to integration and acceptance testing.
+
+
+
+The following decisions are approved:
+
+
+
+P9-D1: Retain the existing hybrid architecture without introducing additional services, dependencies or database migrations.
+
+
+
+P9-D2: Do not modify application functionality unless acceptance testing establishes a genuine deficiency. Any proposed correction requires separate student approval.
+
+
+
+P9-D3: Prioritize acceptance testing of confirmed crew duty intervals, proposed intervals following flight delays, revised eligibility and authorized reconciliation. Preserve confirmed duty history. Do not automatically rewrite confirmed duty intervals.
+
+
+
+P9-D4: Use a fresh, isolated demonstration environment under var/phase9-demo-01. Preserve all previous student study databases.
+
+
+
+P9-D5: Reconcile submission documentation, requirements coverage and architecture diagrams with the verified implementation. Clearly distinguish locally implemented components from conceptual production deployment components.
+
+
+
+P9-D6: Include a simple, measurable non-functional acceptance test using the existing local environment. Do not claim production scalability or availability based on local measurements.
+
+## Independent student verification checkpoints
+
+1. Assessment and scope approval.
+2. Baseline regression testing.
+3. Fresh demonstration environment and initial data verification.
+4. Automated crew scheduling acceptance.
+5. Flight operations and delayed crew duty interval acceptance.
+6. Gate Agent and legacy integration acceptance.
+7. Event delivery and historical reporting acceptance.
+8. Negative testing and operational recovery.
+9. Non-functional acceptance and demonstration rehearsal.
+10. Final documentation and GitHub synchronization.
+
+The student will independently execute and verify these checkpoints with ChatGPT guidance.
+
+
+
+Do not execute acceptance tests on the student's behalf at this stage.
+
+## Required preparation
+
+Provide the following:
+
+- A concise academic deliverable checklist grounded in the original final assignment handout, including exact required submission artifacts and any stated grading or demonstration criteria.
+- A summary of the original requirement wording and acceptance criteria for SC-126913, SC-145542 and SC-145753.
+- The exact seeded flight and crew duty intervals relevant to the delayed assignment acceptance scenario.
+- A recommended flight delay and crew selection that will demonstrate a meaningful change in eligibility, based on actual seeded data and existing scheduling rules.
+- The expected distinction between confirmed and proposed duty intervals in the current implementation.
+- A simple local non-functional test, including the proposed metric, measurement procedure and justification for its acceptance criterion.
+- A list of documentation and diagram inconsistencies that must be addressed before final submission.
+
+Identify exact source files and relevant sections supporting these findings.
+
+
+
+Do not invent grading criteria, performance thresholds or stakeholder requirements. Where a threshold is not specified, identify it as a proposed student-defined acceptance criterion requiring approval.
+
+
+
+Record this prompt verbatim and document the approved Phase 9 decisions in the AI development log.
+
+
+
+Do not modify application source code, tests, schemas, dependencies, runtime databases, credentials or diagrams.
+
+
+
+Do not create a Git commit or push to GitHub.
+
+
+
+Return the requested preparation information and wait for the student to begin independent baseline verification.
+```
+
+### Approved decisions and checkpoint state
+
+P9-D1 retains the existing locally simulated hybrid architecture, services, dependencies and schemas. P9-D2 requires a demonstrated deficiency and separate student approval before changing application behavior. P9-D3 prioritizes the distinction between confirmed and proposed duty, eligibility after delay, authorized reconciliation and preserved history. P9-D4 uses the new isolated var/phase9-demo-01 study and preserves previous datasets. P9-D5 approves later reconciliation of submission documentation and diagrams with verified local and conceptual deployment boundaries. P9-D6 approves proposing a measurable local non-functional check without production claims. Checkpoint 1 is complete on owner approval. Checkpoints 2–10 await student execution and verification. The latency threshold below is a proposal awaiting separate acceptance of the criterion.
+
+### Final handout checklist
+
+Source: Downloads/ECE412-Final Group Assignment.pdf, Parts 1–12 (pp. 1–8) and Final Demonstration, Final Submission and Evaluation (p. 9). Group submission: Final Portfolio PDF, application/source code, instructions for running the application, important editable diagrams, product/sprint backlog, timeline, budget, and AI Development Declaration. Each student separately submits Peer Evaluation. Keep a backup in Teams. The portfolio includes selective revised Assignment 1–3 artifacts and actual instructor feedback/improvements, implementation traceability, approximately 8–12 significant prompts and 3–5 meaningful process screenshots, functional/non-functional/acceptance evidence, at least three genuine AI-output problems and corrections, lessons learned, and staffing/budget. The handout suggests 12–15 meaningful backlog items and assumes three-week sprints. Use $100/hour for development and testing labor, 30% overhead, and estimated tools/cloud/test/hardware costs as applicable.
+
+The demo includes login, two roles, one complete workflow, database interaction, security/authorization, error handling, traceability, and one AI-generated problem and correction. Any teammate may be asked to explain any part. Grading: working application 25%; requirements/architecture/database alignment 15%; prompt engineering/AI evaluation 15%; testing/security/error handling 15%; backlog/sprint/timeline/budget 15%; final portfolio and feedback 10%; professionalism/demo 5%. Part 6 calls for successful login, invalid or unauthorized login, the main workflow, invalid input, a database transaction, authorization restriction, an error/failure condition, and one important non-functional requirement.
+
+### Original workflow wording and verification basis
+
+| Requirement | Assignment 2 wording and use cases | Assignment 3 §9 verification basis |
+| --- | --- | --- |
+| SC-126913 | The system shall provide real-time flight status updates. §§1.2.1–1.2.3 cover viewing, updating and receiving alerts. Assignment 1 expressly specifies passenger updates. | Test that delay and gate changes appear correctly. Delay propagation is within the pilot. Dynamic gate reassignment remains outside current coverage. |
+| SC-145542 | The system shall automate crew scheduling and provide current schedule and crew availability. §§2.2.1–2.2.3 cover automation, scheduling issue reporting and rest warnings. | Test that crew assignments are saved correctly. Separate SC-145221 addresses rest-conflict alerts. P9-D3 adds an approved acceptance focus, with no new stakeholder timing formula. |
+| SC-145753 | The system shall allow Gate agent visibility to operations. §§3.2.1–3.2.3 cover Operations, Seats and Connecting Flight. | Verify staff can view flight information, available seats and connections. The prototype implements those reads. Fulfillment branches remain deferred. |
+
+Assignment 2 does not give a numbered acceptance checklist or latency SLA. Sources: Downloads/SkyNet_Assignment2_SkyConnect.pdf §§1–3, SkyNet_Assignment3_SkyConnect.pdf §9 and SkyNet_SmartFlightOps_Assignment.pdf functional requirements.
+
+### Seeded delayed-duty scenario
+
+Use December 10, 2026 UTC. SC245 MIA–ATL is scheduled 14:30–16:25. Its unmodified proposal is 13:30–16:45. The sole seeded active record, demo-assignment-c01 for Rowan in demo-245-captain, stores exactly 13:30–16:45. SC371 MIA–SJU is scheduled 15:10–17:45 with proposed duty 14:10–18:05 and no seeded active assignments. Leave SC371 unassigned during the comparison. Rowan has a base duty block on Dec 9 14:00–20:00 and an optional fixture duty block Dec 10 06:00–08:00 UTC. Rowan, Linden and Aspen are available 12:00–21:00 UTC. Supplemental Cedar and Vale are qualified captains, available 12:00–21:00 with no seeded conflicting duty. Supplemental Oak has a 04:00–14:10 duty block and Birch's availability ends at 14:30. Include the supplemental crew fixture via the existing crew_demo entry point. Default prototype rules are 10 hours rest and 12 hours maximum continuous duty; record actual configuration for the study.
+
+In checkpoint 4, record Vale (demo-c12) as eligible on SC245 without assigning Vale. An auto run can fill open positions and flag Rowan's 5-hour-30-minute rest gap while preserving the confirmed row. In checkpoint 5, submit an authorized delayed estimate 2026-12-10T19:00:00Z. Fixed scheduled duration 1 hour 55 minutes, one hour report buffer and 20 minutes after arrival give a proposed duty of 18:00–21:15 UTC. Vale now fails availability by 15 minutes. Rowan's stored duty stays 13:30–16:45; his warning is calculated from that stored period. Save the pre-delay and refreshed scheduling revisions. An old revision should return 409; a fresh revision attempting Vale at 19:00 should also return 409, for eligibility. Neither should add an assignment, crew audit or crew outbox event. A rejected fresh command can retain its rejection receipt.
+
+Revise the delayed estimate to 2026-12-10T18:30:00Z. That is still later than the scheduled departure and changes the previous delay estimate. Proposal is now 17:30–20:45. Vale is eligible again if no other assignment was introduced. Refresh the board and use a new request UUID/current revision to approve a manual reassignment with a fictional reason. Expect one active Vale row on the new interval, the unchanged old Rowan interval on an inactive row, and one assignment-change audit/outbox pair. Record counts before/after each action so flight-side events are excluded from the crew mutation count. Compare API board duty with each slot's stored starts_at_utc/ends_at_utc. Crew browser shows Rowan's stored interval before removal and the Rowan demo account should no longer show that assignment afterward. Do not infer that the desktop shows both interval fields in its main slot table. Issue review is a separate action that records administrative state.
+
+Source anchors: skyconnect/data/seed.py:27, :61, :77; skyconnect/data/crew_demo.py:12, :28, :36; skyconnect/data/crew_scheduling.py:52, :75, :107, :113, :197, :241; skyconnect/data/crew_rules.py:33; skyconnect/data/sql/operational_v3.sql:5; skyconnect/private_api/crew_scheduling.py:67, :84; skyconnect/desktop/crew.py:165; skyconnect/config.py:13. These are source-derived expectations. No tests or study operations were executed.
+
+### Proposed local non-functional criterion
+
+Measure Passenger board propagation in a foreground, connected browser with a successful authorized SC245 status or estimate update, private API and public edge available, and verified default refresh of five seconds. Use the same screen recording or monotonic stopwatch for the Operations confirmation and first automatic Passenger display of the matching status or estimate. If the display already matches when confirmation appears, record zero for the confirmation-to-display metric. Use three distinct valid updates in the isolated study, without manual refresh, record each duration, browser poll interval and intervention, and report the median and maximum. Proposed student-defined pass criterion, subject to approval: all three matching displays by 10 seconds, two configured polling intervals at five seconds, allowing one normal poll and one interval of local execution margin. This checks local user-visible propagation for SC-126913. The source defines polling behavior and the original requirement defines no time threshold. It does not assess notification or historical ETL latency, throughput or production availability. Source: skyconnect/config.py:13 and skyconnect/web/assets/workspace.js:13, :222–226, plus skyconnect/desktop/__main__.py around status confirmation.
+
+### Reconciliation list for the later documentation checkpoint
+
+Correct current-state summary rows in PROJECT_PROGRESS.md that leave Phase 7 or Phase 8 pending after the owner's synchronized baseline statement, distinguish Phase 9 approval from student test execution, and replace old Phase 0 notes that still request definitions recovered from Assignment 1. In REQUIREMENTS_TRACEABILITY.md separate historical phase entries from current acceptance, correct SC-126371 to seeded visibility with dynamic changes deferred, update SC-145932 and Phase 8 verification closure, and distinguish verified local recovery/security from production requirements. Preserve original wording. In ARCHITECTURE_DECISIONS.md and the editable diagrams distinguish earlier synchronous or broker/push proposals from the implemented commit/outbox/dispatcher and HTTP polling. Annotate public edge, private API/workers and legacy simulator as local process boundaries. Distinguish actual services from diagram elements such as PaaS autoscaling, load balancing, production gateway controls and geographic redundancy. Depict the three independently owned SQLite files, actual API paths and separate history ETL, including the prohibition on direct private API access to legacy data. Use one current README start/reset path with matching PowerShell variables. Link actual feedback and acknowledged gaps in the portfolio rather than inventing them. Compare against Downloads/SkyConnect_System_Architecture.drawio and the cloud/system PDFs, the Assignment 3 decision log, and repository architecture/traceability/progress records.
+
+### Outcome
+
+Only AI_DEVELOPMENT_LOG.md was updated. The approved prompt is preserved verbatim. The scenario and threshold are prepared for student testing. No application tests, seed commands, schema or runtime changes, implementation, commit, or push occurred. No corrective owner prompt was received. Wait for the student to begin checkpoint 2.
+
+## P9-CORRECTION-001 — Revised crew duty eligibility warnings
+
+### Original prompt
+
+```text
+# P9-CORRECTION-001 — Revised Crew Duty Eligibility Warnings
+
+The student has independently completed Phase 9 checkpoints 1–4. During checkpoint 5, a functional gap was identified in the interaction between flight status updates and confirmed crew scheduling.
+
+The student approves the following focused correction.
+
+## 1. Verified baseline
+
+Current committed baseline: `432f59b`.
+
+The working copy contains approved Phase 9 assessment and approval documentation in AI_DEVELOPMENT_LOG.md. Preserve these existing changes.
+
+Independent regression results:
+
+- 101 Python tests passed in 64.00 seconds.
+- 4 JavaScript tests passed in 170.5905 milliseconds.
+- Operational schema v5.
+- Historical schema v2.
+- Legacy schema v1.
+
+The student demonstration environment is `var/phase9-demo-01`.
+
+Do not modify, reset, migrate or reseed this environment.
+
+## 2. Independently observed functional gap
+
+Observation P9-OBS-002 concerns the distinction between confirmed crew duty intervals and revised proposed intervals following a flight delay.
+
+The student independently performed the following sequence:
+
+1. Automatically scheduled SC245.
+2. Confirmed Rowan was retained and Linden and Aspen were assigned.
+3. Observed Rowan's rest violation.
+4. Replaced Rowan with eligible Captain Vale.
+5. Resolved the scheduling issue after correcting the underlying conflict.
+6. Delayed SC245 from 14:30 UTC to 19:30 UTC on December 10, 2026.
+7. Refreshed the Operations crew scheduling board.
+
+The board continued to display fully staffed, 3/3 slots, with no confirmed assignment warnings.
+
+However, selecting Captain Vale in the candidate table displayed Rejected with the following reason:
+
+"Availability does not cover the entire duty interval."
+
+This establishes that revised candidate eligibility is evaluated correctly, but the conflict is not sufficiently communicated against the existing confirmed assignment.
+
+## 3. Verified demonstration data
+
+Flight SC245:
+
+- Scheduled departure: 2026-12-10T14:30:00Z.
+- Scheduled arrival: 2026-12-10T16:25:00Z.
+- Estimated departure: 2026-12-10T19:30:00Z.
+- Flight status: delayed.
+- Flight version: 2.
+- Scheduling revision: 6.
+
+Confirmed active crew:
+
+- Captain Vale, demo-c12.
+- First Officer Linden, demo-c02.
+- Cabin Crew Aspen, demo-c03.
+
+All three confirmed duty intervals remain 13:30–16:45 UTC.
+
+All three availability windows are 12:00–21:00 UTC.
+
+The existing proposed_interval function calculates the revised duty interval as 18:30–21:45 UTC.
+
+The revised duty interval exceeds each assigned crew member's availability by 45 minutes.
+
+Vale's revised rejection was directly observed in the interface. Linden and Aspen's revised conflicts are supported by the seeded availability and scheduling logic but still require independent interface verification.
+
+Database evidence after the delay:
+
+- Four total assignment records.
+- Three active assignments.
+- Original Rowan assignment preserved as inactive.
+- One resolved scheduling issue.
+- Six crew scheduling audit records.
+- Six crew outbox events.
+- One flight status audit record.
+- One flight outbox event.
+
+No crew assignment or crew audit mutation occurred as a result of the flight delay.
+
+## 4. Scheduling revision concern already resolved
+
+Observation P9-OBS-003 has been resolved through independent database verification.
+
+The existing flight_scheduling_revision database trigger increments the scheduling revision when the flight version changes.
+
+The student confirmed that the flight version increased from 1 to 2 and the scheduling revision increased from 5 to 6.
+
+Do not modify this trigger or introduce another revision mechanism.
+
+An actual stale scheduling request will be independently tested later during acceptance testing.
+
+## 5. Required correction
+
+Reuse the existing scheduling eligibility logic to evaluate confirmed crew members against the current proposed duty interval.
+
+Keep the distinction between:
+
+- Original confirmed duty interval.
+- Current proposed duty interval.
+- Existing confirmed duty policy warnings.
+- Revised scheduling eligibility conflicts.
+
+Do not replace the original confirmed interval with the proposed interval.
+
+Do not duplicate the scheduling rules or create a separate eligibility engine.
+
+The revised warning should identify when a confirmed crew member is no longer eligible for the proposed duty interval and requires Operations review.
+
+Preserve existing confirmed duty warnings and their current behavior.
+
+Avoid duplicate or misleading warnings.
+
+The correction must also work when the revised interval creates a rest, overlap, continuous duty or other existing eligibility conflict, rather than hardcoding the demonstrated availability scenario.
+
+## 6. Operations interface
+
+Update the existing Operations crew scheduling window so that:
+
+- Confirmed crew members with revised eligibility conflicts have visible warnings.
+- Staffing completeness remains accurately represented as the number of assigned positions.
+- Fully staffed is not presented as equivalent to scheduling eligibility.
+- A concise, prominent review-required message appears when confirmed assignments conflict with the proposed schedule.
+- Confirmed and proposed duty intervals can be clearly distinguished.
+- The relevant conflict can be understood without manually inspecting every candidate.
+
+Keep the interface simple and consistent with the existing desktop application.
+
+Do not redesign unrelated screens.
+
+## 7. Private crew interface
+
+Expose relevant revised scheduling conflicts to the affected crew member through the existing authorized crew view.
+
+Preserve role-based access controls.
+
+Do not expose another crew member's private eligibility information, duty history or scheduling warnings.
+
+Do not expose these private warnings through the Passenger interface or unrelated public endpoints.
+
+## 8. Dynamic warning approach
+
+Implement the revised scheduling warnings as dynamically calculated information using existing operational records.
+
+Do not introduce:
+
+- New database tables.
+- New database migrations.
+- New persistent scheduling issue types.
+- New event types.
+- New background workers.
+- New dependencies.
+- Automatic crew reassignment.
+- Automatic rewriting of confirmed duty intervals.
+
+Reading or refreshing a scheduling board must not create audit records, outbox events, scheduling issues or assignment mutations.
+
+Warnings should clear when the relevant revised eligibility conflict no longer exists.
+
+Preserve existing scheduling issue lifecycle behavior.
+
+## 9. Regression and focused testing
+
+Add focused automated tests using disposable test fixtures.
+
+Verify that:
+
+1. An initially eligible confirmed crew assignment remains valid under its original schedule.
+2. A flight delay changes the proposed duty interval.
+3. A confirmed crew member becomes ineligible against the revised interval.
+4. Operations receives a clear revised scheduling warning.
+5. The affected crew member receives only their authorized warning information.
+6. The original confirmed assignment interval remains unchanged.
+7. Staffing counts remain accurate.
+8. Existing confirmed duty warnings remain functional.
+9. Refreshing the board does not mutate operational records.
+10. Ineligible manual assignments remain rejected.
+11. Returning to a compatible schedule clears the revised conflict.
+12. Existing scheduling revision protection remains intact.
+13. At least one additional existing eligibility rule beyond availability is covered by a focused revised-interval test.
+
+Run the complete existing Python and JavaScript regression suites.
+
+Do not remove, weaken or skip existing assertions to achieve passing results.
+
+Report actual test counts, execution times, failures and corrective actions.
+
+## 10. Architectural restrictions
+
+Maintain the existing client-server, event-driven and API-based integration architecture.
+
+Maintain the existing hybrid cloud deployment concept.
+
+Preserve all existing database schema versions.
+
+Do not modify unrelated flight operations, legacy integration, event delivery, historical reporting, security or recovery functionality.
+
+Do not introduce production-scale infrastructure.
+
+If the correction cannot be implemented within this scope, stop and request student approval.
+
+## 11. Documentation
+
+Record this prompt verbatim as P9-CORRECTION-001 in AI_DEVELOPMENT_LOG.md.
+
+Update the existing project records and README where applicable.
+
+Document:
+
+- The independently observed functional gap.
+- The student's actual demonstration evidence.
+- The approved correction and architectural reasoning.
+- Modified files and implementation details.
+- Automated test results.
+- Remaining limitations.
+- The distinction between Codex testing and pending independent student verification.
+
+Preserve P9-OBS-001 as an existing desktop readability limitation.
+
+Record P9-OBS-002 as corrected by implementation but awaiting independent student verification.
+
+Record P9-OBS-003 as resolved through verification of the existing database trigger.
+
+Retain SC-145542 coverage classifications consistent with the actual prototype scope.
+
+Do not claim that the entire stakeholder requirement or real aviation regulatory compliance has been satisfied.
+
+## 12. Git and completion
+
+Create local Git commits consistent with the existing project development process.
+
+Use an implementation commit message such as:
+
+Phase 9: Correct revised crew duty eligibility warnings
+
+Record the implementation commit and pending student verification status in the project documentation.
+
+Do not push to GitHub.
+
+Do not begin Checkpoint 6 or Phase 10.
+
+Return:
+
+1. Root cause.
+2. Implemented correction.
+3. Modified files.
+4. Architecture impact.
+5. Focused test results.
+6. Full regression results.
+7. Exact independent student verification instructions.
+8. Remaining limitations.
+9. Commit hashes and Git status.
+
+Wait for independent student verification before declaring Checkpoint 5 complete.
+```
+
+
+### Student evidence, root cause and approved approach
+
+The student confirmed checkpoints 1–4 and a baseline of 101 Python passes in 64.00 seconds and four JavaScript passes in 170.5905 ms. At checkpoint 5 SC245 retained three active crew (Vale, Linden and Aspen) and the inactive Rowan record. The student reported flight version 2, scheduling revision 6, one resolved issue, six crew audits and outbox events, and one flight audit and outbox event. Confirmed duty stayed 13:30–16:45 UTC. The 19:30 UTC estimate moved proposed duty to 18:30–21:45, beyond the 21:00 availability cutoff. The student directly observed Vale's candidate rejection. The other two live warnings await independent verification.
+
+Confirmed warnings used stored duty and revised reasons were only in the candidate list. The correction exposes separate read-time warnings. Operations gets per-slot reasons, a wrapped summary and both intervals. Crew receives reasons and proposed duty for owned slots. Existing authorization and issue lifecycle remain in force. The trigger already advanced revision 5 to 6 and was untouched. The student study was left intact. SC-145542 remains partial.
+
+Changed the crew scheduling data projection, Tk scheduling window, Crew browser script, focused Python and JavaScript tests, README and all five project records. The Phase 9 assessment and approval were preserved. Diff review caught an incomplete candidate query edit where the filter parameter had been added without changing the SQL. The filter was corrected before the final run. No corrective owner prompt was received.
+
+
+### Executed checks and outcome
+
+The initial focused Python run passed 2 in 2.63 seconds. The final focused rerun passed 2, with 14 deselected, in 2.56 seconds. The full strict Python suite passed 103 in 53.00 seconds. The full JavaScript suite passed 5 in 184.2771 milliseconds. There were no failures in those runs. The Crew rendering test uses a simulated DOM. The tested API scope includes the student's three affected identities through disposable role mappings. Existing live Crew verification is pending and P9-OBS-001 remains a readability limitation. See TESTING_LOG.md and the README checkpoint 5 procedure. Checkpoint 6 and Phase 10 were not started.

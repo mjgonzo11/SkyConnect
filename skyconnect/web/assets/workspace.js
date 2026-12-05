@@ -242,13 +242,22 @@ function renderCrew(payload) {
   }
   items("#crew-availability", payload.availability.map((window) =>
     `Available ${formatTime(window.starts_at_utc)} to ${formatTime(window.ends_at_utc)}`), "No availability recorded.");
+  const revisedWarnings = payload.revised_warnings || [];
   const warnings = payload.warnings.map((warning) => {
     const row = crewAssignments.get(warning.slot_id);
-    return `${row?.flight_number || warning.slot_id}: ${warning.detail}`;
+    const alsoRevised = revisedWarnings.some((entry) =>
+      entry.slot_id === warning.slot_id && entry.reasons.includes(warning.detail));
+    return `${row?.flight_number || warning.slot_id}: ${alsoRevised ? "Confirmed and proposed duty: " : ""}${warning.detail}`;
+  });
+  const revised = revisedWarnings.map((warning) => {
+    const row = crewAssignments.get(warning.slot_id);
+    const reasons = warning.reasons.filter((reason) => !payload.warnings.some((confirmed) =>
+      confirmed.slot_id === warning.slot_id && confirmed.detail === reason));
+    return `${row?.flight_number || warning.slot_id}: Operations review required for proposed duty ${warning.duty.map(formatTime).join(" to ")}. ${reasons.join(" ")}`.trim();
   });
   const issues = payload.issues.map((issue) =>
     `${text(issue.state)} · ${issue.detail}${issue.review_note ? ` (${issue.review_note})` : ""}`);
-  items("#crew-issues", [...warnings, ...issues], "No scheduling issues or rest warnings.");
+  items("#crew-issues", [...revised, ...warnings, ...issues], "No scheduling issues or rest warnings.");
 }
 
 crewReport.addEventListener("submit", async (event) => {

@@ -87,3 +87,12 @@ The proposal below predates the approved P3-FLIGHT-STATUS-001 boundary. The appr
 P8-IMPLEMENT-001 approved P8-D1 through P8-D4. Browser sign-out and API response handling, local diagnostics, a reviewable in-memory crew draft, and the disposable restore drill are implemented. Codex verification passed 101 strict Python tests and four Node browser-script tests, and exercised the real Tk Operations window against a loopback API. Operational v5, historical v2 and legacy v1 are unchanged. See TESTING_LOG.md for fault injection and the verified recovery results. P8-STUDENT-VERIFY-001 completed independent functional verification. Phase 9 requires owner approval.
 
 Phase 8 implementation commit: 883778143190feec200294b1ce41b79bdca14666. Student documentation review and GitHub synchronization remain pending.
+
+
+## Phase 9 correction status
+
+The student confirmed checkpoints 1–4 and identified P9-OBS-002 in checkpoint 5. P9-CORRECTION-001 authorizes the focused correction. Checkpoint 5 awaits independent student verification. Checkpoint 6 has not started.
+
+- P9-OBS-001 remains a desktop readability limitation. The proposed-duty reasons now wrap above the slot table.
+- P9-OBS-002 was corrected by implementation. Independent confirmation of all three slot warnings and affected Crew views is pending.
+- P9-OBS-003 was resolved through student verification that the flight scheduling revision trigger advanced the revision from 5 to 6. A live stale request remains a separate acceptance check.

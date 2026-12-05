@@ -91,3 +91,8 @@ See TESTING_LOG.md for Codex execution and the independent student verification 
 ### Phase 8 independent evidence
 
 P8-STUDENT-VERIFY-001 independently verified the approved local P8-D1 through P8-D4 scope. SC-145454 and SC-145547 remain partial. Live evidence covers stale reads, draft discard and session invalidation without an offline write. Student-run automation covers preserved-session reconciliation, version conflict and idempotent audited submission. SC-145112 and SC-145476 remain partial. Student-run fixture recovery and live workflow smoke tests passed, and the paper fallback awaits rehearsal. SC-133937 remains partial with verified local sign-out and HTTP controls and deferred privacy preferences. SC-133114 remains deferred and unsatisfied. SC-133254, SC-133555, SC-133255 and SC-161447 remain deployment limitations. See TESTING_LOG.md for the evidence and ARCHITECTURE_DECISIONS.md for all student observations. Nine verification checkpoints are complete and final documentation review and synchronization remain pending.
+
+
+### Phase 9 revised duty correction
+
+SC-145542 remains partial. SC-145221 retains fictional local warning coverage. P9-CORRECTION-001 extends the read projections with proposed-duty eligibility conflicts. Confirmed intervals, staffing counts, issue lifecycle, and the existing revisioned assignment path are preserved. Codex tests use disposable fixtures. Independent verification of P9-OBS-002 is pending. Regulatory compliance remains outside verified scope.

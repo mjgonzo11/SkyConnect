@@ -44,6 +44,8 @@ class CrewWindow:
         self.draft_status = tk.StringVar(self.window)
         self.feedback = tk.StringVar(self.window, "Select a Miami flight.")
         self.staffing = tk.StringVar(self.window)
+        self.proposed_duty = tk.StringVar(self.window)
+        self.revised_review = tk.StringVar(self.window)
         self.flights = {f"{row['flight_number']} · {row['status']}": row["id"] for row in owner.flights}
         wrapper = ttk.Frame(self.window, padding=16)
         wrapper.pack(fill="both", expand=True)
@@ -58,8 +60,13 @@ class CrewWindow:
         ttk.Button(controls, text="Auto schedule", command=self.auto).pack(side="left")
         ttk.Label(wrapper, textvariable=self.draft_status, wraplength=820).pack(anchor="w")
         ttk.Label(wrapper, textvariable=self.staffing).pack(anchor="w")
+        ttk.Label(wrapper, textvariable=self.proposed_duty).pack(anchor="w")
+        ttk.Label(wrapper, textvariable=self.revised_review, foreground="#8b3712",
+                  wraplength=780, justify="left").pack(anchor="w")
         ttk.Label(wrapper, textvariable=self.feedback, wraplength=820).pack(anchor="w", pady=(0, 6))
-        self.slots = self.table(wrapper, ("Slot", "Qualification", "Confirmed crew", "Warnings"), 4)
+        self.slots = self.table(wrapper, ("Slot", "Qualification", "Confirmed crew", "Confirmed duty (UTC)", "Warnings"), 4)
+        for column, width in zip(self.slots["columns"], (115, 105, 155, 165, 230), strict=True):
+            self.slots.column(column, width=width)
         self.slots.bind("<<TreeviewSelect>>", lambda _event: self.show_candidates())
         tabs = ttk.Notebook(wrapper)
         tabs.pack(fill="both", expand=True, pady=(8, 0))
@@ -157,6 +164,8 @@ class CrewWindow:
         if self.board and self.board["flight_id"] != self.flights[self.flight.get()]:
             self.board = None
             self.staffing.set("")
+            self.proposed_duty.set("")
+            self.revised_review.set("")
             for table in (self.slots, self.candidates, self.issues):
                 table.delete(*table.get_children())
             self.detail.set("")
@@ -166,12 +175,29 @@ class CrewWindow:
         self.board = board
         self.staffing.set(f"{board['flight_number']} · {board['staffing']} · {board['filled']}/{len(board['slots'])} slots"
                           + ("" if board["eligible"] else " · Flight is closed to scheduling"))
+        self.proposed_duty.set(f"Proposed duty (UTC): {' to '.join(board['duty'])}")
+        review = {}
+        for slot in board["slots"]:
+            for reason in slot["revised_conflicts"]:
+                review.setdefault(reason, []).append(slot["display_name"])
+        self.revised_review.set(
+            "Review required for proposed duty: " + " ".join(
+                f"{', '.join(names)}: {reason}" for reason, names in review.items()
+            ) if review else ""
+        )
         self.slots.delete(*self.slots.get_children())
         self.issues.delete(*self.issues.get_children())
         for slot in board["slots"]:
             label = f"{slot['crew_role'].replace('_', ' ')} {slot['slot_number']}"
+            duty = (" to ".join(value[5:16].replace("T", " ") for value in
+                                (slot["starts_at_utc"], slot["ends_at_utc"]))
+                    if slot["assignment_id"] else "—")
+            warnings = [("Confirmed and proposed: " if reason in slot["revised_conflicts"] else
+                         "Confirmed: ") + reason for reason in slot["warnings"]]
+            if slot["revised_conflicts"]:
+                warnings.insert(0, "Proposed duty: review required.")
             self.slots.insert("", "end", iid=slot["id"], values=(
-                label, slot["qualification_code"], slot["display_name"] or "Unfilled", " ".join(slot["warnings"]),
+                label, slot["qualification_code"], slot["display_name"] or "Unfilled", duty, " ".join(warnings),
             ))
         for issue in board["issues"]:
             self.issues.insert("", "end", iid=issue["id"], values=(

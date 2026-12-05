@@ -72,13 +72,14 @@ class CrewScheduling:
             (crew_id, crew_id, exclude_slot),
         )]
 
-    def candidates(self, db, slot, proposal):
+    def candidates(self, db, slot, proposal, *, only_crew_id=None):
         people = db.execute(
             """SELECT c.id, c.display_name, c.active, EXISTS (
                    SELECT 1 FROM crew_qualifications q WHERE q.crew_id = c.id AND q.qualification_code = ?
                ) AS qualified FROM crew_members c
-               WHERE c.home_airport_code = 'MIA' AND c.crew_role = ? ORDER BY c.id""",
-            (slot["qualification_code"], slot["crew_role"]),
+               WHERE c.home_airport_code = 'MIA' AND c.crew_role = ? AND (? IS NULL OR c.id = ?)
+               ORDER BY c.id""",
+            (slot["qualification_code"], slot["crew_role"], only_crew_id, only_crew_id),
         )
         candidates = []
         for person in people:
@@ -110,14 +111,27 @@ class CrewScheduling:
         history = self.history(db, slot["crew_id"], slot["id"])
         return policy_problems(interval(slot), history, self.rest, self.duty)
 
+    @staticmethod
+    def revised_conflicts(slot, proposal, candidates):
+        if not slot["assignment_id"] or interval(slot) == proposal:
+            return []
+        return next(
+            (candidate["reasons"] for candidate in candidates if candidate["id"] == slot["crew_id"]),
+            ["Crew member is outside the eligible scheduling pool."],
+        )
+
     def board(self, db, flight_id):
         flight = self.flight(db, flight_id)
         proposal = self.proposed_interval(flight)
-        slots = [{
-            **dict(slot),
-            "candidates": self.candidates(db, slot, proposal),
-            "warnings": [DETAILS[flag] for flag in self.warnings(db, slot)],
-        } for slot in self.slots(db, flight_id)]
+        slots = []
+        for slot in self.slots(db, flight_id):
+            candidates = self.candidates(db, slot, proposal)
+            slots.append({
+                **dict(slot),
+                "candidates": candidates,
+                "warnings": [DETAILS[flag] for flag in self.warnings(db, slot)],
+                "revised_conflicts": self.revised_conflicts(slot, proposal, candidates),
+            })
         count = sum(slot["assignment_id"] is not None for slot in slots)
         return {
             "flight_id": flight_id, "flight_number": flight["flight_number"], "status": flight["status"],
@@ -133,15 +147,32 @@ class CrewScheduling:
 
     def crew_view(self, db, crew_id):
         assigned_slots = db.execute(
-            """SELECT s.id, s.flight_id, a.id AS assignment_id, a.crew_id, a.starts_at_utc, a.ends_at_utc
+            """SELECT s.*, a.id AS assignment_id, a.crew_id, a.starts_at_utc, a.ends_at_utc,
+                      (f.origin_code = 'MIA' OR f.destination_code = 'MIA') AS miami
                FROM crew_assignments a JOIN crew_slots s ON s.id = a.slot_id
+               JOIN flights f ON f.id = s.flight_id
                WHERE a.active = 1 AND a.crew_id = ?""", (crew_id,),
         ).fetchall()
         warnings = [{
             "slot_id": slot["id"], "detail": DETAILS[flag],
         } for slot in assigned_slots for flag in self.warnings(db, slot)]
+        revised_warnings = []
+        for slot in assigned_slots:
+            if not slot["miami"]:
+                continue
+            proposal = self.proposed_interval(self.flight(db, slot["flight_id"]))
+            if interval(slot) == proposal:
+                continue
+            candidates = self.candidates(db, slot, proposal, only_crew_id=crew_id)
+            reasons = self.revised_conflicts(slot, proposal, candidates)
+            if reasons:
+                revised_warnings.append({
+                    "slot_id": slot["id"], "duty": [utc_text(moment) for moment in proposal],
+                    "reasons": reasons,
+                })
         return {
             "availability": self.availability(db, crew_id), "warnings": warnings,
+            "revised_warnings": revised_warnings,
             "issues": [dict(row) for row in db.execute(
                 """SELECT id, slot_id, kind, detail, state, review_note
                    FROM crew_scheduling_issues WHERE crew_id = ? ORDER BY opened_at_utc, id""",

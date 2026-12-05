@@ -369,3 +369,104 @@ async def test_reviewed_offline_draft_uses_revision_and_exact_receipt(setup, mon
         assert (await http.post(SC245 + path, json=approved)).json()["duplicate"] is True
         after = counts(settings)
         assert after[1:3] == tuple(value + 1 for value in with_change[1:3])
+
+
+@pytest.mark.anyio
+async def test_delayed_duty_warns_all_confirmed_slots_without_changing_them(setup, monkeypatch):
+    from skyconnect.private_api.auth import DEMO_USERS
+
+    settings, passwords = setup
+    expected_crew = ["demo-c12", "demo-c02", "demo-c03"]
+    async with client(settings) as ops, client(settings) as crew:
+        await login(ops, passwords)
+        scheduled = (await ops.post(SC245 + "/schedule", json=command())).json()["board"]
+        captain = scheduled["slots"][0]
+        assert captain["warnings"] and not captain["revised_conflicts"]
+        assigned = await ops.post(SC245 + "/assignments", json=command(
+            scheduled["revision"], slot_id=captain["id"], crew_id="demo-c12", reason="Resolve rest conflict",
+        ))
+        assert assigned.status_code == 200
+        before = assigned.json()["board"]
+        assert before["filled"] == 3
+        assert [slot["crew_id"] for slot in before["slots"]] == expected_crew
+        assert all(not slot["warnings"] and not slot["revised_conflicts"] for slot in before["slots"])
+
+        def delay(version, estimate):
+            return ops.patch("/api/v1/ops/flights/demo-245/status", json={
+                "request_id": str(uuid4()), "expected_version": version, "status": "delayed",
+                "estimated_departure_utc": estimate, "reason": "Fictional duty acceptance",
+            })
+
+        baseline = counts(settings)
+        assert (await delay(1, "2026-12-10T19:30:00Z")).status_code == 200
+        revised = (await ops.get(SC245)).json()
+        assert revised["revision"] == before["revision"] + 1
+        assert revised["duty"] == ["2026-12-10T18:30:00.000000Z", "2026-12-10T21:45:00.000000Z"]
+        assert revised["duty"] != before["duty"]
+        assert revised["filled"] == 3 and revised["staffing"] == "fully staffed"
+        availability_warning = "Availability does not cover the entire duty interval."
+        for old, new in zip(before["slots"], revised["slots"], strict=True):
+            for field in ("assignment_id", "crew_id", "starts_at_utc", "ends_at_utc"):
+                assert old[field] == new[field]
+            assert new["warnings"] == []
+            assert new["revised_conflicts"] == [availability_warning]
+            assert not rows(new)[new["crew_id"]]["eligible"]
+
+        await login(crew, passwords, "crew.demo")
+        assert (await crew.get(CREW)).json()["revised_warnings"] == []
+        for slot in revised["slots"]:
+            monkeypatch.setitem(DEMO_USERS, "crew.demo", ("crew", slot["crew_id"]))
+            await login(crew, passwords, "crew.demo")
+            own = (await crew.get(CREW)).json()
+            assert own["revised_warnings"] == [{
+                "slot_id": slot["id"], "duty": revised["duty"], "reasons": [availability_warning],
+            }]
+            assert "candidates" not in own["revised_warnings"][0]
+            assert (await crew.get(SC245)).status_code == 403
+        assert "revised_conflicts" not in (await ops.get("/api/v1/public/flights")).text
+        assert "revised_warnings" not in (await ops.get("/api/v1/public/flights")).text
+        assert counts(settings) == baseline
+
+        for revision, detail in ((before["revision"], "stale"), (revised["revision"], "Availability")):
+            refused = await ops.post(SC245 + "/assignments", json=command(
+                revision, slot_id=captain["id"], crew_id="demo-c11", reason="Unsafe change",
+            ))
+            assert refused.status_code == 409 and detail in refused.json()["detail"]
+        assert counts(settings) == baseline
+
+        assert (await delay(2, "2026-12-10T18:30:00Z")).status_code == 200
+        cleared = (await ops.get(SC245)).json()
+        assert cleared["filled"] == 3
+        assert all(not slot["revised_conflicts"] for slot in cleared["slots"])
+        assert (await crew.get(CREW)).json()["revised_warnings"] == []
+        assert counts(settings) == baseline
+
+
+@pytest.mark.anyio
+async def test_revised_duty_reuses_rest_check_without_replacing_confirmed_warning(setup):
+    settings, passwords = setup
+    with connect(settings.operational_db) as db:
+        db.execute(
+            "INSERT INTO crew_duty_blocks VALUES (?, ?, ?, ?)",
+            ("future-linden", "demo-c02", "2026-12-11T03:00:00Z", "2026-12-11T05:00:00Z"),
+        )
+    async with client(settings) as ops:
+        await login(ops, passwords)
+        before = (await ops.post(SC245 + "/schedule", json=command())).json()["board"]
+        captain, officer, _ = before["slots"]
+        assert captain["warnings"] and not captain["revised_conflicts"]
+        assert officer["crew_id"] == "demo-c02" and not officer["warnings"]
+        assert not officer["revised_conflicts"]
+        result = await ops.patch("/api/v1/ops/flights/demo-245/status", json={
+            "request_id": str(uuid4()), "expected_version": 1, "status": "delayed",
+            "estimated_departure_utc": "2026-12-10T16:30:00Z", "reason": "Fictional rest case",
+        })
+        assert result.status_code == 200
+        revised = (await ops.get(SC245)).json()
+        assert revised["slots"][0]["warnings"] == captain["warnings"]
+        shifted_officer = revised["slots"][1]
+        assert shifted_officer["warnings"] == []
+        assert shifted_officer["revised_conflicts"] == [
+            "Rest between separate duty periods is below the prototype minimum.",
+        ]
+        assert rows(shifted_officer)["demo-c02"]["codes"] == ["insufficient_rest"]
