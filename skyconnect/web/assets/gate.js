@@ -127,10 +127,7 @@
       }
     } catch (error) {
       if (requestId === sequence) {
-        if ([401, 403].includes(error.status)) {
-          window.gateWorkspace.clear(true);
-          await load();
-        } else {
+        if (!staffRequestRejected(error)) {
           target.replaceChildren(element("p", error.message));
         }
       }

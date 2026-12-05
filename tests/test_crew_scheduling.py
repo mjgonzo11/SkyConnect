@@ -305,3 +305,67 @@ def test_v2_migration_preserves_flight_events_and_historical_store(tmp_path):
     with connect(settings.historical_db, read_only=True) as db:
         assert db.execute("PRAGMA user_version").fetchone()[0] == 1
         assert db.execute("SELECT metric_value FROM daily_metrics").fetchone()[0] == 1
+
+
+@pytest.mark.anyio
+async def test_reviewed_offline_draft_uses_revision_and_exact_receipt(setup, monkeypatch):
+    from types import SimpleNamespace
+
+    from skyconnect.desktop.crew import CrewWindow
+
+    settings, passwords = setup
+    async with client(settings) as http:
+        await login(http, passwords)
+        board = (await http.get(SC245)).json()
+        window = CrewWindow.__new__(CrewWindow)
+        window.window = None
+        window.owner = SimpleNamespace(pending=False)
+        window.board = board
+        window.stale = True
+        window.draft = None
+        window.feedback = SimpleNamespace(set=lambda _text: None)
+        window.draft_status = window.feedback
+        window.selected_slot = lambda: window.board["slots"][0]
+        window.candidates = SimpleNamespace(selection=lambda: ("demo-c12",))
+        monkeypatch.setattr("skyconnect.desktop.crew.simpledialog.askstring", lambda *a, **kw: "Offline roster review")
+        prompts, sends = [], []
+        monkeypatch.setattr("skyconnect.desktop.crew.messagebox.askyesno",
+                            lambda _title, text, **kw: prompts.append(text) or True)
+        window.run = lambda path, body, *_args, **_kwargs: sends.append((path, body))
+
+        before = counts(settings)
+        window.save_draft()
+        assert window.draft.revision == board["revision"]
+        window.submit_draft()
+        assert not sends and not prompts and counts(settings) == before
+        window.discard_draft()
+        assert window.draft is None
+        window.save_draft()
+
+        original = command(board["revision"], slot_id="demo-245-captain", crew_id="demo-c12",
+                           reason="Stale attempt")
+        change = await http.post(SC245 + "/assignments", json=command(
+            board["revision"], slot_id="demo-245-captain", crew_id="demo-c11", reason="Confirmed elsewhere",
+        ))
+        assert change.status_code == 200
+        with_change = counts(settings)
+        assert (await http.post(SC245 + "/assignments", json=original)).status_code == 409
+        assert counts(settings) == with_change
+
+        window.board = (await http.get(SC245)).json()
+        window.stale = False
+        assert not sends
+        window.submit_draft()
+        assert "Reconcile" in prompts[-1]
+        assert window.board["slots"][0]["display_name"] in prompts[-1]
+        path, approved = sends[-1]
+        assert approved["expected_revision"] == window.board["revision"]
+        assert window.draft.revision == board["revision"]
+        result = await http.post(SC245 + path, json=approved)
+        assert result.status_code == 200 and result.json()["board"]["slots"][0]["crew_id"] == "demo-c12"
+        window.board = (await http.get(SC245)).json()
+        window.submit_draft()
+        assert "Retry the original request unchanged" in prompts[-1] and sends[-1][1] == approved
+        assert (await http.post(SC245 + path, json=approved)).json()["duplicate"] is True
+        after = counts(settings)
+        assert after[1:3] == tuple(value + 1 for value in with_change[1:3])

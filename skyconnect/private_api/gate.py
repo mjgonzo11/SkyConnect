@@ -15,6 +15,8 @@ from skyconnect.private_api.auth import Sessions
 from skyconnect.private_api.flight_status import FlightId
 from skyconnect.private_api.gate_connections import combine
 
+from skyconnect.private_api.protection import logger
+
 PRIVATE = {"Cache-Control": "no-store"}
 
 
@@ -44,6 +46,7 @@ def gate_router(settings: Settings, sessions: Sessions) -> APIRouter:
         except sqlite3.Error:
             raise HTTPException(503, "Flight information is temporarily unavailable.", headers=PRIVATE) from None
         except LegacyUnavailable:
+            logger.warning("Legacy integration unavailable")
             raise HTTPException(503, "Seat inventory is unavailable from the legacy service.", headers=PRIVATE) from None
         cabins = [{**row.model_dump(), "available": row.capacity - row.reserved} for row in data.cabins]
         response.headers.update(PRIVATE)
@@ -59,6 +62,7 @@ def gate_router(settings: Settings, sessions: Sessions) -> APIRouter:
         except LegacyMissing:
             raise HTTPException(404, "Booking not found.", headers=PRIVATE) from None
         except LegacyUnavailable:
+            logger.warning("Legacy integration unavailable")
             raise HTTPException(503, "Legacy itinerary service is unavailable. Try again later.", headers=PRIVATE) from None
         try:
             current = {row["id"]: row for row in gate_operations(settings.operational_db)}

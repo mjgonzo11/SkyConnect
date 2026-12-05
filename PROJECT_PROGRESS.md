@@ -1,6 +1,6 @@
 # Project progress
 
-Phases 0–6 are complete within the agreed prototype scope. P7-STUDENT-VERIFY-001 records completed independent technical verification for Phase 7 (checkpoints 1–15). The student verified the original documentation commit. P7-DOC-CORRECTION-001 restored observations P7-OBS-007 through P7-OBS-010. Checkpoint 16 remains pending student inspection of the correction commit and GitHub synchronization. Phases 8–10 remain pending.
+Phases 0–6 are complete within the agreed prototype scope. P7-STUDENT-VERIFY-001 records completed independent technical verification for Phase 7 (checkpoints 1–15). The student verified the original documentation commit. P7-DOC-CORRECTION-001 restored observations P7-OBS-007 through P7-OBS-010. P8-IMPLEMENT-001 confirms that Phase 7 independent verification and synchronization are complete. Phase 8 implementation and Codex verification are complete. Independent student verification is pending. Phases 9–10 remain pending.
 
 | Phase | State | Deliverable |
 | --- | --- | --- |
@@ -80,3 +80,8 @@ The proposal below predates the approved P3-FLIGHT-STATUS-001 boundary. The appr
 3. After commit, connected views refresh automatically. Reconnect restores the confirmed view. Capture real measured latency and compare to the classroom target only if approved.
 4. Restart and injected delivery failures exercise durable retries and deduplication. Notification outcomes are observed at the simulated sink and tracked separately from update confirmation.
 5. Verify the public API boundary, run automated tests and the local demo, update the five project records, and commit locally before the next approval checkpoint.
+
+
+## Phase 8 implementation
+
+P8-IMPLEMENT-001 approved P8-D1 through P8-D4. Browser sign-out and API response handling, local diagnostics, a reviewable in-memory crew draft, and the disposable restore drill are implemented. Codex verification passed 101 strict Python tests and four Node browser-script tests, and exercised the real Tk Operations window against a loopback API. Operational v5, historical v2 and legacy v1 are unchanged. See TESTING_LOG.md for fault injection and the verified recovery results. Independent student verification remains pending. Phase 9 requires owner approval.

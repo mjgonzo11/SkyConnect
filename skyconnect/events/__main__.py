@@ -36,7 +36,7 @@ def polling_interval(value: str) -> float:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", nargs="?", choices=("run", "once", "failed", "replay"), default="run")
+    parser.add_argument("action", nargs="?", choices=("run", "once", "status", "failed", "replay"), default="run")
     parser.add_argument("event_id", nargs="?")
     parser.add_argument("--poll", type=polling_interval, default=os.getenv("SKYCONNECT_EVENTS_POLL", "1"))
     parser.add_argument("--batch", type=bounded_integer, default=os.getenv("SKYCONNECT_EVENTS_BATCH", "25"))
@@ -54,7 +54,9 @@ def main():
     except sqlite3.Error:
         raise SystemExit("Initialize the operational study database before starting the dispatcher.") from None
     bus = EventBus(path, Policy(args.batch, args.attempts, args.initial_delay, args.max_delay))
-    if args.action == "failed":
+    if args.action == "status":
+        print(json.dumps(bus.status()))
+    elif args.action == "failed":
         print(json.dumps(bus.failed(), indent=2))
     elif args.action == "replay":
         if not bus.replay(args.event_id):

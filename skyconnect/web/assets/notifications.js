@@ -60,12 +60,13 @@
     const stamp = generation;
     try {
       if (markId !== undefined) await request(`${api}/${markId}/read`, {method: "POST"});
+      if (stamp !== generation) return;
       const payload = await request(api);
       if (stamp === generation) render(payload);
     } catch (error) {
       if (stamp !== generation) return;
-      if (error.status === 401 || error.status === 403) clear();
-      else feedback.textContent = last
+      if (staffRequestRejected(error)) return;
+      feedback.textContent = last
         ? `Notifications unavailable. Showing results retrieved ${last}.`
         : "Notifications are temporarily unavailable.";
     } finally {
@@ -82,6 +83,6 @@
   }
 
   window.notificationPanel = {activate, clear};
-  if (!isStaff || (staffActive && !notificationSigningOut)) activate();
+  if (!isStaff || staffActive) activate();
   setInterval(() => update(), refreshMs);
 })();

@@ -1,6 +1,7 @@
 """Durable publication and transactional delivery for the local event bus."""
 
 import json
+import logging
 import sqlite3
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -132,6 +133,9 @@ class EventBus:
         permanent = isinstance(error, InvalidEvent)
         attempts = row["cycle_attempts"] + 1
         exhausted = attempts >= self.policy.max_attempts
+        logging.getLogger("skyconnect.events").warning(
+            "Event delivery failed (%s)", "terminal" if permanent or exhausted else "retry scheduled",
+        )
         delay = min(self.policy.max_delay, self.policy.initial_delay * 2 ** min(30, attempts - 1))
         db.execute(
             """UPDATE event_deliveries SET state=?, attempts=attempts+1, cycle_attempts=?,
@@ -149,6 +153,12 @@ class EventBus:
         while attempts < self.policy.batch and self.deliver_one():
             attempts += 1
         return published, attempts
+
+    def status(self) -> dict[str, int]:
+        counts = dict.fromkeys(("pending", "retry", "completed", "dead"), 0)
+        with connect(self.path, read_only=True) as db:
+            counts.update(dict(db.execute("SELECT state, COUNT(*) FROM event_deliveries GROUP BY state")))
+        return counts
 
     def failed(self) -> list[dict]:
         with connect(self.path, read_only=True) as db:

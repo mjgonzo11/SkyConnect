@@ -185,3 +185,41 @@ def test_expired_session_rejected(setup, monkeypatch):
     with pytest.raises(auth.HTTPException) as caught:
         sessions.require(request, "crew")
     assert caught.value.status_code == 401
+
+
+@pytest.mark.anyio
+async def test_browser_origin_cache_and_sanitized_authentication(private_client, setup, caplog):
+    caplog.set_level("INFO", logger="uvicorn.error")
+    login = "/api/v1/auth/login"
+    logout = "/api/v1/auth/logout"
+    username = "ops.demo"
+    password = setup[1][username]
+    valid = {"username": username, "password": password}
+    for headers in (
+        {"Origin": "http://another.example"}, {"Origin": "null"}, {"Sec-Fetch-Site": "same-site"},
+        {"Sec-Fetch-Site": "cross-site"},
+    ):
+        rejected = await private_client.post(login, json=valid, headers=headers)
+        assert rejected.status_code == 403
+        assert rejected.headers["cache-control"] == "no-store"
+    assert "skyconnect_session" not in private_client.cookies
+    failed = await private_client.post(login, json={**valid, "password": "fictional-incorrect"})
+    assert failed.status_code == 401 and failed.headers["cache-control"] == "no-store"
+    allowed = await private_client.post(
+        login, json=valid, headers={"Origin": "http://127.0.0.1", "Sec-Fetch-Site": "same-origin"},
+    )
+    assert allowed.status_code == 200
+    token = allowed.cookies[auth.COOKIE]
+    wrong_role = await private_client.get(ROLE_ROUTES["gate.demo"])
+    assert wrong_role.status_code == 403 and wrong_role.headers["cache-control"] == "no-store"
+    validation = await private_client.post("/api/v1/gate/itinerary", json={})
+    assert validation.status_code == 422 and validation.headers["cache-control"] == "no-store"
+    assert (await private_client.post(logout, headers={"Origin": "http://another.example"})).status_code == 403
+    assert (await private_client.get(ROLE_ROUTES[username])).status_code == 200
+    signed_out = await private_client.post(logout)
+    assert signed_out.status_code == 204 and signed_out.headers["cache-control"] == "no-store"
+    assert (await private_client.get(ROLE_ROUTES[username])).status_code == 401
+    for event in ("authentication succeeded", "authentication unsuccessful", "session invalidated",
+                  "authorization rejected", "Rejected cross-origin"):
+        assert event in caplog.text
+    assert all(value not in caplog.text for value in (username, password, token, "fictional-incorrect"))

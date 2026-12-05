@@ -309,3 +309,83 @@ async def test_legacy_failures_do_not_impair_operational_board(setup, fault):
     else:
         with server(broken) as port:
             await check(port)
+
+
+@pytest.mark.anyio
+async def test_disposable_three_store_backup_restore_and_delivery(setup, tmp_path):
+    from skyconnect.data.crew_demo import seed_crew_demo
+    from skyconnect.events.bus import EventBus
+    from skyconnect.reporting.export import export
+    from skyconnect.reporting.reports import report
+
+    settings, passwords, legacy_path = setup
+    seed_crew_demo(settings)
+    async with private(settings) as client:
+        await login(client, passwords, "ops.demo")
+        flight = await client.patch("/api/v1/ops/flights/demo-245/status", json={
+            "request_id": str(uuid4()), "expected_version": 1, "status": "delayed",
+            "estimated_departure_utc": "2026-12-10T16:30:00Z", "reason": "Fictional restore drill",
+        })
+        assert flight.status_code == 200
+        board_path = "/api/v1/ops/flights/demo-245/crew"
+        board = (await client.get(board_path)).json()
+        crew = await client.post(board_path + "/assignments", json={
+            "request_id": str(uuid4()), "expected_revision": board["revision"],
+            "slot_id": "demo-245-captain", "crew_id": "demo-c12", "reason": "Fictional roster",
+        })
+        assert crew.status_code == 200
+
+    bus = EventBus(settings.operational_db)
+    assert bus.publish() == 2
+    assert bus.deliver_one()
+    original_delivery = {"pending": 1, "completed": 1, "retry": 0, "dead": 0}
+    assert bus.status() == original_delivery
+    assert export(settings)["accepted"] == 2
+
+    restored = Settings(tmp_path / "restore")
+    restored_legacy = tmp_path / "restore-legacy" / "reservations.sqlite3"
+    tables = [
+        ("flights", "crew_assignments", "flight_status_audit", "crew_scheduling_audit", "event_deliveries"),
+        ("historical_events", "daily_metrics"),
+        ("bookings",),
+    ]
+    originals = (settings.operational_db, settings.historical_db, legacy_path)
+    destinations = (restored.operational_db, restored.historical_db, restored_legacy)
+    backup_root = tmp_path / "offline-backups"
+    backup_root.mkdir()
+    for source, target, version, checks in zip(originals, destinations, (5, 2, 1), tables, strict=True):
+        saved = backup_root / source.name
+        target.parent.mkdir(exist_ok=True)
+        assert not target.exists()
+        with connect(source, read_only=True) as db, connect(saved) as backup:
+            db.backup(backup)
+        with connect(saved, read_only=True) as backup, connect(target) as db:
+            backup.backup(db)
+        with connect(source, read_only=True) as before, connect(target, read_only=True) as after:
+            assert after.execute("PRAGMA user_version").fetchone()[0] == version
+            assert after.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+            assert after.execute("PRAGMA foreign_key_check").fetchall() == []
+            for table in checks:
+                sql = f"SELECT * FROM {table} ORDER BY rowid"
+                assert before.execute(sql).fetchall() == after.execute(sql).fetchall()
+
+    assert report(restored)["status"]["watermark"] == report(settings)["status"]["watermark"] == 2
+    restored_bus = EventBus(restored.operational_db)
+    assert restored_bus.status() == original_delivery
+    assert restored_bus.step() == (0, 1)
+    assert restored_bus.status() == {**original_delivery, "pending": 0, "completed": 2}
+    with connect(restored.operational_db, read_only=True) as db:
+        notices = db.execute("SELECT * FROM notifications ORDER BY id").fetchall()
+    assert notices and restored_bus.step() == (0, 0)
+    with connect(restored.operational_db, read_only=True) as db:
+        assert db.execute("SELECT * FROM notifications ORDER BY id").fetchall() == notices
+    assert bus.status() == original_delivery
+
+    restored_passwords = create_demo_credentials(restored.credentials_file)
+    create_key(restored.legacy_key_file)
+    with server(create_legacy(restored_legacy, restored.legacy_key_file)) as port:
+        async with private(replace(restored, legacy_port=port)) as client:
+            await login(client, restored_passwords)
+            assert (await client.get(SEATS)).json()["available"] == 36
+            itinerary = await client.post(BOOKING, json={"reference": "MIAGT1"})
+            assert itinerary.status_code == 200 and itinerary.json()["connections"]

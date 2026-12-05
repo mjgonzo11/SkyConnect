@@ -73,7 +73,7 @@ class OperationsWindow:
         self.create_board(wrapper)
         self.message_label = ttk.Label(wrapper, textvariable=self.message, wraplength=670)
         self.message_label.pack(anchor="w", pady=8)
-        ttk.Label(wrapper, text="Gate changes and offline drafts are planned.").pack(anchor="w")
+        ttk.Label(wrapper, text="Gate changes are outside this workspace.").pack(anchor="w")
         root.after(self.refresh_ms, self.poll)
 
     def create_login(self, wrapper: ttk.Frame) -> None:
@@ -105,7 +105,8 @@ class OperationsWindow:
         self.refresh_button.pack(side="left")
         self.edit_button = ttk.Button(controls, text="Update selected flight", command=self.edit)
         self.edit_button.pack(side="left", padx=6)
-        self.crew_button = ttk.Button(controls, text="Crew scheduling", command=lambda: CrewWindow(self))
+        self.crew_window = None
+        self.crew_button = ttk.Button(controls, text="Crew scheduling", command=self.open_crew)
         self.crew_button.pack(side="left", padx=6)
         self.notification_button = ttk.Button(controls, text="Notifications", command=self.open_notifications)
         self.notification_button.pack(side="left")
@@ -279,7 +280,14 @@ class OperationsWindow:
 
     def logout(self) -> None:
         self.show_login()
-        self.submit(self.api.logout, lambda _: self.message.set("Signed out."))
+        self.submit(self.api.logout, lambda _: self.message.set("Signed out."),
+                    lambda _: self.message.set("Signed out locally. Server sign-out could not be confirmed."))
+
+    def open_crew(self) -> None:
+        if self.crew_window is None:
+            self.crew_window = CrewWindow(self)
+        else:
+            self.crew_window.window.lift()
 
     def open_notifications(self) -> None:
         if self.notification_window is None:
@@ -294,6 +302,8 @@ class OperationsWindow:
             self.analytics_window.window.lift()
 
     def show_login(self) -> None:
+        if self.crew_window is not None:
+            self.crew_window.close()
         if self.analytics_window is not None:
             self.analytics_window.close()
         if self.notification_window is not None:

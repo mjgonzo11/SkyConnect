@@ -61,8 +61,28 @@ The three shared IDs above map to AD-01/03 for flight and crew and AD-01/04 for 
 | SC-133114 | Payment data security | Deferred, AD-04/06. Fictional demo excludes payment data | Verify exclusion locally. Test protected payment interface if implemented |
 | SC-145932 | Operational analytics dashboards | Partial in Phase 7. Nightly/manual export and Operations reporting for ten immutable Miami event metrics. Gate utilization, turnaround, baggage performance, fuel consumption and ground productivity remain outside verified coverage. | Independently verified migration, aggregate values, freshness, dashboard, CSV, authorization and local outage recovery under P7-STUDENT-VERIFY-001. Checkpoint 16 awaits student review of the correction commit and GitHub synchronization. |
 | SC-161289 | Future system expansion | Partial in P1/P4 through airport-aware structures and replaceable adapters. Scale validation deferred | Validate airport scope and contract substitution |
-| SC-145476 | Referenced by AD-05 | Deferred pending definition. Neither supplied assignment defines it | Await authoritative definition |
-| SC-133254 | Referenced by AD-06 | Deferred pending definition. Neither supplied assignment defines it | Await authoritative definition |
-| SC-133555 | Referenced by AD-06 | Deferred pending definition. Neither supplied assignment defines it | Await authoritative definition |
+| SC-145476 | Referenced by AD-05 | Assignment 1 supplies original wording. See Phase 8 reconciliation below | See Phase 8 coverage and evidence |
+| SC-133254 | Referenced by AD-06 | Assignment 1 supplies original wording. See Phase 8 reconciliation below | See Phase 8 coverage and evidence |
+| SC-133555 | Referenced by AD-06 | Assignment 1 supplies original wording. See Phase 8 reconciliation below | See Phase 8 coverage and evidence |
 
 Additional explicit prototype requirements from the current prompt include thin and thick clients, simulated hybrid cloud, event bus, monitoring, authentication, RBAC, audit, OLTP and historical storage. See AD-01 through AD-06 and phases 1–5 for the coverage proposal. No unofficial SC IDs have been assigned to these requirements.
+
+
+## Phase 8 source reconciliation and local coverage
+
+Assignment 1 pp. 13–16 provides the original requirement descriptions below (PDF line breaks normalized). Assignment 2 contains the three operational workflows. Assignment 3 maps the recovery and security decisions and describes their verification. The applicable TSA baseline and a measurable threshold for exceeding it remain unspecified.
+
+| ID | Assignment 1 original requirement | Phase 8 implementation and verification boundary |
+| --- | --- | --- |
+| SC-145454 | Offline/degraded network operation for regional routes | Partial. Session-scoped draft and explicit refresh/review. Cold-start offline and broad regional synchronization remain outside the verified scope. |
+| SC-145112 | The system shall have failover procedures. | Partial. Disposable three-store restore drill and documented manual continuity. Full dispatch availability through a network or infrastructure outage remains a deployment limitation. |
+| SC-145547 | Manual override capability | Partial. Online authorized edits and audited submission of reviewed offline crew intent. No authoritative writes during disconnect. |
+| SC-145476 | The system shall ensure operations can continue when automated functions become unavailable | Partial. Existing manual operations and documented paper fallback with reviewed reconciliation. |
+| SC-133937 | Compliance of GDPR for our transatlantic routes CCPA for California passengers | Partial privacy controls. Sign-out containment, no-store and existing data minimization. The original acceptance criterion specifies granular control over use for personalization and rebooking automation. Preference management remains deferred. |
+| SC-133114 | The system shall meet PCI DSS standards for payment data | Not satisfied and deferred. No payment processing or compliance verification. |
+| SC-133254 | Cybersecurity posture must exceed TSA baseline requirements. | Deployment limitation. Local safeguards and diagnostic evidence only. Applicable baseline and deployment evidence remain required. |
+| SC-133555 | The system shall undergo quarterly security audits following deployment. | Deployment limitation. Proposed Security ownership and cadence. Quarterly audits have not occurred. |
+| SC-133255 | Geographically redundant server infrastructure | Deployment limitation. Isolated local restore only. |
+| SC-161447 | 24/7 technical support during the implementation period | Deployment limitation. Proposed rollout support ownership only. |
+
+See TESTING_LOG.md for Codex execution and the independent student verification status. Phase 8 does not change the approved functional scope of the three primary workflows.

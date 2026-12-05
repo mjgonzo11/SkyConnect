@@ -12,6 +12,8 @@ from threading import Lock
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
+from skyconnect.private_api.protection import logger
+
 COOKIE = "skyconnect_session"
 SESSION_SECONDS = 3600
 DEMO_USERS = {
@@ -90,9 +92,9 @@ class Sessions:
             raise HTTPException(403, "This account does not have access to this workspace")
         return identity
 
-    def end(self, request: Request) -> None:
+    def end(self, request: Request) -> bool:
         with self.lock:
-            self.sessions.pop(request.cookies.get(COOKIE, ""), None)
+            return self.sessions.pop(request.cookies.get(COOKIE, ""), None) is not None
 
 
 def auth_router(sessions: Sessions) -> APIRouter:
@@ -100,7 +102,12 @@ def auth_router(sessions: Sessions) -> APIRouter:
 
     @router.post("/login")
     def login(credentials: Credentials, request: Request, response: Response) -> dict[str, str]:
-        identity = sessions.authenticate(credentials)
+        try:
+            identity = sessions.authenticate(credentials)
+        except HTTPException as error:
+            logger.info("Staff authentication unsuccessful (%d)", error.status_code)
+            raise
+        logger.info("Staff authentication succeeded")
         sessions.end(request)
         response.set_cookie(
             COOKIE, sessions.start(identity), max_age=SESSION_SECONDS,
@@ -117,7 +124,8 @@ def auth_router(sessions: Sessions) -> APIRouter:
 
     @router.post("/logout", status_code=204)
     def logout(request: Request, response: Response) -> None:
-        sessions.end(request)
+        if sessions.end(request):
+            logger.info("Staff session invalidated")
         response.delete_cookie(COOKIE, path="/api/v1", httponly=True, samesite="strict")
 
     return router

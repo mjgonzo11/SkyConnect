@@ -689,3 +689,42 @@ All four endpoints are under `GET /api/v1/ops/reports/` and use the authenticate
 - A nightly worker catches up the latest due Miami period, with one successful bounded export per period. It skips earlier missed dates as scheduling slots. The incremental export still accounts for older unpublished-to-history events in sequence. Repeat manual export to drain a backlog above the batch size. Manual export leaves nightly eligibility intact. During a skipped wall-clock threshold, the first poll after the jump is eligible. A repeated DST hour shares one date key.
 - The worker locks only the historical writer during export. It closes the read-only operational snapshot before writing historical facts. A failed batch leaves the previous successful watermark and all prior records intact. If storage permits, a sanitized failure is recorded after rollback. Unavailable historical storage can prevent failure recording. Historical v1 facts and metrics retain their original fields. Incomplete legacy history is excluded from reports. A positive successful v1 watermark or conflicting ID/sequence fails explicitly.
 - Counts describe immutable events. Staffing shortage events do not measure open crew slots. Rest warnings use fictional rules. No delivery-performance, production airline, financial, fuel, gate-utilization or baggage metrics are included in Phase 7.
+
+
+## Phase 8 independent verification
+
+Use a fresh fictional study. Run from the repository root in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v -W error
+.\.venv\Scripts\python.exe -m pytest -v -W error tests/test_gate_legacy.py::test_disposable_three_store_backup_restore_and_delivery
+node --test tests/phase8_browser.test.mjs
+```
+
+The Node check uses built-in modules and checks browser-script behavior through a small simulated DOM. A real browser and Tk walkthrough complement it. The restore test creates disposable Pytest directories, never points at an existing study, and asserts versions 5/2/1, integrity, foreign keys, business and audit rows, legacy HTTP reads, two historical facts at watermark 2, and recovery of one pending delivery without duplicate notices.
+
+### Live study and clients
+
+Reuse the Phase 5 loopback startup procedure and Phase 7 worker commands with a new `var/phase8-study-01` location and a fresh credential file. Initialize and seed both SkyConnect stores, run the crew fixture generator, and set up the separate legacy reservations store. Use `--no-access-log` on the Uvicorn commands for the private API and legacy simulator to keep arbitrary request URLs out of diagnostic output. Use the same study environment in each terminal. The private API, edge, legacy simulator, dispatcher, reporting worker and desktop remain the existing processes.
+
+1. Sign in to Crew and Gate separately. Open a protected view, stop the private API, and click **Sign out**. Sensitive results should clear before the timeout. Verify the unconfirmed server sign-out message. Restart the API, wait through a polling interval, and reload the same tab. Explicit sign-in should still be required. Repeat with the API available for confirmed server logout.
+2. Sign in to Operations and open **Crew scheduling** for SC245. Select the captain slot and Demo Captain Vale. Stop the private API and click **Refresh**. The last retrieved staffing should be marked stale. Select **Save offline draft** and enter a fictional reason. Inspect the unsubmitted revision, current crew and proposed crew. Try **Review and submit draft** while stale. It should require refresh. Discard and recreate to verify discard.
+3. Restore the API. A process restart expires the in-memory session and intentionally clears the draft once the client receives the authorization failure. To verify reconnect with the draft intact, pause the desktop connection while keeping the API process alive, for example by using an approved local network disconnect that blocks the desktop route. Alternatively reproduce the exact no-write, refresh, conflict and explicit-confirmation path with `tests/test_crew_scheduling.py::test_reviewed_offline_draft_uses_revision_and_exact_receipt`. In a live preserved session, refresh, review current and proposed values, explicitly confirm, and check that one audit and outbox record were created. Make a conflicting authorized assignment in a separate Operations session first to exercise stale reconciliation.
+4. Inspect the diagnostic commands below. While the historical or legacy service is unavailable in a disposable study, operational readiness should remain usable if the operational store is healthy. The combined readiness check covers the operational and historical stores. Check legacy availability separately.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8010/api/v1/health/operations-ready
+Invoke-RestMethod http://127.0.0.1:8010/api/v1/health/ready
+Invoke-RestMethod http://127.0.0.1:8012/api/v1/health/ready
+.\.venv\Scripts\python.exe -m skyconnect.events status
+.\.venv\Scripts\python.exe -m skyconnect.events failed
+.\.venv\Scripts\python.exe -m skyconnect.reporting status
+```
+
+Keep operator diagnostics local. The four event counts describe published deliveries in pending, retry, completed and terminal states. The reporting status shows freshness and export backlog. Keep SQLite databases, credential files and backups restricted to the local operator account, and provision new demo credentials separately after restore. The three stores have separate ownership. Stop all writers during a manual study backup and use SQLite's backup API for each file, including any committed WAL content. A quiescent local backup does not establish distributed transactional consistency, geographic recovery or an uptime guarantee.
+
+### Manual fallback and reconciliation
+
+If auto scheduling is unavailable while the API is operational, use the existing authorized **Assign selected candidate** workflow. If the private API is down, consult marked last-retrieved information where available and record operational intent on paper with the authority and time. Example fictional record: SC245, captain slot, proposed Demo Captain Vale, revision 1, 10:10 Miami time, reason “fictional roster substitution,” recorded by Demo Operations. Treat it as unconfirmed. Restore service, retrieve authoritative records, compare the current revision and assignment, explicitly approve or discard the proposal, and submit through the existing audited workflow. Keep the paper record according to the operator's procedures. This is a documented fallback. The SQLite exercise verifies data recovery independently of any operational adoption of the paper procedure.
+
+The local demonstration uses loopback HTTP and fictional data. Production needs TLS with Secure cookies, encryption at rest, managed credentials, network isolation, protected security audit retention, geographic recovery and availability guarantees, and evidence against applicable cybersecurity and privacy requirements. Security should own quarterly deployment audits, Operations and Database Administration should own recovery, and rollout leadership should assign support and escalation coverage.

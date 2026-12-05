@@ -17,8 +17,9 @@ let lastRetrieved = null;
 let crewAssignments = new Map();
 let reportRequest = null;
 let reporting = false;
-let gateSigningOut = false;
-let notificationSigningOut = false;
+let staffGeneration = 0;
+let signingOut = false;
+let signInRequired = isStaff && sessionStorage.getItem("skyconnect-sign-in-required") === "yes";
 const crewDetails = document.querySelector("#crew-details");
 const crewReport = document.querySelector("#crew-report");
 const crewFeedback = document.querySelector("#crew-feedback");
@@ -107,19 +108,51 @@ function render(rows) {
   }
 }
 
+function clearStaffWorkspace() {
+  staffGeneration += 1;
+  signInRequired = true;
+  sessionStorage.setItem("skyconnect-sign-in-required", "yes");
+  staffActive = false;
+  lastRetrieved = null;
+  loading = false;
+  reporting = false;
+  crewAssignments.clear();
+  reportRequest = null;
+  crewReport.reset();
+  crewReport.elements.slot.replaceChildren();
+  crewFeedback.textContent = "";
+  document.querySelector("#crew-availability").replaceChildren();
+  document.querySelector("#crew-issues").replaceChildren();
+  window.notificationPanel?.clear();
+  window.gateWorkspace?.clear(true);
+  data.replaceChildren();
+  crewDetails.hidden = true;
+  board.hidden = true;
+  logout.hidden = true;
+  loginPanel.hidden = false;
+}
+
+function staffRequestRejected(error) {
+  if (!isStaff || ![401, 403].includes(error.status)) return false;
+  clearStaffWorkspace();
+  showNotice(error.message, true);
+  return true;
+}
+
 async function load({ quietSignIn = false } = {}) {
-  if (loading || gateSigningOut) return;
+  if (loading || signInRequired || signingOut) return;
+  const generation = staffGeneration;
   loading = true;
   refresh.disabled = true;
-  logout.disabled = true;
   try {
     const payload = await request(routes[role]);
+    if (generation !== staffGeneration) return;
     render(isCrew ? payload.assignments : payload.flights);
     if (role === "gate") window.gateWorkspace?.update(payload.flights);
     if (isCrew) renderCrew(payload);
     lastRetrieved = new Date();
     staffActive = isStaff;
-    if (!notificationSigningOut) window.notificationPanel?.activate();
+    window.notificationPanel?.activate();
     document.querySelector("#board-detail").textContent =
       `Miami local time · Last retrieved ${miamiTime.format(lastRetrieved)}`;
     board.hidden = false;
@@ -127,33 +160,27 @@ async function load({ quietSignIn = false } = {}) {
     logout.hidden = !isStaff;
     showNotice();
   } catch (error) {
-    board.hidden = false;
-    if (isStaff && [401, 403].includes(error.status)) {
-      staffActive = false;
-      window.notificationPanel?.clear();
-      lastRetrieved = null;
-      if (role === "gate") window.gateWorkspace?.clear(true);
-      data.replaceChildren();
-      crewDetails.hidden = true;
-      board.hidden = true;
-      loginPanel.hidden = false;
-      logout.hidden = error.status === 401;
-      if (!(quietSignIn && error.status === 401)) showNotice(error.message, true);
+    if (generation !== staffGeneration) return;
+    if (staffRequestRejected(error)) {
+      if (quietSignIn && error.status === 401) showNotice();
     } else {
-      loginPanel.hidden = true;
+      board.hidden = isStaff && !staffActive;
+      loginPanel.hidden = !isStaff || staffActive;
       if (role === "gate") window.gateWorkspace?.clear(false);
       if (isCrew) crewReport.querySelector("button").disabled = true;
       showNotice(lastRetrieved ? `${error.message} Showing last retrieved information.` : error.message, true);
     }
   } finally {
-    refresh.disabled = false;
-    logout.disabled = false;
-    loading = false;
+    if (generation === staffGeneration) {
+      refresh.disabled = false;
+      loading = false;
+    }
   }
 }
 
 login.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (signingOut) return;
   const button = login.querySelector("button");
   button.disabled = true;
   const form = new FormData(login);
@@ -163,6 +190,8 @@ login.addEventListener("submit", async (event) => {
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(Object.fromEntries(form)),
     });
+    signInRequired = false;
+    sessionStorage.removeItem("skyconnect-sign-in-required");
     await load();
   } catch (error) {
     showNotice(error.message, true);
@@ -173,42 +202,23 @@ login.addEventListener("submit", async (event) => {
 });
 
 logout.addEventListener("click", async () => {
-  notificationSigningOut = true;
-  window.notificationPanel?.clear();
-  if (role === "gate") {
-    gateSigningOut = true;
-    logout.disabled = true;
-    refresh.disabled = true;
-    staffActive = false;
-    lastRetrieved = null;
-    window.gateWorkspace?.clear(true);
-    data.replaceChildren();
-    board.hidden = true;
-  }
+  if (signingOut) return;
+  signingOut = true;
+  const button = login.querySelector("button");
+  button.disabled = true;
+  clearStaffWorkspace();
+  showNotice("Signing out…");
   try {
     await request("/api/v1/auth/logout", { method: "POST" });
-    staffActive = false;
-    lastRetrieved = null;
-    data.replaceChildren();
-    crewDetails.hidden = true;
-    crewReport.reset();
-    crewFeedback.textContent = "";
-    reportRequest = null;
-    board.hidden = true;
-    loginPanel.hidden = false;
     showNotice("Signed out.");
-  } catch (error) {
-    if (role === "gate") loginPanel.hidden = false;
-    showNotice(error.message, true);
+  } catch {
+    showNotice("This workspace is signed out. Server sign-out could not be confirmed. Sign in again to continue.", true);
   } finally {
-    notificationSigningOut = false;
-    if (role === "gate") {
-      gateSigningOut = false;
-      logout.disabled = false;
-      refresh.disabled = false;
-    }
+    signingOut = false;
+    button.disabled = false;
   }
 });
+if (signInRequired) clearStaffWorkspace();
 refresh.addEventListener("click", () => load());
 load({ quietSignIn: true });
 setInterval(() => {
@@ -245,7 +255,8 @@ crewReport.addEventListener("submit", async (event) => {
   event.preventDefault();
   const row = crewAssignments.get(crewReport.elements.slot.value);
   const reason = crewReport.elements.reason.value.trim();
-  if (!row || !reason || reporting) return;
+  if (!staffActive || !row || !reason || reporting) return;
+  const generation = staffGeneration;
   const key = JSON.stringify([row.flight_id, row.slot_id, reason]);
   if (reportRequest?.key !== key) reportRequest = {key, id: crypto.randomUUID()};
   reporting = true;
@@ -256,13 +267,17 @@ crewReport.addEventListener("submit", async (event) => {
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({request_id: reportRequest.id, slot_id: row.slot_id, reason}),
     });
+    if (generation !== staffGeneration) return;
     crewFeedback.textContent = result.message;
     crewReport.elements.reason.value = "";
     reportRequest = null;
   } catch (error) {
+    if (generation !== staffGeneration || staffRequestRejected(error)) return;
     crewFeedback.textContent = `${error.message} The concern was not confirmed.`;
   } finally {
-    reporting = false;
-    await load();
+    if (generation === staffGeneration) {
+      reporting = false;
+      await load();
+    }
   }
 });

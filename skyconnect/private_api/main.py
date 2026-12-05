@@ -13,6 +13,7 @@ from skyconnect.private_api.crew_scheduling import crew_router
 from skyconnect.private_api.flight_status import flight_status_router
 from skyconnect.private_api.gate import gate_router
 from skyconnect.private_api.notifications import notifications_router
+from skyconnect.private_api.protection import protect_api
 from skyconnect.private_api.reports import reports_router
 from skyconnect.private_api.views import views_router
 from skyconnect.web.screens import install_screens
@@ -21,6 +22,7 @@ from skyconnect.web.screens import install_screens
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings or Settings.from_environment()
     app = FastAPI(title="SkyConnect Private API")
+    protect_api(app, browser_requests=True)
     sessions = Sessions(config.credentials_file)
     app.include_router(auth_router(sessions))
     app.include_router(views_router(config, sessions))

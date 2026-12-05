@@ -5648,3 +5648,618 @@ Provide the commit hash, files changed, Git diff check result and final Git stat
 The student supplied the four recovered observations and confirmed independent inspection of `f3d0bb92866a034370c82ab8142774ade4f683c4`, including author Martin Gonzalez, the five approved documentation files, the clean working tree, the three-commit lead over `origin/main`, and passing Git diff checks.
 
 The correction updates the five project records for Phase 7 and SC-145932. The architecture record restores P7-OBS-007 through P7-OBS-010 and cross-references P7-OBS-010 and P7-OBS-020 in both directions. The testing, traceability and progress records distinguish the original inspection from the pending correction inspection. Application coverage and existing test evidence are unchanged. No additional regression tests or follow-up prompts occurred. Checkpoint 16 remains pending correction commit inspection and GitHub synchronization.
+
+
+## P8-ASSESSMENT-001 — Simplified security and resilience assessment, 2026-12-04
+
+### Original prompt
+
+```text
+# P8-ASSESSMENT-001 — Simplified Security and Resilience Assessment
+
+## Objective
+
+Assess the existing SkyConnect implementation against the approved architecture and documented requirements before beginning Phase 8 development.
+
+
+
+The project owner has explicitly requested that the architecture remain as simple as possible without overlooking requirements.
+
+## Current baseline
+
+- Git commit: cc0c678
+- Phase 7 completed and independently verified.
+- 98 passing automated tests.
+- Operational database version 5.
+- Historical database version 2.
+- Legacy database version 1.
+
+## Assessment instructions
+
+Review the existing application source code, automated tests and project documentation, particularly:
+
+- ARCHITECTURE_DECISIONS.md
+- REQUIREMENTS_TRACEABILITY.md
+- PROJECT_PROGRESS.md
+- TESTING_LOG.md
+- AI_DEVELOPMENT_LOG.md
+
+Review the original assignment materials if available in the workspace.
+
+
+
+Pay particular attention to the requirements associated with:
+
+
+
+**AD-05 — Recovery**
+
+
+
+SC-145454, SC-145112, SC-145547, SC-145476.
+
+
+
+**AD-06 — Security**
+
+
+
+SC-133937, SC-133114, SC-133254, SC-133555.
+
+
+
+Also review any other documented requirements relevant to security, monitoring and resilience.
+
+
+
+Do not invent requirement descriptions where the original wording is unavailable. Identify any source gaps explicitly.
+
+## Required assessment
+
+For each applicable requirement, provide:
+
+1. Requirement ID and documented description.
+2. Existing implementation and relevant source files.
+3. Existing automated or student verification evidence.
+4. Current coverage: satisfied, partially satisfied, not satisfied or deployment limitation.
+5. Remaining gap, if applicable.
+6. Simplest recommended implementation to close the gap.
+
+Review existing functionality before proposing new functionality.
+
+
+
+Consider authentication, authorization, session management, browser request protection, credential handling, sensitive data exposure, audit logging, monitoring, outage recovery, backup and restore, and desktop offline behavior.
+
+
+
+Review unresolved observations from previous phases and distinguish genuine requirements or significant defects from optional improvements.
+
+## Architectural constraints
+
+- Preserve the existing client-server, event-driven and API-based integration architecture.
+- Preserve the locally simulated hybrid cloud architecture.
+- Reuse existing Python, FastAPI, Tkinter and SQLite components.
+- Do not introduce additional servers, databases, frameworks or external services.
+- Avoid unnecessary abstractions, dependencies and interface changes.
+- Do not redesign working components without a demonstrated need.
+- Preserve the three primary business workflows.
+- Distinguish local prototype capabilities from production deployment requirements.
+- Do not claim full requirement satisfaction without supporting evidence.
+
+## Deliverables
+
+Provide a concise assessment containing:
+
+- Requirements coverage matrix.
+- Existing functionality that requires no further development.
+- Essential Phase 8 implementation tasks.
+- Optional improvements that can be deferred.
+- Production deployment limitations.
+- Recommended acceptance tests.
+- Proposed files requiring modification.
+- Any database migration that is genuinely necessary, with justification.
+
+Recommend the smallest implementation scope that adequately satisfies the approved requirements.
+
+## Restrictions
+
+This is an assessment phase only.
+
+
+
+Do not modify application source code, tests, schemas or runtime databases.
+
+
+
+Record this prompt verbatim and document the assessment in AI_DEVELOPMENT_LOG.md.
+
+
+
+Do not begin implementation, create a Git commit or push changes.
+
+
+
+Wait for project owner approval before proceeding.
+```
+
+### Assessment and source reconciliation
+
+Read-only review of baseline `cc0c678297f1ef0d33275180c4743f96d3e3a31f`, its source and test cases, and all five project records. HEAD matched the local origin/main tracking ref at review. The existing Phase 7 record reports 98 student-run passes and independent technical verification. Schema versions are operational 5, historical 2 and legacy 1. The repository still records checkpoint 16 pending student inspection of the correction and synchronization. A matching local tracking ref supplies no evidence of student inspection.
+
+Reviewed the three SkyNet course PDFs available in Downloads using bundled Python and pypdf. Assignment 2 supplies the three workflow specifications. Assignment 3 §§7–9 supplies the AD-05/06 design and traceability. Assignment 1 pp. 13–16 supplies the missing definitions for SC-145476, SC-133254 and SC-133555. Those IDs appear without definitions in Assignments 2–3. Assignment 1 gives no specific TSA baseline version or measurable threshold for exceeding it. Its payment acceptance narrative discusses breach consequences without giving a concrete verification procedure. Assignment 3 adds a protected payment interface check. Its privacy verification mentions preference management with an apparent wording typo. Assignment 1 clarifies that the preferences concern personalization and automated rebooking. Treat Assignment 1 wording as source evidence, with no inferred approval to implement deployment controls or deferred workflows. Reconcile the traceability entries in the next approved documentation update.
+
+| Requirement | Existing implementation and recorded evidence | Coverage and smallest remaining action |
+| --- | --- | --- |
+| SC-145454 · Offline/degraded network operation for regional routes, with later synchronization | `desktop/__main__.py` and `desktop/crew.py` retain a populated board in memory and require confirmed API responses for writes. `workspace.js` retains earlier reads during outages. P4 student disconnect/restart and the desktop connection-error test demonstrate limited continuity. | Partially satisfied. Add one in-memory manual crew change draft within the existing Operations scheduling window. Label cached data and drafts, refresh on reconnect, show current vs draft, require review, and revalidate through the existing revisioned API. Cold-start offline and broader regional sync remain out of scope. |
+| SC-145112 · System failover procedures with dispatch continuity and paper fallback | `data/database.py`, private and legacy health routes, event worker and reporting worker support local restarts and dependency isolation. README has SQLite backup examples. P4–P7 recorded recovery, including restored historical availability, durable delivery and ETL recovery. | Partially satisfied. Prove isolated restore into a fresh study directory, including pending deliveries and consistent historical watermark, and document paper/manual continuity. Availability through total infrastructure loss remains a deployment limitation. |
+| SC-145547 · Manual override capability, including offline staffing continuity | `data/flight_status.py`, `data/crew_scheduling.py` and matching private routers implement authorized online edits with reasons, revision/UUID guards and audit/outbox. P3/P4 verified denial, manual writes, stale rejection and rollback. | Partially satisfied. Add reviewed offline crew intent via the same draft and recovery path. The existing read-only Gate scope carries forward. |
+| SC-145476 · The system shall ensure operations can continue when automated functions become unavailable | Manual flight and crew changes already coexist with automated paths. `test_event_bus.py`, `test_gate_legacy.py`, and `test_reporting.py` show surviving workflows during isolated failures. | Partially satisfied. Rehearse switching to existing manual actions when automation is unavailable and recording paper intent during API failure, followed by authorized reconciliation. |
+| SC-133937 · GDPR for transatlantic routes and CCPA for California passengers, with granular data-use preferences | `public_edge.py`, `data/views.py`, Gate and legacy contracts, and reporting allowlists minimize disclosure. Tests in `test_clients.py`, `test_gate_legacy.py`, `test_event_bus.py` and `test_reporting.py` cover projections, RBAC, recipient boundaries and CSV exclusions. Passenger board is anonymous and contains no private reservation route. | Partially satisfied for local privacy controls. Clear staff state on logout failure, apply no-store on sensitive responses and errors, and test boundaries. Passenger accounts, data-use preferences and compliance are deferred with the corresponding passenger workflows. |
+| SC-133114 · Meet PCI DSS standards for payment data | Gate and legacy modules expose fictional inventory and itinerary read contracts. No protected payment workflow exists. Gate/public isolation has prior coverage. | Not satisfied, explicitly deferred. Assert payment interfaces or fields are outside prototype contracts. Keep any future payment processing with an approved protected integration. |
+| SC-133254 · Cybersecurity posture must exceed TSA baseline requirements | `private_api/auth.py` implements salted scrypt credentials, one-hour opaque HttpOnly/SameSite=Strict cookies, logout and server-side role checks. Service credentials are generated and read by `service_key.py` and existing CLIs. P2–P7 tests cover hashes, expiry, authorization and selective disclosure. | Deployment limitation. Harden and verify browser requests and sanitized logs locally. A defined applicable baseline and deployment evidence are prerequisites to assess the source requirement. |
+| SC-133555 · Quarterly security audits following deployment | Prior course reviews and `TESTING_LOG.md` provide evidence of individual checks. The local system has no post-deployment audit record or cadence. | Deployment limitation. Document audit ownership, cadence and evidence expectations as a deployment handoff. |
+| SC-133255 · Geographically redundant server infrastructure | AD-02 loopback simulation and P5/P7 outage tests show process separation and local isolation. Assignment 3 also maps this ID to AD-05. | Deployment limitation. Use the local restore drill for prototype recovery evidence and reserve separate-site recovery testing for deployment. |
+| SC-161447 · 24/7 technical support during implementation | Assignment 1 p. 14 specifies rollout staffing. README provides local operating procedures. No staffing evidence. | Deployment limitation. Assign support ownership and escalation in a future rollout plan. |
+| AD-06 / explicit prototype controls · Authentication, RBAC, browser protection and protected activity records | Existing sessions, edge allowlist, source-scoped receipts and transactional audit tables. Dedicated audit rows contain actor, time, before/after and reason. No audit mutation API. Tests cover role/object scope, expiry, successful logout and transactional rollback. | Partially satisfied. Keep existing sessions and transaction audit. Add browser request protection, logout cleanup and a small set of sanitized security events. Restrict access to DBs, backups, logs and local administration via OS permissions. Stolen-session handling across deployments and tamper-resistant retention require stronger production controls. |
+| AD-04/05/06 / explicit prototype monitoring · Dependency, failed update and delivery visibility | `private_api/main.py`, `legacy/main.py`, `events/__main__.py`, `events/bus.py` and `reporting/__main__.py` expose readiness and event/report diagnostics. P5–P7 verify legacy, dispatcher and history fault isolation. SC-161845 integration and SC-145932 historical reporting retain their existing partial coverage. | Partially satisfied. Reuse health/report status and add current pending/retry/dead counts and controlled dependency error logs to an existing restricted API or local CLI. Keep mutable counts out of the historical fact store. |
+
+### Recommended minimum Phase 8 scope (AI proposal)
+
+1. Make Crew and Gate sign-out clear displayed and in-memory staff state immediately. Suppress polling and discard responses started before sign-out. Offer a retry and explain when server revocation is unconfirmed. Resume authenticated display only after explicit sign-in. Test failed sign-out and reconnect including a late response. Verify desktop sign-out clears its existing cookie jar and closes private views.
+2. Preserve HttpOnly, SameSite=Strict, expiry and server-side role/resource checks. For browser unsafe requests, validate a supplied Origin or reject browser Fetch Metadata that indicates a cross-origin request against the configured private origin, with an explicit path for existing headerless desktop, PowerShell and machine API callers. Reject null or mismatched browser origins. Apply no-store consistently to private API and legacy success/error responses. Keep local credential file generation and Git exclusions. Document restricted file permissions, regeneration and intentional single-process session lifetime. Keep references, cookies, keys, raw payloads, reasons and passwords out of diagnostics. Use application logging for coarse sign-in/sign-out outcomes and controlled dependency errors, and reuse existing transaction audit for business writes.
+3. Add one explicit, session-scoped manual reassignment draft in the existing Operations crew window. Keep the confirmed board and its retrieval time visible during loss of service. Store the proposed change and base revision in memory only. After reconnect refresh and compare, require a deliberate submission, and let the existing revision, validation and receipt checks govern conflicts and unknown outcomes. Never automatically retry a mutation as a new intent. Clear drafts at sign-out or process exit. Provide a manual paper fallback for cold-start/API outage and explain when the operator can reconcile it.
+4. Document and execute a SQLite backup/restore drill using the existing backup API against a stopped disposable study. Use separately owned operational, historical and legacy backups from a quiescent point. Restore to a fresh directory and check versions, integrity, foreign keys, audit/business state, legacy reads, historical watermark and eventual completion of a seeded pending delivery without duplicate effects. Keep key provisioning separate and preserve the original study. Reuse readiness, dispatcher failed/replay and reporting status. Add read-only aggregate delivery health to an existing CLI or restricted API, with no new dashboard needed for acceptance. Demonstrate notification and reporting backlog recovery without impairing primary workflows.
+
+### Observations and scope decisions
+
+- P4-OBS-006 is a source-supported gap. Crew clears key private state only after a successful logout response. Gate clears earlier but logout/poll transitions still need verification. Prior independent reproduction remains unconfirmed. P4-OBS-001/005 establish retention and server-confirmed write boundaries that the proposed draft should preserve. P4-OBS-002 optimization and P4-OBS-003 duty-interval reconciliation remain later integration work. P4-OBS-004 is an administrative semantics limitation.
+- P5-OBS-005 warrants centralized no-store on error paths. P5-OBS-001 is optional ordering polish while unauthorized requests cannot reach legacy and errors are controlled. Socket deadline guarantees, exhaustive readiness and shared contract refactoring (P5-OBS-002/006/007) can wait. Fictional connection policy and staffing interpretation remain documented limits.
+- Phase 6 retries, replay, deduplication, role targeting and recipient isolation already have test and student evidence. Retain bounded lists and expected ordering, and defer pagination, flight-notice detail and multi-server/physical-failure exercises. P6-OBS-007 merits monitoring invalid or recipient-less events, with no automatic expansion of the audience. Masked-input troubleshooting and possible console Unicode decoding can wait unless reproduced as client defects.
+- P7-OBS-008 is verified fault isolation. P7-OBS-010/020 are intentional bounded nightly behavior. Recovery documentation should explain manual backlog draining. P7-OBS-023 can be handled by labeling stale CSV snapshots in the existing UI if a student exercise shows freshness confusion. A CSV contract change, scheduled backlog redesign, handling display typography and changing separate-store snapshot semantics are optional. Preserve controlled outage logging for P7-OBS-024.
+- Production limits include TLS and Secure cookies, at-rest encryption and backup storage controls, organization-managed secrets and identity, security baseline/compliance evidence, audit retention and review, multi-site failover and recovery objectives. Keep these visible as deployment gaps. This proposal adds no server, database, framework or external service and reuses all three business workflows.
+
+### Proposed files and verification
+
+Likely changes after approval include `skyconnect/private_api/main.py`, `auth.py` in the same package, `skyconnect/web/assets/workspace.js` and any needed panel cleanup in `gate.js` or `notifications.js`, `skyconnect/legacy/main.py`, `skyconnect/desktop/crew.py` and `__main__.py` in the desktop package, `skyconnect/events/__main__.py` and `bus.py` in the events package, README and the five project records. Add targeted cases to `tests/test_clients.py`, `tests/test_gate_legacy.py`, `tests/test_crew_scheduling.py` and `tests/test_event_bus.py` as needed. No migration is necessary. Operational v5 already contains authorization-related business audit, receipts, event and delivery state. Queries and logs fit existing structures. Drafts live in memory, and existing SQLite APIs support backup/restore. Keep versions 5/2/1.
+
+Acceptance after approval: run the complete strict Pytest suite and targeted tests for origin rejection and trusted callers, no-store on 2xx/4xx/5xx, staff session expiry/revocation, minimized projections and sanitized logs. In a browser verify failed and successful logout, late responses and reconnect. In Tk verify stale snapshot, draft review, a conflicting revision with no overwrite, and a successful explicit reassignment producing one audit record and one outbox entry. Run the disposable restore and per-dependency outage drills, verify status and event catch-up, and smoke test the three primary workflows. Keep student verification distinct from AI-assisted results.
+
+### Assessment outcome
+
+Only AI_DEVELOPMENT_LOG.md was modified for this prompt. The source/test review and the Git whitespace/scope checks are the verification for this documentation increment. No automated regression or live outage test was run during assessment. The original Python alias could not launch. PDF text review succeeded with the bundled Python and pypdf. No corrective owner prompt was received. This is a recommendation pending owner approval. No code implementation, schema change, runtime data change, commit or push was performed.
+
+## P8-IMPLEMENT-001 — Simplified security and resilience
+
+### Original prompt
+
+````text
+# P8-IMPLEMENT-001 — Simplified Security and Resilience
+
+## 1. Owner approval
+
+The project owner approves the simplified Phase 8 implementation following the assessment recorded under P8-ASSESSMENT-001.
+
+The owner explicitly requests that the architecture remain as simple as possible without overlooking documented requirements.
+
+Implement only the following four approved decisions:
+
+- P8-D1: Browser sign-out and session handling.
+- P8-D2: HTTP response protection, sanitized logging and existing monitoring.
+- P8-D3: One reviewable offline crew reassignment draft.
+- P8-D4: Database backup, restoration and operational recovery.
+
+Do not introduce unrelated functionality.
+
+## 2. Starting baseline
+
+- Git baseline: cc0c678297f1ef0d33275180c4743f96d3e3a31f.
+- Phase 7 independently verified and synchronized with GitHub.
+- 98 passing automated tests.
+- Operational database version 5.
+- Historical database version 2.
+- Legacy database version 1.
+- Existing uncommitted assessment documentation from P8-ASSESSMENT-001 must be preserved.
+
+Read AGENTS.md and the existing project documentation before making changes.
+
+Inspect the working tree and confirm that any existing modifications correspond to the approved assessment. Do not discard or overwrite unrelated changes.
+
+Record this implementation prompt verbatim in AI_DEVELOPMENT_LOG.md.
+
+## 3. Architectural constraints
+
+Preserve the existing:
+
+- Client-server architecture.
+- Event-driven architecture.
+- API-based integration architecture.
+- Locally simulated hybrid cloud architecture.
+- Four user interfaces.
+- Python, FastAPI, Tkinter and SQLite implementation.
+- Operational and historical database separation.
+- Independent legacy system ownership.
+- Persistent event bus and reporting worker.
+- Existing authentication and role authorization model.
+
+Do not introduce additional servers, databases, frameworks, external services or unnecessary dependencies.
+
+No database migration is approved. Preserve operational v5, historical v2 and legacy v1.
+
+Reuse existing modules, API contracts and interface patterns wherever possible.
+
+## 4. P8-D1 — Browser sign-out and session handling
+
+Correct the identified failed sign-out behavior in the Crew and Gate Agent browser interfaces.
+
+When a user initiates sign-out:
+
+- Immediately clear sensitive information from the displayed workspace and client-side application state.
+- Stop authenticated polling and refresh activity.
+- Prevent late or overlapping responses from repopulating the signed-out workspace.
+- Attempt server-side session invalidation through the existing logout endpoint.
+- Clearly distinguish successful server-side logout from a logout whose server-side invalidation could not be confirmed.
+- Require explicit authentication before displaying protected information again.
+
+Ensure that reconnecting after a failed logout does not silently restore the previous authenticated workspace.
+
+Verify that expired or invalid sessions also clear protected client state.
+
+Review the existing Operations desktop logout behavior and correct equivalent sensitive-data retention problems only if present.
+
+Preserve the existing salted password hashing and server-side session model.
+
+Do not introduce persistent session storage, external identity providers, multifactor authentication or a new account-management subsystem.
+
+## 5. P8-D2 — HTTP response protection
+
+Review existing private and legacy HTTP endpoints.
+
+Apply appropriate Cache-Control: no-store protection consistently to responses containing authenticated, sensitive or credential-related information, including applicable error responses.
+
+Verify existing browser request protections against cross-origin state-changing requests.
+
+Where protection is missing, implement the smallest compatible correction.
+
+Preserve legitimate same-origin browser requests and existing authenticated desktop and machine-to-machine callers.
+
+Do not rely exclusively on client-side controls for authorization.
+
+Retain existing server-side role and resource authorization.
+
+Review malformed request handling, but do not redesign the validation pipeline solely to change a harmless 422 response into a 401 response.
+
+Unauthorized requests must not retrieve protected records or perform protected operations.
+
+## 6. P8-D2 — Sanitized diagnostic logging
+
+Reuse existing application logging and diagnostic mechanisms.
+
+Provide useful, sanitized security and operational outcomes, including where applicable:
+
+- Successful and unsuccessful authentication.
+- Session invalidation.
+- Authorization rejection.
+- Rejected browser requests.
+- Integration unavailability.
+- Event delivery failures.
+
+Do not log passwords, session tokens, authorization headers, service keys, booking references, passenger records, raw request bodies or unnecessary personal information.
+
+Avoid logging arbitrary exception details that could expose sensitive information.
+
+Preserve existing transactional flight and crew business audit records.
+
+Do not introduce a separate security audit database or an external logging platform.
+
+Document the distinction between local diagnostic logging and production-grade protected security audit retention.
+
+## 7. P8-D2 — Minimal operational monitoring
+
+Reuse the existing readiness endpoints, dispatcher diagnostics and historical reporting status.
+
+Expose useful aggregate event delivery information through an existing diagnostic CLI or logging mechanism.
+
+Include, where available:
+
+- Pending deliveries.
+- Deliveries awaiting retry.
+- Completed deliveries.
+- Terminally failed deliveries.
+
+Retain existing failed-event inspection and replay behavior.
+
+Do not introduce a new monitoring dashboard, metrics server or monitoring database.
+
+Document how Operations can inspect:
+
+- Operational readiness.
+- Full-system readiness.
+- Event delivery failures.
+- Historical reporting freshness.
+- Legacy integration availability.
+
+Keep diagnostic output appropriately restricted or local.
+
+## 8. P8-D3 — Reviewable offline crew reassignment draft
+
+Extend the existing Operations desktop crew scheduling interface.
+
+Support one session-scoped manual crew reassignment draft while the private API is unavailable.
+
+The draft must:
+
+- Remain in desktop memory only.
+- Be based on previously retrieved crew scheduling information.
+- Clearly identify the cached information as stale.
+- Record the selected flight, assignment slot, proposed crew member, reason and original scheduling revision.
+- Be visibly distinguished from a confirmed assignment.
+- Allow the operator to discard the draft.
+
+Do not modify authoritative operational data while disconnected.
+
+Do not claim that offline eligibility checks are authoritative.
+
+Do not automatically submit the draft when connectivity returns.
+
+Do not add persistent offline storage or a generalized synchronization framework.
+
+## 9. P8-D3 — Reconnection and reconciliation
+
+When connectivity returns:
+
+- Refresh the authoritative scheduling information through the existing API.
+- Display the current assignment and proposed reassignment.
+- Identify whether the scheduling revision or relevant assignment has changed.
+- Require explicit operator review and confirmation before submission.
+
+An outdated draft must not silently overwrite a newer assignment.
+
+If the original revision is stale, require explicit reconciliation against the refreshed state. Do not automatically replace the original revision and submit.
+
+Reuse the existing authorized crew assignment endpoint, expected revision checks, request identifiers, eligibility rules and reason requirements.
+
+The backend remains authoritative.
+
+A successfully approved reassignment must produce the normal transactional audit record and outbox event.
+
+A rejected or conflicting reassignment must not produce an unintended assignment change.
+
+Preserve existing request idempotency behavior when a submission outcome is uncertain.
+
+Clear sensitive draft information upon logout or confirmed session invalidation.
+
+Document that drafts are lost when the desktop process closes because persistence is intentionally outside the approved scope.
+
+## 10. P8-D4 — Backup and restoration exercise
+
+Demonstrate recovery using the existing three SQLite stores:
+
+- Operational database.
+- Historical database.
+- Legacy reservations database.
+
+Use isolated disposable study directories.
+
+Do not modify or overwrite previously verified student databases.
+
+Create a quiescent study environment with representative flight, crew, historical and legacy data.
+
+Include pending event delivery work in the operational recovery scenario.
+
+Use the SQLite backup API or another existing safe SQLite backup mechanism.
+
+Restore the backups into a separate, fresh study directory.
+
+Verify:
+
+- Operational schema version 5.
+- Historical schema version 2.
+- Legacy schema version 1.
+- Database integrity.
+- Foreign key consistency.
+- Preserved flight and crew business state.
+- Preserved business audit records.
+- Working legacy inventory and connection reads.
+- Preserved historical facts and export watermark.
+- Pending event delivery recovery.
+- No duplicate notifications after recovery.
+
+Do not copy active SQLite database files without accounting for WAL state.
+
+Document that the three stores have separate ownership and that a quiescent backup exercise does not establish distributed transactional backup consistency.
+
+Do not implement an automated backup service, replication service or geographically distributed recovery system.
+
+## 11. Manual operational fallback
+
+Document a simple manual fallback procedure for situations where automation or the private API is unavailable.
+
+When automated crew scheduling is unavailable but the API remains operational, use the existing authorized manual assignment workflow.
+
+During a complete private API outage:
+
+- Continue using appropriately marked last-retrieved information where available.
+- Record necessary operational decisions manually using a fictional paper-based fallback.
+- Restore service before reconciling changes.
+- Review current authoritative records.
+- Submit approved changes through the existing authorized and audited workflows.
+
+Include a small example of a manual crew reassignment record in the documentation.
+
+Do not create a new paper-record management application.
+
+Distinguish a documented procedure from a successfully executed recovery exercise.
+
+## 12. Requirements traceability
+
+Review and update the documented coverage of:
+
+- SC-145454: Offline and degraded-network operation.
+- SC-145112: Failover procedures and dispatch continuity.
+- SC-145547: Manual override capability.
+- SC-145476: Continued operations when automation is unavailable.
+- SC-133937: Passenger privacy and granular data-use preferences.
+- SC-133114: PCI DSS for payment data.
+- SC-133254: Exceeding the TSA cybersecurity baseline.
+- SC-133555: Quarterly security audits after deployment.
+- SC-133255: Geographic redundancy.
+- SC-161447: Rollout support.
+
+Preserve the original requirement descriptions recovered from the assignment materials.
+
+Do not replace the original wording with the abbreviated descriptions above.
+
+Retain partial, deferred, not satisfied or deployment limitation classifications where appropriate.
+
+Specifically:
+
+- Do not implement payment processing.
+- Do not claim PCI DSS compliance.
+- Do not claim TSA cybersecurity compliance or that an unspecified baseline has been exceeded.
+- Do not claim that quarterly production security audits have occurred.
+- Do not claim geographic failover or staffed 24/7 support.
+- Do not claim that passenger privacy preference management has been implemented if it remains absent.
+
+Document proposed production audit ownership, quarterly cadence, recovery ownership and support responsibilities without presenting them as deployed capabilities.
+
+## 13. Production deployment limitations
+
+Retain explicit limitations concerning:
+
+- Loopback HTTP rather than production TLS.
+- Production secure-cookie configuration.
+- Encryption at rest.
+- Managed credentials.
+- Protected audit retention.
+- Actual private network isolation.
+- Geographic redundancy.
+- Production availability and recovery guarantees.
+- Applicable cybersecurity and privacy standards.
+
+Use fictional demonstration data.
+
+Do not introduce cloud-provider-specific services.
+
+## 14. Automated acceptance tests
+
+Add targeted tests for the approved changes.
+
+Cover:
+
+- Successful browser sign-out.
+- Failed browser sign-out and local state clearing.
+- Late responses after sign-out.
+- Expired or invalid sessions.
+- Unauthorized access and role boundaries.
+- Browser cross-origin request rejection.
+- Compatibility with legitimate desktop and integration callers.
+- Applicable no-store response headers.
+- Sanitized diagnostic logging.
+- Offline draft creation without authoritative writes.
+- Explicit draft discard.
+- Reconnection and review.
+- Stale revision conflict rejection.
+- Approved draft submission through the existing API.
+- Expected audit and outbox behavior.
+- Backup and restoration integrity.
+- Event delivery recovery without duplicates.
+
+Use existing testing patterns and isolated fixtures.
+
+For client behavior that cannot be established by backend tests alone, use a suitable existing client testing mechanism or clearly identify the remaining manual verification.
+
+Do not introduce a large browser automation framework solely for this phase.
+
+Do not weaken existing tests or change assertions to conceal regressions.
+
+## 15. Regression verification
+
+Run the complete regression suite using the existing virtual environment:
+
+.\.venv\Scripts\python.exe -m pytest -v -W error
+
+Record actual results, execution time and any failures.
+
+Verify that the existing flight status, crew scheduling, gate management, notification and historical reporting workflows remain functional.
+
+If a regression occurs, investigate and correct it within the approved scope.
+
+Document all corrective actions and their reasons.
+
+Do not fabricate test results or claim independent student verification.
+
+## 16. Documentation
+
+Update the following files as appropriate:
+
+- AI_DEVELOPMENT_LOG.md
+- ARCHITECTURE_DECISIONS.md
+- TESTING_LOG.md
+- REQUIREMENTS_TRACEABILITY.md
+- PROJECT_PROGRESS.md
+- README.md
+
+Preserve the complete assessment and implementation prompts verbatim in the development history.
+
+Record:
+
+- Approved decisions P8-D1 through P8-D4.
+- Requirement coverage and remaining limitations.
+- Files created or modified.
+- Implementation decisions and alternatives where relevant.
+- Actual test results.
+- Backup and restoration evidence.
+- Errors encountered and corrective actions.
+- Independent student verification instructions.
+
+Clearly distinguish Codex implementation verification from future student verification.
+
+Keep Phase 8 marked as awaiting independent student verification.
+
+## 17. Git and completion report
+
+Run git diff --check.
+
+Confirm that no credentials, runtime databases, backup files or sensitive diagnostic output are included in Git.
+
+Create appropriate local Phase 8 commits using the existing repository identity.
+
+Preserve the previous assessment documentation and Git history.
+
+Do not push to GitHub.
+
+Provide a completion report containing:
+
+1. Summary of implemented changes.
+2. Files modified.
+3. Database schema versions.
+4. Requirements coverage changes.
+5. Automated test results and execution time.
+6. Backup and restoration results.
+7. Known limitations and unresolved issues.
+8. Local commit hashes.
+9. Final Git status.
+10. Instructions for independent student verification.
+
+Stop after Phase 8 implementation and local verification.
+
+Do not begin Phase 9.
+
+The primary success criterion is a simple, stable, demonstrable prototype that addresses the approved requirements without unnecessary architectural expansion.
+````
+
+
+### Objective, approval and implementation
+
+P8-IMPLEMENT-001 approved P8-D1 through P8-D4 after P8-ASSESSMENT-001. Confirmed HEAD at cc0c678 and that only the appended assessment was initially modified. The approval confirms Phase 7 verification and GitHub synchronization. Requirements addressed: SC-145454, SC-145112, SC-145547, SC-145476, SC-133937, SC-133114, SC-133254, SC-133555, SC-133255 and SC-161447, plus AD-04/05/06 monitoring, access and audit boundaries.
+
+Browser generation checks and the per-tab sign-in guard close the failed-logout display gap while retaining the existing session model. Shared API protection adds no-store and rejects cross-origin unsafe browser requests. Fixed diagnostic outcomes and aggregate delivery counts reuse existing logging and the event CLI. Tk keeps a single in-memory draft and reconciles through existing authorized, revisioned, idempotent assignments. The restore fixture exercises independent SQLite backup/restore and real legacy HTTP. No migration, server, database, external service or dependency was added.
+
+Files affected: private API auth, gate, main and new protection module, legacy API main, browser workspace/gate/notification scripts, Operations desktop main and crew window, dispatcher CLI and bus, Python client/crew/gate tests and the new Node browser-script test, README, and all five project records. Production control and deferred workflow limits are recorded in architecture and traceability.
+
+### Verification and issues
+
+Strict Pytest passed 101 tests in 81.50 seconds with loopback access enabled. Initial sandboxed attempts were interrupted without a result. Four Node browser-script checks passed in 203.39 ms after fixing incomplete table and FormData stubs. The bundled Tcl runtime needed the existing local script path workaround. The real Tk and loopback API drill then passed with an injected interruption, explicit draft confirmation, one audit/outbox entry and local sign-out. The three-store restore preserved two facts at watermark 2 and recovered one pending delivery without duplicate notices. See TESTING_LOG.md for commands and expected/actual outcomes.
+
+No corrective owner prompt was received. The paper fallback was documented. Real browser and independent student verification remain pending. Phase 9 was not started.

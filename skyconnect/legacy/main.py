@@ -13,12 +13,15 @@ from skyconnect.data.database import connect
 from skyconnect.integrations.legacy_contract import BookingLookup, FlightKey, Inventory, Itinerary
 from skyconnect.integrations.service_key import service_key
 from skyconnect.legacy import store
+from skyconnect.private_api.protection import protect_api
 
 
 def create_app(path: Path | None = None, key_file: Path | None = None) -> FastAPI:
     database = path if path is not None else store.database_path()
     key_path = key_file if key_file is not None else Settings.from_environment().legacy_key_file
     app = FastAPI(title="SkyConnect Fictional Legacy Reservations", docs_url=None, redoc_url=None, openapi_url=None)
+
+    protect_api(app)
 
     def verify(authorization: str = Header(default="")) -> None:
         try:
