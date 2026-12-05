@@ -136,7 +136,10 @@ P7-STUDENT-VERIFY-001 corroborates the separate OLTP and Offline Data Store, rea
 | P7-OBS-004 | The daily table scrolls horizontally to show all metrics. |
 | P7-OBS-005 | Selected-event bars have no numerical axes. |
 | P7-OBS-006 | A successful no-op export refreshes the last successful export timestamp. |
-| P7-OBS-007 through P7-OBS-010 | Documentation gap. Original descriptions could not be established from existing repository records. |
+| P7-OBS-007 | Historical reporting is restricted to an inclusive date range of 1–90 days. |
+| P7-OBS-008 | Full-system readiness and operational readiness are evaluated separately, allowing operational services to remain available during historical database outages. |
+| P7-OBS-009 | PowerShell displayed incorrectly decoded Unicode punctuation. The underlying source encoding and actual client rendering were not conclusively established as defective. |
+| P7-OBS-010 | A successful nightly reporting period processes one bounded batch. Remaining backlog requires manual export or a subsequent scheduled period. See P7-OBS-020. |
 | P7-OBS-011 | Unavailable metrics display dashes. Source review confirmed that CSV requires a retrieved snapshot matching the selected dates. |
 | P7-OBS-012 | Accepted and rejected events both contribute to advancing the successful watermark. |
 | P7-OBS-013 | Incompatible legacy records fail explicitly and require reconciliation. |
@@ -146,7 +149,7 @@ P7-STUDENT-VERIFY-001 corroborates the separate OLTP and Offline Data Store, rea
 | P7-OBS-017 | Late arrivals update their historical occurrence date. |
 | P7-OBS-018 | The period distinct count deduplicates flights across dates. |
 | P7-OBS-019 | A successful nightly period is skipped on subsequent checks, even when new events arrive. |
-| P7-OBS-020 | Each nightly run is bounded. Manual export or a later period can drain the remaining backlog. |
+| P7-OBS-020 | Each nightly run is bounded. Manual export or a later period can drain the remaining backlog. See P7-OBS-010. |
 | P7-OBS-021 | Coverage and historical metrics use separate snapshots and can temporarily differ under concurrent activity. |
 | P7-OBS-022 | Failed refresh retains the previously retrieved historical snapshot. |
 | P7-OBS-023 | A matching cached range can still be exported after refresh failure. CSV does not carry freshness metadata. |

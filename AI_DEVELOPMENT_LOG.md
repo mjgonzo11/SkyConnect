@@ -5575,3 +5575,76 @@ Implementation commit `8a85f0746178a53b0127d0bfc1f57e1641eb7be9` is local on mai
 ### Objective, changes and outcome
 
 Recorded independent verification of SC-145932 historical reporting and descriptive flight and crew coverage. Updated all five project records. The student completed technical checkpoints 1–15. See TESTING_LOG.md for the live checks, student-executed automated checks, scoped source review and reporting status. The documentation commit is prepared for student inspection. Checkpoint 16 remains pending student inspection and repository synchronization. No application tests were rerun for this documentation task. No corrective owner prompt was received. Phase 8 remains pending.
+
+
+## P7-DOC-CORRECTION-001 — Recover missing student observations, 2026-12-04
+
+### Original prompt
+
+```text
+# P7-DOC-CORRECTION-001 — Recover Missing Student Observations
+
+The student independently inspected documentation commit f3d0bb92866a034370c82ab8142774ade4f683c4.
+
+
+
+All Git checks passed. Only the five approved documentation files were modified. The working tree is clean, and the local branch is three commits ahead of origin/main.
+
+
+
+The four previously missing student observations have been recovered from the earlier ChatGPT-assisted verification record:
+
+- P7-OBS-007: Historical reporting is restricted to an inclusive date range of 1–90 days.
+- P7-OBS-008: Full-system readiness and operational readiness are evaluated separately, allowing operational services to remain available during historical database outages.
+- P7-OBS-009: PowerShell displayed incorrectly decoded Unicode punctuation. The underlying source encoding and actual client rendering were not conclusively established as defective.
+- P7-OBS-010: A successful nightly reporting period processes one bounded batch. Remaining backlog requires manual export or a subsequent scheduled period.
+
+P7-OBS-010 overlaps with P7-OBS-020. Preserve both identifiers and cross-reference them.
+
+
+
+Update the relevant documentation to resolve the previously identified documentation gap. Preserve the original P7-STUDENT-VERIFY-001 prompt verbatim as part of the development history.
+
+
+
+Record this correction prompt verbatim in AI_DEVELOPMENT_LOG.md.
+
+
+
+Record that the student independently inspected the original documentation commit and verified its scope, author, clean working tree and Git diff checks.
+
+
+
+Checkpoint 16 remains pending inspection of this correction commit and GitHub synchronization.
+
+
+
+Restrictions:
+
+- Documentation changes only.
+- Do not modify application source code, tests, schemas or runtime databases.
+- Do not rewrite existing Git history.
+- Do not run additional regression tests.
+- Do not begin Phase 8.
+- Do not push to GitHub.
+
+Run git diff --check and create a local documentation-only commit using the existing repository author identity.
+
+
+
+Suggested commit message:
+
+
+
+Phase 7: Resolve student observation documentation gap
+
+
+
+Provide the commit hash, files changed, Git diff check result and final Git status.
+```
+
+### Outcome
+
+The student supplied the four recovered observations and confirmed independent inspection of `f3d0bb92866a034370c82ab8142774ade4f683c4`, including author Martin Gonzalez, the five approved documentation files, the clean working tree, the three-commit lead over `origin/main`, and passing Git diff checks.
+
+The correction updates the five project records for Phase 7 and SC-145932. The architecture record restores P7-OBS-007 through P7-OBS-010 and cross-references P7-OBS-010 and P7-OBS-020 in both directions. The testing, traceability and progress records distinguish the original inspection from the pending correction inspection. Application coverage and existing test evidence are unchanged. No additional regression tests or follow-up prompts occurred. Checkpoint 16 remains pending correction commit inspection and GitHub synchronization.

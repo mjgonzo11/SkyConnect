@@ -1,6 +1,6 @@
 # Project progress
 
-Phases 0–6 are complete within the agreed prototype scope. P7-STUDENT-VERIFY-001 records completed independent technical verification for Phase 7 (checkpoints 1–15). Student inspection and repository synchronization for checkpoint 16 remain pending. Phases 8–10 remain pending.
+Phases 0–6 are complete within the agreed prototype scope. P7-STUDENT-VERIFY-001 records completed independent technical verification for Phase 7 (checkpoints 1–15). The student verified the original documentation commit. P7-DOC-CORRECTION-001 restored observations P7-OBS-007 through P7-OBS-010. Checkpoint 16 remains pending student inspection of the correction commit and GitHub synchronization. Phases 8–10 remain pending.
 
 | Phase | State | Deliverable |
 | --- | --- | --- |
