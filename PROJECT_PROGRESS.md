@@ -11,7 +11,7 @@ Phases 0–6 are complete within the agreed prototype scope. Phase 7 was authori
 | 4 | Independently verified and ready for prototype closure | Deterministic scheduling, manual reassignment, concern reporting and review, fictional rest warnings and pending crew events. Implementation commit `ecd96d38c5f6754c9a4b4998c3fa81a22a1b90e4` |
 | 5 | Independently verified and accepted within prototype scope | Gate operations, cabin availability and connecting itineraries. Implementation commit `cdda3d7c33fbec953927fd9b5093d0d07095c47f` |
 | 6 | Independently verified and closed within prototype scope | Persistent outbox publication, separate dispatcher, role-specific in-app notifications, retries, dead letters and replay. Implementation commit `a413c6abb7138edc1385789636b4c6a78c17834e` |
-| 7 | Implemented, independent student verification pending | Stable bus export sequence, historical ETL, Miami Operations analytics and CSV |
+| 7 | Implemented, independent student verification pending | Stable bus export sequence, historical ETL, Miami Operations analytics and CSV. Implementation commit `8a85f0746178a53b0127d0bfc1f57e1641eb7be9` |
 | 8–10 | Pending | Later implementation and integration work |
 
 ### Phase 4 open issues and observations
